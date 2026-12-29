@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { PlateI } from '@/plates/PlateI'
 
+/** The bar's segments, by the inline widths only they carry. */
+function segments(container: HTMLElement): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>('div[style*="width"]'))
+}
+
 describe('PlateI', () => {
   it('renders the title row verbatim', () => {
     render(<PlateI />)
@@ -26,9 +31,7 @@ describe('PlateI', () => {
 
   it('renders six window segments with token counts and names', () => {
     const { container } = render(<PlateI />)
-    const bar = container.querySelector('[class*="h-[78px]"]')
-    expect(bar).not.toBeNull()
-    expect(bar?.children).toHaveLength(6)
+    expect(segments(container)).toHaveLength(6)
 
     for (const tokens of ['0.4K', '1.2K', '73K', '0.2K', '4K', '49K']) {
       expect(screen.getByText(tokens)).toBeInTheDocument()
@@ -40,10 +43,7 @@ describe('PlateI', () => {
 
   it('draws every segment true to the 128K axis', () => {
     const { container } = render(<PlateI />)
-    const bar = container.querySelector('[class*="h-[78px]"]')
-    const widths = Array.from(bar?.children ?? []).map((el) =>
-      parseFloat((el as HTMLElement).style.width),
-    )
+    const widths = segments(container).map((el) => parseFloat(el.style.width))
     const expected = [0.4, 1.2, 73, 0.2, 4, 49.2].map((k) => (k / 128) * 100)
     widths.forEach((width, i) => expect(width).toBeCloseTo(expected[i] ?? NaN, 3))
     expect(widths.reduce((sum, w) => sum + w, 0)).toBeCloseTo(100, 3)
@@ -51,10 +51,8 @@ describe('PlateI', () => {
 
   it('gives the Reserved segment the 45° gold hatch', () => {
     const { container } = render(<PlateI />)
-    const bar = container.querySelector('[class*="h-[78px]"]')
-    const reserved = bar?.children[4]
-    expect(reserved).toBeInstanceOf(HTMLElement)
-    expect((reserved as HTMLElement).style.background).toContain('repeating-linear-gradient(45deg')
+    const reserved = segments(container)[4]
+    expect(reserved?.style.background).toContain('repeating-linear-gradient(45deg')
   })
 
   it('renders the three survey notes verbatim', () => {

@@ -1,4 +1,11 @@
-import { PlateSheet, PlateTitleRow, PlateLede, PlateFooter } from '@/components/PlateSheet'
+import {
+  PlateSheet,
+  PlateTitleRow,
+  PlateLede,
+  PlateCaption,
+  PlateFooter,
+  PlatePanel,
+} from '@/components/PlateSheet'
 
 interface ConversationRow {
   role: string
@@ -57,59 +64,53 @@ export function PlateII() {
         pinned first and re-read every turn, that fixes who it is and how it must answer.
       </PlateLede>
 
-      <div className="mt-[6px] grid flex-1 content-center grid-cols-[1fr_1fr] gap-[48px]">
+      <div className="grid gap-[34px] @3xl:grid-cols-2 @3xl:gap-[40px] @5xl:gap-[56px]">
         <div>
-          <div className="mb-[18px] font-mono text-[11px] font-medium tracking-[.14em] text-gold">
-            THE ORDER OF READING
-          </div>
+          <PlateCaption>THE ORDER OF READING</PlateCaption>
 
-          <div className="mb-[11px] flex items-center gap-[14px] rounded-[2px] border border-gold bg-gold/10 px-[18px] py-[15px]">
+          <div className="mb-[10px] flex items-center gap-[14px] rounded-[2px] border border-gold bg-gold/10 px-[16px] py-[14px]">
             <div className="h-[9px] w-[9px] flex-none rotate-45 bg-gold" />
             <div className="flex-1">
-              <div className="font-mono text-[11px] font-medium tracking-[.1em] text-gold">
+              <div className="font-mono text-label font-medium tracking-[.1em] text-gold">
                 SYSTEM · PINNED
               </div>
-              <div className="mt-[3px] font-body text-[13.5px] text-ink-bright">
+              <div className="mt-[3px] font-body text-note text-ink-bright">
                 “You are a careful guide to language models…”
               </div>
             </div>
           </div>
 
-          {CONVERSATION.map((row, i) => (
+          {CONVERSATION.map((row) => (
             <div
               key={`${row.role}-${row.text}`}
-              className={`flex gap-[14px] rounded-[2px] border px-[18px] py-[13px] ${
-                i < CONVERSATION.length - 1 ? 'mb-[11px]' : ''
-              } ${row.borderClass}`}
+              className={`mb-[10px] flex flex-col gap-x-[14px] gap-y-[2px] rounded-[2px] border px-[16px] py-[12px] @2xl:flex-row @2xl:items-baseline ${row.borderClass}`}
             >
               <span
-                className={`w-[74px] font-mono text-[11px] font-medium tracking-[.1em] ${row.roleClass}`}
+                className={`w-[84px] flex-none font-mono text-label font-medium tracking-[.1em] ${row.roleClass}`}
               >
                 {row.role}
               </span>
-              <span className={`font-body text-[13.5px] ${row.textClass}`}>{row.text}</span>
+              <span className={`font-body text-note ${row.textClass}`}>{row.text}</span>
             </div>
           ))}
 
-          <div className="mt-[16px] font-body text-[12.5px] leading-[1.5] text-ink-muted italic">
+          <p className="mt-[16px] font-body text-note text-ink-muted italic">
             The orders sit beneath every exchange. The reader never sees them — only their effect.
-          </div>
+          </p>
         </div>
 
         <div>
-          <div className="mb-[18px] font-mono text-[11px] font-medium tracking-[.14em] text-gold">
-            WHAT THE ORDERS SET
-          </div>
+          <PlateCaption>WHAT THE ORDERS SET</PlateCaption>
 
-          <div className="flex flex-col gap-[16px]">
+          <div className="flex flex-col gap-[13px]">
             {ORDERS.map((entry) => (
               <div key={entry.term} className="flex items-baseline gap-[14px]">
-                <span className="h-[9px] w-[9px] flex-none translate-y-[2px] rounded-full border-[1.5px] border-gold" />
+                <span className="h-[9px] w-[9px] flex-none rounded-full border-[1.5px] border-gold" />
                 <div>
-                  <span className="font-display text-[17px] font-medium text-ink-bright">
+                  <span className="font-display text-[18px] font-medium text-ink-bright">
                     {entry.term}
                   </span>
-                  <span className="font-body text-[13px] text-ink-soft">
+                  <span className="font-body text-note text-ink-soft">
                     {' — '}
                     {entry.gloss}
                   </span>
@@ -118,14 +119,11 @@ export function PlateII() {
             ))}
           </div>
 
-          <div className="mt-[24px] rounded-[2px] border border-gold/25 bg-panel/40 px-[16px] py-[14px]">
-            <div className="mb-[6px] font-mono text-[10px] font-medium tracking-[.14em] text-gold">
-              COST · 412 TOKENS
-            </div>
-            <div className="font-body text-[12.5px] leading-[1.5] text-ink-soft">
+          <PlatePanel caption="COST · 412 TOKENS" className="mt-[24px]">
+            <p className="font-body text-note text-ink-soft">
               The orders occupy the first stretch of the context window — small, but always present.
-            </div>
-          </div>
+            </p>
+          </PlatePanel>
         </div>
       </div>
 

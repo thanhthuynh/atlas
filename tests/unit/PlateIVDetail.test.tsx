@@ -50,30 +50,33 @@ describe('PlateIVDetail — The Passage, Sounded', () => {
       screen.getByText(/A token is the smallest unit of text a model reads/),
     ).toBeInTheDocument()
     expect(screen.getByText('first token · 84 t/s')).toBeInTheDocument()
-    // Canvas furniture
-    expect(screen.getByText('logits')).toBeInTheDocument()
+    // ST. 05 Prediction
+    expect(screen.getByText(/logits → odds over the vocabulary/)).toBeInTheDocument()
   })
 
   it('draws the 32-bar embedding strip and the 5×5 attention matrix', () => {
     const { container } = render(<PlateIVDetail />)
-    const dimBars = Array.from(container.querySelectorAll('span')).filter((el) =>
-      el.className.includes('w-[9px]'),
-    )
+    const dimBars = container.querySelectorAll('[data-station="s3"] [class*="h-[22px]"]')
     expect(dimBars).toHaveLength(32)
-    const attentionCells = Array.from(container.querySelectorAll('span')).filter((el) =>
-      el.className.includes('w-[18px]'),
-    )
+    const attentionCells = container.querySelectorAll('[data-station="s4"] [class*="h-[22px]"]')
     expect(attentionCells).toHaveLength(25)
   })
 
-  it('draws the single dashed gold connecting polyline', () => {
+  it('joins the seven stations in order with dashed gold routes', () => {
     const { container } = render(<PlateIVDetail />)
-    const polyline = container.querySelector('polyline')
-    expect(polyline).not.toBeNull()
-    expect(polyline?.getAttribute('points')).toBe(
-      '125,58 472,58 891,58 780,293 290,293 215,528 777,528',
-    )
-    expect(polyline?.getAttribute('stroke-dasharray')).toBe('2 7')
+    const routes = Array.from(container.querySelectorAll('path[data-from]'))
+    expect(routes.map((el) => [el.getAttribute('data-from'), el.getAttribute('data-to')])).toEqual([
+      ['s1', 's2'],
+      ['s2', 's3'],
+      ['s3', 's4'],
+      ['s4', 's5'],
+      ['s5', 's6'],
+      ['s6', 's7'],
+    ])
+    for (const route of routes) {
+      expect(route).toHaveClass('stroke-gold')
+      expect(route).toHaveAttribute('stroke-dasharray', '2 7')
+    }
   })
 
   it('renders the controls with spec ranges and defaults', () => {
@@ -141,7 +144,7 @@ describe('PlateIVDetail — The Passage, Sounded', () => {
     // Greedy ignores the draw and clears the history.
     fireEvent.click(screen.getByRole('button', { name: 'GREEDY' }))
     expect(screen.getByText('→ drawn: "A"')).toBeInTheDocument()
-    expect(screen.queryByText(/last draws/)).not.toBeInTheDocument()
+    expect(screen.getByText('last draws · none yet')).toBeInTheDocument()
   })
 
   it('switches to greedy decode and back to sampling', () => {

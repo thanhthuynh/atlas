@@ -16,7 +16,7 @@
 
 [![The Atlas home chart — a clickable route map of seven plates across two volumes, drawn as a nautical survey](docs/screens/home.png)](https://llm-visualization.pages.dev)
 
-**The Atlas** is a single-page, nautical-chart-themed explainer of LLM internals. It treats a language model as territory to be surveyed: every concept is a numbered chart plate, every process a route, every budget a sounding taken in tokens. One continuously scrolling page with a fixed station rail, hash deep-links (`#/plate-iv`), keyboard paging (`←`/`k`, `→`/`j`), and per-plate entrance animations that fully stand down under `prefers-reduced-motion`. Dark only — dark is the design.
+**The Atlas** is a single-page, nautical-chart-themed explainer of LLM internals. It treats a language model as territory to be surveyed: every concept is a numbered chart plate, every process a route, every budget a sounding taken in tokens. One continuously scrolling page that restacks from desktop to phone, with a station rail (a menu on small screens), hash deep-links (`#/plate-iv`), keyboard paging (`←`/`k`, `→`/`j`), and per-plate entrance animations that fully stand down under `prefers-reduced-motion`. Dark only — dark is the design.
 
 ---
 
@@ -59,11 +59,11 @@ A lead agent fans dispatch routes out to three isolated subagents; their condens
 ## Under the hood
 
 - **No routing library.** One scrolling document. The active section is the last one whose top passed the viewport midpoint (a rAF-throttled scroll listener), mirrored to `#/{id}` via `replaceState`; deep links land the right plate under the header on a fresh load.
-- **A fixed survey sheet.** Every screen is a 1280×960 chart sheet; CSS `zoom` scales the whole stage to the viewport, so plate geometry is authored once in absolute coordinates and never reflows.
+- **Charts that restack.** Every plate lays out by its own width with container queries, from a 320px phone to a wide desktop. [`RouteDiagram`](src/components/RouteDiagram.tsx) measures the stations wherever they land and draws the routes between them. A Playwright check fails on text below 12px, colliding labels, or a route that misses its station.
 - **Real math over illustrative inputs.** [`src/plates/nextToken.ts`](src/plates/nextToken.ts) implements the decode pipeline exactly — softmax with temperature clamped to ≥ 0.05, descending sort, `cum < top-p` nucleus rule, greedy ⇒ rank 1 — with unit tests proving the distribution.
 - **A fixed motion grammar.** Each plate enters once — sheet rises, routes dash-draw, stations pop — then gold routes flow and hollow halos pulse quietly. Entrances run on the `motion` library, ambient loops on the Web Animations API, and *all of it* is skipped under `prefers-reduced-motion` with content fully visible.
 - **Self-hosted typography.** Fraunces, Hanken Grotesk, and Spline Sans Mono ship as latin variable woff2 from [`public/fonts/`](public/fonts) — no third-party font requests.
-- **Accessibility as a release gate.** Every section is a uniquely labelled landmark; keyboard paging ignores form controls so the Plate IV·D sliders stay usable. axe runs twice — per plate in jsdom (`vitest-axe`) and across all 11 live sections in Chromium (`@axe-core/playwright`).
+- **Accessibility as a release gate.** Every section is a uniquely labelled landmark; keyboard paging ignores form controls so the Plate IV·D sliders stay usable. axe runs twice — per plate in jsdom (`vitest-axe`) and across all 11 live sections in Chromium at phone and desktop widths, colour contrast included (`@axe-core/playwright`).
 - **Cookieless analytics with a hard ceiling.** Umami, capped at ≤ 15 named events (currently 5); click events are declarative `data-umami-event` attributes, and the site's own `track()` wrapper no-ops when the script hasn't loaded.
 
 ## Develop
@@ -84,8 +84,8 @@ npm run dev        # localhost:5173
 
 ```
 src/
-├── app/          # nav context + cross-cutting hooks (scroll-spy, hash sync, keyboard, stage zoom)
-├── components/   # chart-sheet frame primitives, header, station rail, section shell
+├── app/          # nav context + cross-cutting hooks (scroll-spy, hash sync, keyboard)
+├── components/   # chart-sheet frame primitives, route diagram, header, station rail, section shell
 ├── plates/       # the eleven screens + plates.config.ts (single source of truth) + decode math
 ├── motion/       # entrance + ambient animation grammar
 └── analytics/    # Umami wrapper, event taxonomy, scene-reach hook

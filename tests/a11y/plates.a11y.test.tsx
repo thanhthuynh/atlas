@@ -32,7 +32,7 @@ const PLATES: ReadonlyArray<[SectionId, ComponentType]> = [
 
 describe('per-plate a11y', () => {
   for (const [id, Plate] of PLATES) {
-    it(`${id} has no axe violations (color-contrast deferred)`, async () => {
+    it(`${id} has no axe violations (color-contrast needs a real browser: e2e/a11y.spec.ts)`, async () => {
       const { container } = render(
         <AtlasNavProvider value={{ active: 'home', go: vi.fn() }}>
           <Plate />

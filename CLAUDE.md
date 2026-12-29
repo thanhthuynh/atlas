@@ -35,16 +35,16 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
 | `npm test` | Vitest unit + a11y-unit | After any component change |
 | `npm run e2e` | Playwright full suite (Chromium) | Before merging anything touching plates, nav, or motion |
 | `npm run a11y` | vitest-axe per plate + app shell | After any landmark/label change |
-| `npm run a11y:e2e` | Playwright + axe across all 11 sections | Before claiming the audit still passes |
+| `npm run a11y:e2e` | Playwright + axe across all 11 sections, phone and desktop, contrast included | Before claiming the audit still passes |
 
 ## Architecture in 60 seconds
 
 - **`src/plates/plates.config.ts` is the single source of truth.** It declares the 11 canonical section ids (`home`, `plate-i`…`plate-vii`, `plate-iv-detail`, `gazetteer`, `about`), rail labels/groups, header-nav mapping, and volume-divider placement. Section ids double as hash slugs (`#/{id}`).
-- **Fixed 1280px design canvas.** Every screen is a 1280×960 `<PlateSheet>`; `useScaleToFit` scales the whole stage with CSS `zoom` (layout-affecting, so document height stays correct). The station rail hides below 1100px viewports.
-- **No routing library.** Scroll-spy = the *last section whose top passed the viewport midpoint* (rAF-throttled scroll listener, not IntersectionObserver); `useHashSync` mirrors the active section to the URL via `replaceState`; keyboard pages with ←/k and →/j; `scrollToScene` offsets by header height × stage zoom + 26px.
+- **Sheets are fluid. There is no canvas and no zoom.** `<PlateSheet>` fills its column, grows with its text, and is the size container, so plates restack by the *sheet's* width: unprefixed = phone, `@2xl:` tablet, `@3xl:` laptop beside the rail, `@5xl:` desktop. Viewport breakpoints are for the shell only: at `rail:` (1100px) the station rail replaces the header menu, and `sm:` shows the primary nav.
+- **No routing library.** Scroll-spy = the *last section whose top passed the viewport midpoint* (rAF-throttled scroll listener, not IntersectionObserver); `useHashSync` mirrors the active section to the URL via `replaceState`; keyboard pages with ←/k and →/j; `scrollToScene` scrolls a section into view (its CSS `scroll-mt` clears the header) and moves focus to it.
 - **Top-level dirs:**
-  - `app/` — nav context + cross-cutting hooks (hash-sync, scroll-spy, keyboard, scale-to-fit, stage zoom)
-  - `components/` — shell + frame primitives (PlateSheet/TitleRow/Lede/Footer, AtlasHeader, StationRail, RouteLink, AtlasSection, VolumeDivider)
+  - `app/` — nav context + cross-cutting hooks (hash-sync, scroll-spy, keyboard)
+  - `components/` — shell + frame primitives (PlateSheet/TitleRow/Lede/Caption/Panel/Footer, AtlasHeader with its station menu, StationRail, RouteLink, AtlasSection, VolumeDivider) + `RouteDiagram` and its pure geometry, `plotRoutes.ts`
   - `plates/` — the 11 screen components + `plates.config.ts` + `nextToken.ts` (pure decode math) + `gazetteer.data.ts`
   - `motion/` — `useAtlasEntrance` (entrance + ambient grammar)
   - `analytics/` — Umami wrapper, event taxonomy, scene-reach hook
@@ -52,8 +52,11 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
 ## Conventions that bite if you ignore them
 
 - **Theme tokens first, never raw hex in TSX.** Colors come from the `@theme` tokens (`text-gold`, `text-blue`, `bg-sheet`, `bg-panel/40`, the `text-ink-*` ramp; hairlines are `border-ink-nav/18` etc). Exceptions: SVG stroke/fill attributes and gradient strings transcribed from the design reference (comment them).
+- **Type floors.** No text below 12px (`text-label`), no sentence below 15px (`text-note`), at any width. `ink-dim` is for strokes and markers only; as text it fails 4.5:1.
+- **Draw routes with `<RouteDiagram>`.** Lay the stations out in CSS, mark each `data-station="id"`, and pass the from → to list; it measures them and draws the routes, again on every resize. Stations need an opaque fill (`bg-card`) because routes run behind them. Never hand-place route coordinates around content that can wrap. A drawing that scales as one piece (Home, Plates III, V, VII) pins its HTML labels in percentages, so they keep their size.
+- **`e2e/responsive.spec.ts` guards all of that** at 320, 390, 768, 1100 and 1440px: small text, text that leaves its panel, labels that collide, routes that miss their station.
 - **Per-section unique landmark labels.** `<AtlasSection>` gives every section a unique `aria-label`; duplicates fail the vitest-axe landmark-unique rule.
-- **Motion grammar is fixed.** Entrance per section (IO threshold 0.15, once, never re-run): sheet 620ms rise, SVG dash-draw 760ms/40ms stagger, circle pop 520ms/26ms stagger. Ambient loops: gold dashed routes flow at ~14px/s (WAAPI), hollow halo circles pulse 2.4s. ALL of it is skipped under `prefers-reduced-motion` — content fully visible statically. Don't add scroll-tied animation.
+- **Motion grammar is fixed.** Entrance per section (once, as its top clears the bottom 15% of the screen): sheet 620ms rise, SVG dash-draw 760ms/40ms stagger, circle pop 520ms/26ms stagger. Ambient loops: gold dashed routes flow at ~14px/s (WAAPI), hollow halo circles pulse 2.4s. ALL of it is skipped under `prefers-reduced-motion` — content fully visible statically. Don't add scroll-tied animation.
 - **Analytics hard ceiling: ≤15 named events.** Currently 5 (see `src/analytics/events.ts`). `scene-reached` fires from `useTrackSceneReach` (once per section per session); all click events use Umami's `data-umami-event` attributes, not JS calls.
 - **Keyboard nav must not eat form controls.** ←/k →/j paging ignores INPUT/TEXTAREA/SELECT — the Plate IV·Detail sliders depend on this.
 

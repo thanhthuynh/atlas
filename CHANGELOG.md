@@ -6,6 +6,18 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-29] — Revamp phase 2: responsive foundation
+
+- **Changed** the layout: sheets fill the column they are given, restack by their own width with container queries, and grow with their text. The fixed 1280×960 canvas and its CSS `zoom` are gone (`useScaleToFit`, `stageZoom`).
+- **Changed** the type: no text is set below 12px and no sentence below 15px, at any width. Before, the scaled stage brought labels down to about 3px on a phone. Dim label colours that missed 4.5:1 contrast moved up the ink ramp; `ink-dim` is now for strokes only.
+- **Added** a station menu in the header below 1100px, where the station rail has no room. It is a native popover, so Escape, tapping away and returning focus come from the browser.
+- **Added** `RouteDiagram`: it measures stations laid out in ordinary CSS and draws the routes between them, so a workflow can restack without hand-placed coordinates. Plates IV·Detail and VI use it.
+- **Changed** the drawings for small screens: the home map unrolls into one route, Plate I's labels become a key, Plate IV's passage runs downwards, and Plate IV·Detail's dials sit next to the stations they change.
+- **Changed** Plate III: each document now sits exactly in proportion to its distance (1 − similarity). Unit-tested.
+- **Changed** navigation: going to a station moves keyboard focus there too, deep links land again once the web fonts are in, and the page has one `h1` with an `h2` per plate.
+- **Fixed** the entrance on phones: it waited for 15% of a plate to be on screen, which a tall plate can't show at once.
+- **Tests** `e2e/responsive.spec.ts` checks every plate at 320, 390, 768, 1100 and 1440px for small text, text outside its panel, colliding labels and routes that miss their station. The axe pass now covers phone and desktop widths and no longer defers colour contrast.
+
 ## [2026-12-29] — Revamp phase 1: repairs
 
 - **Fixed** phones and tablets: the left side of every plate was cut off and unreachable (198px at a 390px viewport). `useScaleToFit` read `window.innerWidth`, which mobile browsers inflate to cover the overflowing unscaled stage; it now reads the layout viewport's `clientWidth`, before first paint. Phones also get a narrower page gutter. An e2e test asserts all 11 sections fit at 390px and 768px.

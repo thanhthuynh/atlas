@@ -1,19 +1,29 @@
 import { Fragment, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
-import { PlateSheet, PlateTitleRow, PlateFooter } from '@/components/PlateSheet'
+import { PlateSheet, PlateTitleRow, PlateLede, PlateFooter } from '@/components/PlateSheet'
+import { RouteDiagram } from '@/components/RouteDiagram'
+import type { Route } from '@/components/plotRoutes'
 import { computeNextToken, drawToken } from '@/plates/nextToken'
 import type { Decoding, NextTokenResult } from '@/plates/nextToken'
 
 /**
  * Plate IV·Detail — The Passage, Sounded.
  *
- * The inference passage run with a real prompt ("What is a token?") across
- * seven positioned cards on a 1088×586 canvas, joined by one dashed gold
- * polyline (cards are opaque so the route never runs through their text). The
- * temperature / top-p / decode controls live-recompute the
- * Prediction and Sampling cards via the pure `computeNextToken` math.
- * Recreated 1:1 from the design reference.
+ * The inference passage run with a real prompt ("What is a token?") through
+ * seven station cards joined by one dashed gold route. `.passage-grid` in
+ * index.css snakes the route across a wide sheet and runs it straight down a
+ * phone. The temperature / top-p / decode dials live-recompute the Prediction
+ * and Sampling cards via the pure `computeNextToken` math.
  */
+
+const PASSAGE: ReadonlyArray<Route> = [
+  { from: 's1', to: 's2' },
+  { from: 's2', to: 's3' },
+  { from: 's3', to: 's4' },
+  { from: 's4', to: 's5' },
+  { from: 's5', to: 's6' },
+  { from: 's6', to: 's7' },
+]
 
 // Worked-example tokenization — illustrative — design-reference values, not measured
 const WORKED_TOKENS: ReadonlyArray<{ text: string; id: string; hue: string }> = [
@@ -85,30 +95,31 @@ const CONTINUATIONS: Readonly<Record<string, string>> = {
 const DRAW_HISTORY = 6
 
 interface DetailCardProps {
-  station: string
+  /** 1–7: names the grid area and the stop on the route. */
+  station: number
   name: string
-  /** Absolute position + size on the 1088×586 canvas. */
-  placement: string
   /** Terminus station: filled gold dot. */
   terminus?: boolean
   children: ReactNode
 }
 
-function DetailCard({ station, name, placement, terminus = false, children }: DetailCardProps) {
+function DetailCard({ station, name, terminus = false, children }: DetailCardProps) {
   return (
     <div
-      className={`absolute z-[1] overflow-hidden rounded-[3px] border border-gold/22 bg-[color-mix(in_srgb,var(--color-panel)_40%,var(--color-sheet))] px-[16px] py-[14px] ${placement}`}
+      data-station={`s${station}`}
+      className="rounded-[3px] border border-gold/22 bg-card px-[16px] py-[14px]"
+      style={{ gridArea: `s${station}` }}
     >
-      <div className="mb-[9px] flex items-center gap-[9px]">
+      <div className="mb-[10px] flex items-center gap-[9px]">
         <span
           className={`h-[11px] w-[11px] flex-none rounded-full border-2 border-gold ${
             terminus ? 'bg-gold' : ''
           }`}
         />
-        <span className="font-mono text-[10px] font-medium tracking-[.1em] text-gold">
-          {station}
+        <span className="font-mono text-label font-medium tracking-[.06em] text-gold">
+          {`ST. 0${station}`}
         </span>
-        <span className="font-display text-[16px] font-medium text-ink-bright">{name}</span>
+        <h3 className="font-display text-[18px] font-medium text-ink-bright">{name}</h3>
       </div>
       {children}
     </div>
@@ -117,35 +128,31 @@ function DetailCard({ station, name, placement, terminus = false, children }: De
 
 function PredictionRows({ rows }: { rows: NextTokenResult['rows'] }) {
   return (
-    <div className="flex flex-col gap-[7px]">
+    <div className="flex flex-col gap-[6px]">
       {rows.map((row) => (
-        <div key={row.tok} className="flex items-center gap-[10px]">
-          <span
-            className={`w-[56px] font-mono text-[11px] font-medium ${
-              row.inNucleus ? 'text-ink-bright' : 'text-ink-dim'
-            }`}
-          >
-            {row.tok}
-          </span>
-          <span className="h-[8px] max-w-[260px] flex-1 overflow-hidden rounded-[1px] bg-gold/10">
+        <div
+          key={row.tok}
+          className={`flex items-center gap-[10px] font-mono text-label ${
+            row.inNucleus ? 'text-ink-bright' : 'text-ink-faint'
+          }`}
+        >
+          <span className="w-[64px] font-medium">{row.tok}</span>
+          <span className="h-[9px] flex-1 overflow-hidden rounded-[1px] bg-gold/10">
             <span
               className={`block h-full ${row.inNucleus ? 'bg-gold' : 'bg-gold/22'}`}
               // Runtime-computed bar width (p / p_max).
               style={{ width: row.barWidth }}
             />
           </span>
-          <span
-            className={`w-[30px] text-right font-mono text-[10px] ${
-              row.inNucleus ? 'text-ink-bright' : 'text-ink-dim'
-            }`}
-          >
-            {row.pStr}
-          </span>
+          <span className="w-[32px] text-right">{row.pStr}</span>
         </div>
       ))}
     </div>
   )
 }
+
+const DIAL_LABEL = 'flex-none font-mono text-label font-medium tracking-[.1em] text-ink-muted'
+const READOUT = 'font-mono text-label text-ink-muted'
 
 interface DecodeChipProps {
   mode: Decoding
@@ -162,7 +169,7 @@ function DecodeChip({ mode, current, onSelect }: DecodeChipProps) {
       data-umami-event="cta-decode-control"
       data-umami-event-mode={mode}
       onClick={() => onSelect(mode)}
-      className={`cursor-pointer rounded-[2px] border px-[11px] py-[5px] font-mono text-[10px] font-medium tracking-[.1em] ${
+      className={`h-[36px] flex-1 cursor-pointer rounded-[2px] border px-[13px] font-mono text-label font-medium tracking-[.08em] ${
         selected
           ? 'border-gold bg-gold text-sheet'
           : 'border-ink-nav/35 bg-transparent text-ink-muted'
@@ -170,6 +177,38 @@ function DecodeChip({ mode, current, onSelect }: DecodeChipProps) {
     >
       {mode.toUpperCase()}
     </button>
+  )
+}
+
+interface DialProps {
+  label: string
+  /** Accessible name for the slider. */
+  name: string
+  value: number
+  display: string
+  min: number
+  max: number
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void
+}
+
+function Dial({ label, name, value, display, min, max, onChange }: DialProps) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-[12px]">
+      <span className={DIAL_LABEL}>{label}</span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={0.05}
+        value={value}
+        onChange={onChange}
+        aria-label={name}
+        className="order-last h-[28px] w-full accent-gold @2xl:order-none @2xl:w-[130px]"
+      />
+      <span className="w-[32px] text-right font-mono text-label font-medium text-gold">
+        {display}
+      </span>
+    </div>
   )
 }
 
@@ -210,221 +249,152 @@ export function PlateIVDetail() {
   }
 
   return (
-    <PlateSheet label="Plate IV — In Detail" contentClassName="px-[54px] py-[38px]">
+    <PlateSheet label="Plate IV — In Detail">
       <PlateTitleRow
         no="PLATE IV · DETAIL"
         title="The Passage, Sounded"
         subject="EXAMPLE · 1 PROMPT"
-        titleClassName="text-[28px]"
-        className="pb-[16px]"
       />
-      <p className="mt-[12px] mb-[10px] text-center font-body text-[13px] leading-[1.5] text-ink-body">
+      <PlateLede>
         One prompt — <span className="text-ink-bright italic">“What is a token?”</span> — charted
         across all seven stations at once. Tune <span className="text-ink-bright">temperature</span>
         , <span className="text-ink-bright">top-p</span>, and{' '}
         <span className="text-ink-bright">decoding</span> to watch stations 05–07 respond.
-      </p>
+      </PlateLede>
 
-      <div className="mb-[12px] flex items-center justify-center gap-[30px]">
-        <div className="flex items-center gap-[10px]">
-          <span className="font-mono text-[10px] font-medium tracking-[.14em] text-ink-muted">
-            TEMPERATURE
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={1.5}
-            step={0.05}
-            value={temperature}
-            onChange={handleTemperature}
-            aria-label="Temperature"
-            className="h-[14px] w-[150px] accent-gold"
-          />
-          <span className="w-[36px] font-mono text-[11px] font-medium text-gold">
-            {result.tempStr}
-          </span>
-        </div>
-        <div className="flex items-center gap-[10px]">
-          <span className="font-mono text-[10px] font-medium tracking-[.14em] text-ink-muted">
-            TOP-P
-          </span>
-          <input
-            type="range"
-            min={0.1}
-            max={1}
-            step={0.05}
-            value={topP}
-            onChange={handleTopP}
-            aria-label="Top-p"
-            className="h-[14px] w-[120px] accent-gold"
-          />
-          <span className="w-[36px] font-mono text-[11px] font-medium text-gold">
-            {result.topPStr}
-          </span>
-        </div>
-        <div className="flex items-center gap-[8px]">
-          <span className="font-mono text-[10px] font-medium tracking-[.14em] text-ink-muted">
-            DECODE
-          </span>
-          <DecodeChip mode="Sampling" current={decoding} onSelect={handleDecoding} />
-          <DecodeChip mode="Greedy" current={decoding} onSelect={handleDecoding} />
-        </div>
-      </div>
-
-      <div className="relative h-[586px] w-[1088px]">
-        <svg
-          viewBox="0 0 1088 586"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="absolute inset-0 z-0 h-full w-full"
-        >
-          <polyline
-            points="125,58 472,58 891,58 780,293 290,293 215,528 777,528"
-            fill="none"
-            className="stroke-gold"
-            strokeWidth="1.5"
-            strokeDasharray="2 7"
-            strokeLinecap="round"
-            opacity="0.55"
-          />
-        </svg>
-
-        <DetailCard station="ST. 01" name="Prompt" placement="left-0 top-0 h-[116px] w-[250px]">
-          <div className="font-mono text-[14px] font-medium text-ink-bright">
+      <RouteDiagram routes={PASSAGE} className="passage-grid">
+        <DetailCard station={1} name="Prompt">
+          <div className="font-mono text-[15px] font-medium text-ink-bright">
             {'"What is a token?"'}
           </div>
-          <div className="mt-[6px] font-mono text-[10px] text-ink-muted">raw input · 18 chars</div>
+          <div className={`mt-[6px] ${READOUT}`}>raw input · 18 chars</div>
         </DetailCard>
 
-        <DetailCard
-          station="ST. 02"
-          name="Tokenization"
-          placement="left-[286px] top-0 h-[116px] w-[372px]"
-        >
-          <div className="flex items-start gap-[8px]">
+        <DetailCard station={2} name="Tokenization">
+          <div className="flex flex-wrap items-start gap-[7px]">
             {WORKED_TOKENS.map((token) => (
               <span key={token.id} className="inline-flex flex-col items-center gap-[4px]">
                 <span
-                  className={`rounded-[3px] px-[9px] py-[4px] font-mono text-[12px] font-medium text-sheet ${token.hue}`}
+                  className={`rounded-[3px] px-[9px] py-[3px] font-mono text-[13px] font-medium text-sheet ${token.hue}`}
                 >
                   {token.text}
                 </span>
-                <span className="font-mono text-[9px] text-ink-muted">{token.id}</span>
+                <span className={READOUT}>{token.id}</span>
               </span>
             ))}
           </div>
         </DetailCard>
 
-        <DetailCard
-          station="ST. 03"
-          name="Embedding"
-          placement="left-[694px] top-0 h-[116px] w-[394px]"
-        >
+        <DetailCard station={3} name="Embedding">
           <div className="flex items-center gap-[2px]">
             {EMBED_DIM_BARS.map((hue, i) => (
-              <span key={i} className={`h-[18px] w-[9px] rounded-[1px] ${hue}`} />
+              <span key={i} className={`h-[22px] min-w-0 flex-1 rounded-[1px] ${hue}`} />
             ))}
           </div>
-          <div className="mt-[7px] font-mono text-[9px] text-ink-muted">
+          <div className={`mt-[7px] ${READOUT}`}>
             first 32 of 4096 dims · <span className="text-gold">+</span>/
             <span className="text-blue">−</span>
           </div>
         </DetailCard>
 
-        <DetailCard
-          station="ST. 04"
-          name="Attention"
-          placement="left-[600px] top-[168px] h-[250px] w-[360px]"
-        >
-          <div className="mt-[-3px] mb-[12px] font-mono text-[10px] text-ink-muted">
-            tokens weigh each other
-          </div>
-          <div className="inline-grid grid-cols-[30px_repeat(5,18px)] items-center gap-[4px]">
+        <DetailCard station={4} name="Attention">
+          <div className={`mb-[12px] ${READOUT}`}>tokens weigh each other</div>
+          <div className="inline-grid grid-cols-[28px_repeat(5,22px)] items-center gap-[4px]">
             <span />
             {ATTENTION_COLS.map((col) => (
-              <span key={col} className="text-center font-mono text-[9px] text-ink-muted">
+              <span key={col} className={`text-center ${READOUT}`}>
                 {col}
               </span>
             ))}
             {ATTENTION_ROWS.map((row) => (
               <Fragment key={row.label}>
-                <span className="pr-[3px] text-right font-mono text-[9px] text-ink-soft">
+                <span className="pr-[4px] text-right font-mono text-label text-ink-soft">
                   {row.label}
                 </span>
                 {row.cells.map((hue, i) => (
-                  <span key={i} className={`h-[18px] w-[18px] rounded-[2px] ${hue}`} />
+                  <span key={i} className={`h-[22px] w-[22px] rounded-[2px] ${hue}`} />
                 ))}
               </Fragment>
             ))}
           </div>
-          <div className="mt-[11px] font-mono text-[9px] text-ink-muted">
-            rows attend to columns · causal mask
-          </div>
+          <div className={`mt-[10px] ${READOUT}`}>rows attend to columns · causal mask</div>
         </DetailCard>
 
-        <DetailCard
-          station="ST. 05"
-          name="Prediction"
-          placement="left-[70px] top-[168px] h-[250px] w-[440px]"
+        <div
+          className="flex flex-col gap-[10px] rounded-[3px] border border-gold/45 bg-sheet px-[16px] py-[14px] @2xl:flex-row @2xl:flex-wrap @2xl:items-center @2xl:justify-center @2xl:gap-x-[26px]"
+          style={{ gridArea: 'dials' }}
         >
-          <div className="mt-[-3px] mb-[12px] font-mono text-[10px] text-ink-muted">
-            odds over the vocabulary · <span className="text-gold">{result.decodeStr}</span>
+          <Dial
+            label="TEMPERATURE"
+            name="Temperature"
+            value={temperature}
+            display={result.tempStr}
+            min={0}
+            max={1.5}
+            onChange={handleTemperature}
+          />
+          <Dial
+            label="TOP-P"
+            name="Top-p"
+            value={topP}
+            display={result.topPStr}
+            min={0.1}
+            max={1}
+            onChange={handleTopP}
+          />
+          <div className="flex flex-wrap items-center gap-[8px]">
+            <span className={`${DIAL_LABEL} w-full @2xl:w-auto @2xl:pr-[4px]`}>DECODE</span>
+            <DecodeChip mode="Sampling" current={decoding} onSelect={handleDecoding} />
+            <DecodeChip mode="Greedy" current={decoding} onSelect={handleDecoding} />
+          </div>
+        </div>
+
+        <DetailCard station={5} name="Prediction">
+          <div className={`mb-[12px] ${READOUT}`}>
+            logits → odds over the vocabulary ·{' '}
+            <span className="text-gold">{result.decodeStr}</span>
           </div>
           <PredictionRows rows={result.rows} />
-          <div className="mt-[11px] font-mono text-[9px] text-ink-muted">{result.nucleusNote}</div>
+          <div className={`mt-[10px] ${READOUT}`}>{result.nucleusNote}</div>
         </DetailCard>
 
-        <DetailCard
-          station="ST. 06"
-          name="Sampling"
-          placement="left-0 top-[470px] h-[116px] w-[430px]"
-        >
-          <button
-            type="button"
-            onClick={handleDraw}
-            className="absolute top-[12px] right-[14px] cursor-pointer rounded-[2px] border border-gold px-[11px] py-[5px] font-mono text-[10px] font-medium tracking-[.1em] text-gold"
-          >
-            DRAW TOKEN
-          </button>
-          <div className="font-mono text-[13px] font-medium text-ink-bright">
-            {`T = ${result.tempStr} \u00A0 top-p = ${result.topPStr} \u00A0 `}
-            <span className="text-gold" role="status">{`→ drawn: ${drawnTok}`}</span>
+        <DetailCard station={6} name="Sampling">
+          <div className="font-mono text-[14px] font-medium text-ink-bright">
+            {`T = ${result.tempStr} \u00A0 top-p = ${result.topPStr}`}
           </div>
-          <div className="mt-[6px] font-mono text-[10px] text-ink-muted">{result.nucleusNote}</div>
-          {history.length > 0 && (
-            <div className="mt-[4px] font-mono text-[10px] text-ink-soft">
-              {`last draws · ${history.join(' ')}`}
-            </div>
-          )}
+          <div className={`mt-[2px] ${READOUT}`}>{result.nucleusNote}</div>
+          <div className="mt-[12px] mb-[10px] flex flex-wrap items-center gap-x-[14px] gap-y-[8px]">
+            <button
+              type="button"
+              onClick={handleDraw}
+              className="h-[36px] cursor-pointer rounded-[2px] border border-gold px-[14px] font-mono text-label font-medium tracking-[.08em] text-gold"
+            >
+              DRAW TOKEN
+            </button>
+            <span className="font-mono text-[14px] font-medium text-gold" role="status">
+              {`→ drawn: ${drawnTok}`}
+            </span>
+          </div>
+          {/* Two lines tall from the start, so a draw never pushes the page down. */}
+          <div className={`min-h-[3em] ${READOUT}`}>
+            {`last draws · ${history.length > 0 ? history.join(' ') : 'none yet'}`}
+          </div>
         </DetailCard>
 
-        <DetailCard
-          station="ST. 07"
-          name="Output"
-          placement="left-[466px] top-[470px] h-[116px] w-[622px]"
-          terminus
-        >
-          <div className="flex items-center gap-[16px]">
-            <div className="flex-1 border-l-2 border-gold pl-[13px] font-body text-[14px] leading-[1.45] text-ink-bright">
+        <DetailCard station={7} name="Output" terminus>
+          <div className="flex flex-col gap-[12px] @2xl:flex-row @2xl:items-center @2xl:gap-[20px]">
+            <div className="flex-1 border-l-2 border-gold pl-[14px] font-body text-base text-ink-bright">
               {`"${CONTINUATIONS[drawnTok] ?? ''}"`}
             </div>
-            <div className="flex-none text-right">
-              <div className="font-mono text-[12px] font-medium text-gold">{drawnTok}</div>
-              <div className="font-mono text-[9px] text-ink-muted">first token · 84 t/s</div>
+            <div className="flex-none @2xl:text-right">
+              <div className="font-mono text-[14px] font-medium text-gold">{drawnTok}</div>
+              <div className={READOUT}>first token · 84 t/s</div>
             </div>
           </div>
         </DetailCard>
+      </RouteDiagram>
 
-        <div className="absolute top-[285px] left-[516px] z-[1] bg-sheet px-[6px] py-[1px] font-mono text-[9px] tracking-[.1em] text-ink-muted">
-          logits
-        </div>
-      </div>
-
-      <PlateFooter
-        className="mt-auto border-t border-gold/30 pt-[14px]"
-        left="WORKED EXAMPLE · THE ATLAS"
-        right="REPEATS ONCE PER TOKEN GENERATED"
-      />
+      <PlateFooter left="WORKED EXAMPLE · THE ATLAS" right="REPEATS ONCE PER TOKEN GENERATED" />
     </PlateSheet>
   )
 }

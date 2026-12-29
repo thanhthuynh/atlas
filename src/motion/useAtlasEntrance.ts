@@ -138,7 +138,9 @@ export function useAtlasEntrance(): void {
           }
         }
       },
-      { threshold: 0.15 },
+      // A share of the screen, not of the section: a tall plate on a phone could
+      // never show 15% of itself at once.
+      { rootMargin: '0px 0px -15% 0px' },
     )
     sections.forEach((section) => io.observe(section))
 

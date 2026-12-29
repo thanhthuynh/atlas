@@ -1,39 +1,31 @@
 import type { ReactNode } from 'react'
 
 /**
- * The shared 1280×960 chart sheet every Atlas screen renders on.
+ * The shared chart sheet every Atlas screen renders on. It fills the width it
+ * is given and grows with its content. It is also the size container, so plates
+ * restack with `@2xl:` (tablet), `@3xl:` (laptop with the rail) and `@5xl:`
+ * (desktop) according to the sheet's own width, not the window's.
  *
  * `chart` variant (Plates I–VII, IV·Detail, Gazetteer): survey grid, double
- * gold frame (insets 34/42), tick strips top+bottom, content inset 42px.
+ * gold frame, tick strips top and bottom.
  * `hero` variant (Home, Colophon): brighter survey grid + radial vignette,
- * no frame; content fills the sheet.
+ * no frame.
  *
  * The `data-screen-label` attribute is the hook for entrance animations and
- * visual-diff tooling — it mirrors the design reference exactly.
+ * visual-diff tooling.
  */
 interface PlateSheetProps {
   label: string
   variant?: 'chart' | 'hero'
-  /**
-   * Content-box classes. Chart default is the canonical `padding:42px 54px`;
-   * dense plates pass e.g. `px-[54px] py-[38px]` (IV·Detail) or
-   * `px-[54px] py-[40px]` (V–VII). Hero screens own their padding entirely.
-   */
-  contentClassName?: string
   children: ReactNode
 }
 
-export function PlateSheet({
-  label,
-  variant = 'chart',
-  contentClassName,
-  children,
-}: PlateSheetProps) {
+export function PlateSheet({ label, variant = 'chart', children }: PlateSheetProps) {
   const isHero = variant === 'hero'
   return (
     <div
       data-screen-label={label}
-      className="relative h-[960px] w-[1280px] overflow-hidden rounded-[3px] bg-sheet shadow-sheet"
+      className="@container relative overflow-hidden rounded-[3px] bg-sheet shadow-sheet"
     >
       <div
         aria-hidden="true"
@@ -43,23 +35,24 @@ export function PlateSheet({
         <div aria-hidden="true" className="hero-vignette absolute inset-0" />
       ) : (
         <>
-          <div aria-hidden="true" className="absolute inset-[34px] border border-gold/50" />
-          <div aria-hidden="true" className="absolute inset-[42px] border border-gold/22" />
           <div
             aria-hidden="true"
-            className="tick-strip absolute top-[42px] right-[42px] left-[42px]"
+            className="absolute inset-[6px] border border-gold/50 @2xl:inset-[20px] @5xl:inset-[32px]"
           />
           <div
             aria-hidden="true"
-            className="tick-strip absolute right-[42px] bottom-[42px] left-[42px]"
-          />
+            className="absolute inset-[11px] flex flex-col justify-between border border-gold/22 @2xl:inset-[27px] @5xl:inset-[40px]"
+          >
+            <div className="tick-strip" />
+            <div className="tick-strip" />
+          </div>
         </>
       )}
       <div
-        className={`absolute flex flex-col ${
+        className={`relative flex flex-col gap-[24px] @2xl:gap-[30px] ${
           isHero
-            ? `inset-0 ${contentClassName ?? 'px-[54px] pt-[42px] pb-[38px]'}`
-            : `inset-[42px] ${contentClassName ?? 'px-[54px] py-[42px]'}`
+            ? 'px-[20px] py-[32px] @2xl:px-[44px] @2xl:py-[44px] @5xl:px-[60px]'
+            : 'px-[25px] py-[38px] @2xl:px-[56px] @2xl:py-[60px] @5xl:px-[88px] @5xl:py-[80px]'
         }`}
       >
         {children}
@@ -70,71 +63,80 @@ export function PlateSheet({
 
 /**
  * Canonical plate title row: plate number · italic Fraunces title · subject tag,
- * on a gold hairline. Title size varies 28–30px per plate; pass `titleClassName`
- * to override the default 30px.
+ * on a gold hairline. The title drops to its own line until all three fit.
  */
 interface PlateTitleRowProps {
   no: string
   title: string
   subject: string
-  titleClassName?: string
-  className?: string
 }
 
-export function PlateTitleRow({
-  no,
-  title,
-  subject,
-  titleClassName = 'text-[30px]',
-  className = 'pb-[20px]',
-}: PlateTitleRowProps) {
+export function PlateTitleRow({ no, title, subject }: PlateTitleRowProps) {
+  const tag =
+    'font-mono text-label font-medium tracking-[.1em] whitespace-nowrap @2xl:tracking-[.2em]'
   return (
-    <div className={`flex items-baseline justify-between border-b border-gold/30 ${className}`}>
-      <span className="font-mono text-[12px] font-medium tracking-[.2em] whitespace-nowrap text-gold">
-        {no}
-      </span>
-      <span className={`font-display font-medium text-ink-display italic ${titleClassName}`}>
+    <div className="flex flex-wrap items-baseline justify-between gap-x-[16px] gap-y-[10px] border-b border-gold/30 pb-[16px] @3xl:grid @3xl:grid-cols-[1fr_auto_1fr] @3xl:pb-[20px]">
+      <span className={`${tag} text-gold`}>{no}</span>
+      <h2 className="order-last basis-full font-display text-[28px] leading-[1.15] font-medium text-ink-display italic @2xl:text-[32px] @3xl:order-none">
         {title}
-      </span>
-      <span className="font-mono text-[12px] font-medium tracking-[.2em] whitespace-nowrap text-ink-muted">
-        {subject}
-      </span>
+      </h2>
+      <span className={`${tag} text-right text-ink-muted`}>{subject}</span>
     </div>
   )
 }
 
-/** Centered lede paragraph under the title row. */
-interface PlateLedeProps {
-  className?: string
-  children: ReactNode
-}
-
-export function PlateLede({ className = 'mt-[18px] max-w-[660px]', children }: PlateLedeProps) {
+/** Lede paragraph under the title row: centered once the sheet is wide enough. */
+export function PlateLede({ children }: { children: ReactNode }) {
   return (
-    <p
-      className={`mx-auto text-center font-body text-[14px] leading-[1.55] text-ink-body ${className}`}
-    >
+    <p className="mx-auto max-w-[68ch] font-body text-base leading-[1.6] text-ink-body @2xl:text-center @5xl:text-[17px]">
       {children}
     </p>
   )
 }
 
-/** Canonical footer credits row. Border/padding vary per plate via className. */
+/** Gold mono caption that heads a panel or a column inside a plate. */
+interface PlateCaptionProps {
+  className?: string
+  children: ReactNode
+}
+
+export function PlateCaption({ className = 'mb-[14px]', children }: PlateCaptionProps) {
+  return (
+    <h3 className={`font-mono text-label font-medium tracking-[.14em] text-gold ${className}`}>
+      {children}
+    </h3>
+  )
+}
+
+/** Hairline panel with a caption: the plates' standard inset. */
+interface PlatePanelProps {
+  caption: string
+  className?: string
+  children: ReactNode
+}
+
+export function PlatePanel({ caption, className = '', children }: PlatePanelProps) {
+  return (
+    <div
+      className={`rounded-[3px] border border-gold/22 bg-card px-[16px] py-[16px] @2xl:px-[20px] @2xl:py-[18px] ${className}`}
+    >
+      <PlateCaption>{caption}</PlateCaption>
+      {children}
+    </div>
+  )
+}
+
+/** Canonical footer credits row. */
 interface PlateFooterProps {
   left: ReactNode
   right: ReactNode
-  className?: string
 }
 
-export function PlateFooter({
-  left,
-  right,
-  className = 'border-t border-gold/30 pt-[18px]',
-}: PlateFooterProps) {
+export function PlateFooter({ left, right }: PlateFooterProps) {
   return (
-    <div className={`flex items-center justify-between ${className}`}>
-      <span className="font-mono text-[11px] tracking-[.12em] text-ink-muted">{left}</span>
-      <span className="font-mono text-[11px] tracking-[.12em] text-ink-soft">{right}</span>
+    <div className="flex flex-wrap items-center justify-between gap-x-[24px] gap-y-[4px] border-t border-gold/30 pt-[16px] font-mono text-label tracking-[.08em] @2xl:tracking-[.12em]">
+      <span className="text-ink-muted">{left}</span>
+      <span className="text-ink-soft">{right}</span>
     </div>
   )
 }
