@@ -195,7 +195,7 @@ export function PlateI() {
                 {seg.tokens}
               </span>
               <span
-                className={`flex-1 font-display text-[16px] leading-[1.4] @2xl:text-[15px] @5xl:text-[16px] font-medium ${seg.nameClass}`}
+                className={`flex-1 font-display text-[16px] leading-[1.4] font-medium @2xl:text-[15px] @5xl:text-[16px] ${seg.nameClass}`}
               >
                 {seg.name}
               </span>

@@ -67,19 +67,26 @@ export function Site() {
   }, [])
 
   // Honor an incoming deep-link once, after first paint has laid the page out.
-  // Sheets are as tall as their text, so if the web fonts arrive later, land
-  // again, unless the reader has already moved.
+  // Sheets are as tall as their text, so land again when the web fonts are in,
+  // unless the reader has already taken over.
   useEffect(() => {
     const initial = readInitialSection()
     if (initial === 'home') return undefined
+    const reader = new AbortController()
+    for (const sign of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+      window.addEventListener(sign, () => reader.abort(), { passive: true, signal: reader.signal })
+    }
+    const land = () => {
+      if (!reader.signal.aborted) scrollToScene(initial)
+    }
     const timer = window.setTimeout(() => {
-      scrollToScene(initial)
-      const landed = window.scrollY
-      void document.fonts?.ready.then(() => {
-        if (window.scrollY === landed) scrollToScene(initial)
-      })
+      land()
+      void document.fonts?.ready.then(land)
     }, 150)
-    return () => window.clearTimeout(timer)
+    return () => {
+      window.clearTimeout(timer)
+      reader.abort()
+    }
   }, [])
 
   // External hash changes (URL edits, back/forward) re-enter through go().

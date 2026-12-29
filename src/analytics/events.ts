@@ -8,7 +8,7 @@ import type { SectionId } from '@/plates/plates.config'
  */
 export type AnalyticsEvent =
   | 'scene-reached' // a section became active for the first time this session
-  | 'cta-rail-jump' // station rail click
+  | 'cta-rail-jump' // station rail or header menu click
   | 'cta-nav' // header CHARTS/GLOSSARY/ABOUT click
   | 'cta-route-link' // in-chart cross-link (hero map, gazetteer, colophon index)
   | 'cta-decode-control' // Plate IV·Detail SAMPLING/GREEDY toggle

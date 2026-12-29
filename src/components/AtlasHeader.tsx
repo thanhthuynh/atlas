@@ -16,7 +16,8 @@ const NAV_ITEMS: ReadonlyArray<{ key: NavKey; label: string; to: SectionId }> = 
  * stations. The active nav item follows the scroll-spy section's navKey.
  *
  * The menu is a native popover, so Escape, tapping away and returning focus to
- * the button all come from the browser.
+ * the button all come from the browser. A browser without popovers would leave
+ * it open over the page for good, so there both it and its button stay hidden.
  */
 export function AtlasHeader() {
   const { active } = useAtlasNav()
@@ -55,7 +56,7 @@ export function AtlasHeader() {
         <button
           type="button"
           popoverTarget="station-menu"
-          className="flex h-[40px] cursor-pointer items-center gap-[10px] rounded-[2px] border border-gold/45 px-[14px] font-mono text-label font-medium tracking-[.14em] text-gold rail:hidden"
+          className="flex h-[40px] cursor-pointer items-center gap-[10px] rounded-[2px] border border-gold/45 px-[14px] font-mono text-label font-medium tracking-[.14em] text-gold not-supports-[selector(:popover-open)]:hidden rail:hidden"
         >
           <span aria-hidden="true" className="flex w-[14px] flex-col gap-[4px]">
             <span className="border-t-[1.5px] border-gold" />
@@ -70,7 +71,7 @@ export function AtlasHeader() {
         id="station-menu"
         popover="auto"
         aria-label="Station menu"
-        className="fixed top-[66px] right-[8px] left-auto max-h-[calc(100dvh-78px)] w-[232px] overflow-y-auto rounded-[4px] border border-gold/45 bg-card px-[20px] py-[12px] shadow-[0_12px_40px_rgba(0,0,0,.5)] sm:right-[24px]"
+        className="fixed top-[66px] right-[8px] left-auto max-h-[calc(100dvh-78px)] w-[232px] overflow-y-auto rounded-[4px] border border-gold/45 bg-card px-[20px] py-[12px] shadow-[0_12px_40px_rgba(0,0,0,.5)] not-supports-[selector(:popover-open)]:hidden sm:right-[24px]"
       >
         <StationList
           rowClassName="min-h-[40px]"
