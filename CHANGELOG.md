@@ -6,6 +6,15 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-29] — Revamp phase 3, part 3: the Gazetteer
+
+- **Changed** the glossary from 17 terms to 49, in five groups: model, context, agents, extensions and workflows. Every definition is rewritten in plain words. New ones cover thinking, effort, prompt caching, compaction, harnesses, permission modes, MCP, A2A, skills, hooks, plugins, the five workflow patterns and more.
+- **Added** search and a group filter. Search looks at terms and definitions and forgives endings, so "hooks" finds Hook and "cache" finds Prompt caching. When nothing matches, one button brings the terms back.
+- **Added** links out for terms no plate draws yet, each to the page that explains it and labelled with who wrote it. Those pages are in `GLOSSARY_SOURCES`, and the glossary has its own review date.
+- **Changed** temperature, top-p, sampling and logits to point at Plate IV·Detail, where the reader can turn them. "Iteration" is now "Turn", the word the plates use.
+- **Added** `SearchField` to the shared controls. Chips with long labels go two to a row on a phone.
+- **Tests** the search and filter are worked by keyboard and by touch, and an empty search must hold its place on a tall screen.
+
 ## [2026-12-29] — Revamp phase 3, part 2: Volume II, explained and sourced
 
 - **Changed** Plate V: the model now sits on top of its harness (permissions, tools, checks, context), and a run log steps through one job, lighting where each step happens. Below it, what each part of the harness is for.

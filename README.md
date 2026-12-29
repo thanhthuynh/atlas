@@ -41,7 +41,7 @@ The math is real too: Plate IV·Detail runs an exact softmax with temperature sc
 | V | *The Self-Directed Survey* | Agents — the model picks each step, the harness around it does the rest, one run step by step |
 | VI | *The Scouting Party* | Subagents — what each reads and returns, what that costs, and who holds the plan |
 | VII | *The Circuit* | Long-running loops — five sessions, each starting from the notes the last one left |
-| App. | *Gazetteer of Terms* | 17 definitions, each cross-linked to its plate |
+| App. | *Gazetteer of Terms* | 49 terms in five groups, with search; each links to its plate, or to a source when no plate draws it |
 | 00 | *About the Atlas* | Colophon and how to read these charts |
 
 ### Plate I — two windows, one scale

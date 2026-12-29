@@ -116,13 +116,15 @@ body {
 }
 
 /* Routable elements (header nav, rail, hero map stations, gazetteer entries,
- * about index) share one hover grammar. */
-[data-route] {
+ * about index) share one hover grammar, and so do entries that lead outside. */
+[data-route],
+[data-source] {
   transition:
     filter var(--motion-hover) ease,
     transform var(--motion-hover) ease;
 }
-[data-route]:hover {
+[data-route]:hover,
+[data-source]:hover {
   filter: brightness(1.14);
   transform: translateY(-1px);
 }
@@ -253,10 +255,12 @@ body {
   html {
     scroll-behavior: auto;
   }
-  [data-route] {
+  [data-route],
+  [data-source] {
     transition: none;
   }
-  [data-route]:hover {
+  [data-route]:hover,
+  [data-source]:hover {
     transform: none;
   }
 }
