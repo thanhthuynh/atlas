@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CANDIDATE_LOGITS, computeNextToken } from '@/plates/nextToken'
+import { CANDIDATE_LOGITS, computeNextToken, drawToken } from '@/plates/nextToken'
 
 const RANKED_TOKENS = ['"A"', '"The"', '"In"', '"Each"', '"Tokens"', '"Think"']
 
@@ -25,7 +25,6 @@ describe('computeNextToken — Plate IV·Detail distribution math', () => {
     expect(result.tempStr).toBe('0.70')
     expect(result.topPStr).toBe('0.95')
     expect(result.decodeStr).toBe('SAMPLING')
-    expect(result.drawnTok).toBe('"A"')
     expect(result.nucleusNote).toBe('4 tokens in nucleus (top-p)')
   })
 
@@ -105,7 +104,7 @@ describe('computeNextToken — Plate IV·Detail distribution math', () => {
     expect(greedy.topPStr).toBe('—')
     expect(greedy.decodeStr).toBe('GREEDY · argmax')
     expect(greedy.nucleusNote).toBe('1 token · greedy decode')
-    expect(greedy.drawnTok).toBe('"A"')
+    expect(drawToken(greedy.rows, 0.999)).toBe('"A"')
     // Decoding mode changes nucleus flags only — probabilities are untouched.
     const sampling = computeNextToken(0.7, 0.95, 'Sampling')
     expect(greedy.rows.map((row) => row.pStr)).toEqual(sampling.rows.map((row) => row.pStr))
@@ -123,5 +122,29 @@ describe('computeNextToken — Plate IV·Detail distribution math', () => {
     const b = computeNextToken(0.7, 0.95, 'Sampling')
     expect(a).toEqual(b)
     expect(CANDIDATE_LOGITS.map(([tok, logit]) => [tok, logit])).toEqual(before)
+  })
+})
+
+describe('drawToken — sampling from the nucleus', () => {
+  it('draws each nucleus token in proportion to its renormalized probability', () => {
+    const { rows } = computeNextToken(1, 0.95, 'Sampling')
+    const nucleus = rows.filter((row) => row.inNucleus)
+    const mass = nucleus.reduce((sum, row) => sum + row.p, 0)
+    const N = 10_000
+    const counts = new Map<string, number>()
+    // An even sweep of u over [0, 1) gives exact proportions without randomness.
+    for (let i = 0; i < N; i++) {
+      const tok = drawToken(rows, (i + 0.5) / N)
+      counts.set(tok, (counts.get(tok) ?? 0) + 1)
+    }
+    expect(counts.size).toBe(nucleus.length)
+    for (const row of nucleus) {
+      expect((counts.get(row.tok) ?? 0) / N).toBeCloseTo(row.p / mass, 3)
+    }
+  })
+
+  it('never draws outside the nucleus', () => {
+    const { rows } = computeNextToken(1.5, 0.1, 'Sampling')
+    for (const u of [0, 0.5, 0.999999]) expect(drawToken(rows, u)).toBe('"A"')
   })
 })

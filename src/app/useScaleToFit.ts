@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react'
+import { useLayoutEffect, type RefObject } from 'react'
 import { setStageZoom } from './stageZoom'
 
 const CANVAS_WIDTH = 1280
@@ -6,6 +6,9 @@ const CANVAS_WIDTH = 1280
 const RAIL_ALLOWANCE = 430
 /** Page gutter (24px each side) when the rail is hidden. */
 const GUTTER_ALLOWANCE = 48
+/** Tighter gutter on phones, where every pixel of sheet width counts. */
+const PHONE_GUTTER_ALLOWANCE = 16
+const PHONE_MAX_VIEWPORT = 640
 /** Below this viewport width the station rail is hidden (CSS min-[1100px]). */
 const RAIL_MIN_VIEWPORT = 1100
 
@@ -15,15 +18,19 @@ const RAIL_MIN_VIEWPORT = 1100
  * correct). Never scales up past 1. Mirrors the design reference behavior.
  */
 export function useScaleToFit(ref: RefObject<HTMLElement | null>): void {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
 
     function fit() {
       if (!el) return
-      const vw = window.innerWidth
+      // clientWidth, not innerWidth: mobile browsers grow innerWidth to cover
+      // overflowing content, so the unscaled 1280px stage would inflate it and
+      // leave the sheet wider than the screen. (jsdom reports clientWidth 0.)
+      const vw = document.documentElement.clientWidth || window.innerWidth
       const railOn = vw >= RAIL_MIN_VIEWPORT
-      const avail = railOn ? vw - RAIL_ALLOWANCE : vw - GUTTER_ALLOWANCE
+      const gutter = vw < PHONE_MAX_VIEWPORT ? PHONE_GUTTER_ALLOWANCE : GUTTER_ALLOWANCE
+      const avail = railOn ? vw - RAIL_ALLOWANCE : vw - gutter
       const scale = Math.min(avail / CANVAS_WIDTH, 1)
       const zoom = scale > 0 ? scale : 1
       setStageZoom(zoom)

@@ -50,8 +50,6 @@ export interface NextTokenResult {
   topPStr: string
   /** `"SAMPLING"` or `"GREEDY · argmax"`. */
   decodeStr: string
-  /** Deterministic top-1 display token. */
-  drawnTok: string
   /** `"n tokens in nucleus (top-p)"` or `"1 token · greedy decode"`. */
   nucleusNote: string
 }
@@ -102,7 +100,24 @@ export function computeNextToken(
     tempStr: effectiveT.toFixed(2),
     topPStr: greedy ? '—' : topP.toFixed(2),
     decodeStr: greedy ? 'GREEDY · argmax' : 'SAMPLING',
-    drawnTok: top.tok,
     nucleusNote: greedy ? '1 token · greedy decode' : `${nucleusCount} tokens in nucleus (top-p)`,
   }
+}
+
+/**
+ * Draw one token from the nucleus, weighted by its renormalized probability.
+ * `u` is a uniform random number in [0, 1), supplied by the caller so the
+ * function stays pure. Greedy admits only rank 1, so it always returns the top.
+ */
+export function drawToken(rows: ReadonlyArray<NextTokenRow>, u: number): string {
+  const nucleus = rows.filter((row) => row.inNucleus)
+  const mass = nucleus.reduce((sum, row) => sum + row.p, 0)
+  let cum = 0
+  for (const row of nucleus) {
+    cum += row.p / mass
+    if (u < cum) return row.tok
+  }
+  const last = nucleus[nucleus.length - 1]
+  if (!last) throw new Error('drawToken: nucleus is empty')
+  return last.tok
 }

@@ -58,4 +58,28 @@ test.describe('navigation shell', () => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await expect(page.locator('nav[aria-label="Stations"]')).toBeVisible()
   })
+
+  for (const width of [390, 768]) {
+    test(`every plate fits inside a ${width}px touch viewport`, async ({ browser }) => {
+      const context = await browser.newContext({
+        viewport: { width, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+      })
+      const page = await context.newPage()
+      await page.goto('/')
+      await expect(page.locator('#about')).toBeAttached()
+      const overflowing = await page.evaluate(
+        (vw) =>
+          [...document.querySelectorAll('main section')]
+            .map((el) => ({ id: el.id, rect: el.getBoundingClientRect() }))
+            .filter(({ rect }) => rect.left < 0 || rect.right > vw)
+            .map(({ id }) => id),
+        width,
+      )
+      expect(overflowing).toEqual([])
+      expect(await page.locator('main section').count()).toBe(11)
+      await context.close()
+    })
+  }
 })

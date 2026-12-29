@@ -62,7 +62,7 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
 **Every number on this site is illustrative.** Token counts, similarity scores, attention weights, embedding bars, the candidate logits behind the Plate IV·Detail controls (`"A" 3.0 · "The" 2.3 · "In" 1.4 · "Each" 0.9 · "Tokens" 0.7 · "Think" 0.2`) — all of them are fixed design-reference values, not measurements of any real model. Rules:
 
 - Keep the `// illustrative — design-reference values, not measured` comments next to hardcoded data. Add the same comment to any new illustrative data.
-- The decode math (`src/plates/nextToken.ts`) is real math over illustrative inputs: exact softmax with temperature clamped to ≥0.05, descending sort, `cum < topP` nucleus rule, greedy ⇒ rank 1. Change it only with unit tests proving the distribution.
+- The decode math (`src/plates/nextToken.ts`) is real math over illustrative inputs: exact softmax with temperature clamped to ≥0.05, descending sort, `cum < topP` nucleus rule, greedy ⇒ rank 1, and `drawToken` samples from the renormalized nucleus. Change it only with unit tests proving the distribution.
 - Do not add copy implying any value was measured from a real model. A technical reader must not be able to catch the site in a misleading claim.
 
 ## What NOT to commit (over-reveal filter)

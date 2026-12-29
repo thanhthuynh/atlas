@@ -38,6 +38,17 @@ describe('PlateI', () => {
     }
   })
 
+  it('draws every segment true to the 128K axis', () => {
+    const { container } = render(<PlateI />)
+    const bar = container.querySelector('[class*="h-[78px]"]')
+    const widths = Array.from(bar?.children ?? []).map((el) =>
+      parseFloat((el as HTMLElement).style.width),
+    )
+    const expected = [0.4, 1.2, 73, 0.2, 4, 49.2].map((k) => (k / 128) * 100)
+    widths.forEach((width, i) => expect(width).toBeCloseTo(expected[i] ?? NaN, 3))
+    expect(widths.reduce((sum, w) => sum + w, 0)).toBeCloseTo(100, 3)
+  })
+
   it('gives the Reserved segment the 45° gold hatch', () => {
     const { container } = render(<PlateI />)
     const bar = container.querySelector('[class*="h-[78px]"]')
@@ -71,6 +82,6 @@ describe('PlateI', () => {
   it('renders the footer credits', () => {
     render(<PlateI />)
     expect(screen.getByText('SURVEYED MMXXVI · THE ATLAS')).toBeInTheDocument()
-    expect(screen.getByText('1 SQUARE = 1,024 TOKENS')).toBeInTheDocument()
+    expect(screen.getByText('BAR DRAWN TO SCALE · 128K TOKENS')).toBeInTheDocument()
   })
 })
