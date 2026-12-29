@@ -19,8 +19,10 @@ export interface Route {
 
 /** Half the space between the two lanes when a pair of stations trade routes. */
 const LANE = 8
-/** Corner radius where a detour turns in to its station. */
+/** Corner radius where a detour or a loop turns. */
 const TURN = 12
+/** How far a loop stands off the stations it passes; leave it this much room. */
+export const LOOP = 22
 
 const midX = (b: Box) => (b.left + b.right) / 2
 const midY = (b: Box) => (b.top + b.bottom) / 2
@@ -33,17 +35,20 @@ function isStacked(a: Box, b: Box): boolean {
   return gapY >= gapX
 }
 
-/** Would a straight vertical route from `a` to `b` run behind another station? */
-function isBlocked(a: Box, b: Box, others: Iterable<Box>): boolean {
-  const [upper, lower] = a.top < b.top ? [a, b] : [b, a]
-  const left = Math.min(midX(a), midX(b))
-  const right = Math.max(midX(a), midX(b))
-  for (const other of others) {
-    if (other === a || other === b) continue
-    const between = other.top >= upper.bottom && other.bottom <= lower.top
-    if (between && other.left < right && other.right > left) return true
-  }
-  return false
+/** Stations a straight route from `a` to `b` would run behind. */
+function inTheWay(a: Box, b: Box, boxes: Iterable<Box>): Box[] {
+  const stacked = isStacked(a, b)
+  const [first, last] = (stacked ? a.top < b.top : a.left < b.left) ? [a, b] : [b, a]
+  const [mid, near, far, start, end] = stacked
+    ? ([midX, 'top', 'bottom', 'left', 'right'] as const)
+    : ([midY, 'left', 'right', 'top', 'bottom'] as const)
+  return Array.from(boxes).filter(
+    (box) =>
+      box[near] >= first[far] &&
+      box[far] <= last[near] &&
+      box[start] < Math.max(mid(a), mid(b)) &&
+      box[end] > Math.min(mid(a), mid(b)),
+  )
 }
 
 /** Edge-to-edge curve between two stations; `lane` shifts it off the center line. */
@@ -81,18 +86,40 @@ function detour(a: Box, b: Box): string {
     : `M${side},${y} H${x + inward} Q${x},${y} ${x},${turnY} V${hubY}`
 }
 
+/**
+ * Round the outside of a run of stations, to repeat a stretch: over the top of
+ * a row, or up the left side of a stack.
+ */
+function loop(a: Box, b: Box, passed: ReadonlyArray<Box>): string {
+  const run = [a, b, ...passed]
+  if (isStacked(a, b)) {
+    const x = Math.min(...run.map((box) => box.left)) - LOOP
+    const [y1, y2] = [midY(a), midY(b)]
+    const turn = y2 > y1 ? TURN : -TURN
+    return `M${a.left},${y1} H${x + TURN} Q${x},${y1} ${x},${y1 + turn} V${y2 - turn} Q${x},${y2} ${x + TURN},${y2} H${b.left}`
+  }
+  const y = Math.min(...run.map((box) => box.top)) - LOOP
+  const [x1, x2] = [midX(a), midX(b)]
+  const turn = x2 > x1 ? TURN : -TURN
+  return `M${x1},${a.top} V${y + TURN} Q${x1},${y} ${x1 + turn},${y} H${x2 - turn} Q${x2},${y} ${x2},${y + TURN} V${b.top}`
+}
+
 /** One path per route, in order. Routes to unknown stations come back empty. */
 export function plotRoutes(
   boxes: ReadonlyMap<string, Box>,
   routes: ReadonlyArray<Route>,
 ): ReadonlyArray<string> {
-  // If any of a station's routes must go round, they all do: a stack of
-  // parallel stations would otherwise read as a chain.
+  const passedBy = (a: Box, b: Box) => inTheWay(a, b, boxes.values())
+
+  // If any of a hub's routes must go round, they all do: a stack of parallel
+  // stations would otherwise read as a chain.
   const goRound = new Set<string>()
   for (const { from, to } of routes) {
     const a = boxes.get(from)
     const b = boxes.get(to)
-    if (a && b && isStacked(a, b) && isBlocked(a, b, boxes.values())) goRound.add(from).add(to)
+    if (!a || !b || !isStacked(a, b)) continue
+    const hasMargins = Math.abs(width(a) - width(b)) >= 2 * TURN
+    if (hasMargins && passedBy(a, b).length > 0) goRound.add(from).add(to)
   }
 
   return routes.map(({ from, to }) => {
@@ -100,6 +127,8 @@ export function plotRoutes(
     const b = boxes.get(to)
     if (!a || !b) return ''
     if (isStacked(a, b) && (goRound.has(from) || goRound.has(to))) return detour(a, b)
+    const passed = passedBy(a, b)
+    if (passed.length > 0) return loop(a, b, passed)
     const twoWay = routes.some((route) => route.from === to && route.to === from)
     return direct(a, b, twoWay ? LANE : 0)
   })

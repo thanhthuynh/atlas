@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { plotRoutes, type Box, type Route } from '@/components/plotRoutes'
+import { LOOP, plotRoutes, type Box, type Route } from '@/components/plotRoutes'
 
 const box = (left: number, top: number, width: number, height: number): Box => ({
   left,
@@ -142,6 +142,48 @@ describe('plotRoutes', () => {
     expect(ends(second)).toEqual([
       [20, 200],
       [40, 30],
+    ])
+  })
+
+  it('loops back over the top of a row, clear of the stations it passes', () => {
+    const row = {
+      a: box(0, 50, 60, 60),
+      b: box(100, 40, 60, 80),
+      c: box(200, 50, 60, 60),
+    }
+    const [, , back] = plot(row, [
+      { from: 'a', to: 'b' },
+      { from: 'b', to: 'c' },
+      { from: 'c', to: 'a', kind: 'return' },
+    ])
+    expect(ends(back)).toEqual([
+      [230, 50],
+      [30, 50],
+    ])
+    // The tallest station it passes sets the height.
+    expect(back).toContain(`,${40 - LOOP} `)
+  })
+
+  it('loops back up the left of a chain, which has no margins to use', () => {
+    const chain = {
+      a: box(50, 0, 200, 60),
+      b: box(50, 100, 200, 60),
+      c: box(50, 200, 200, 60),
+    }
+    const [there, , back] = plot(chain, [
+      { from: 'a', to: 'b' },
+      { from: 'b', to: 'c' },
+      { from: 'c', to: 'a', kind: 'return' },
+    ])
+    expect(ends(back)).toEqual([
+      [50, 230],
+      [50, 30],
+    ])
+    expect(back).toContain(`Q${50 - LOOP},`)
+    // The chain itself still runs straight down the middle.
+    expect(ends(there)).toEqual([
+      [150, 60],
+      [150, 100],
     ])
   })
 

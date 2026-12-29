@@ -1,9 +1,10 @@
-import { Fragment, useState } from 'react'
-import type { ChangeEvent, ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { PlateSheet, PlateTitleRow, PlateLede, PlateFooter } from '@/components/PlateSheet'
+import { ChipGroup, ControlStrip, Dial } from '@/components/controls'
 import { RouteDiagram } from '@/components/RouteDiagram'
 import type { Route } from '@/components/plotRoutes'
-import { computeNextToken, drawToken } from '@/plates/nextToken'
+import { Reviewed, Sounding } from '@/components/Sounding'
+import { CANDIDATE_LOGITS, computeNextToken, drawToken } from '@/plates/nextToken'
 import type { Decoding, NextTokenResult } from '@/plates/nextToken'
 
 /**
@@ -83,12 +84,12 @@ const ATTENTION_ROWS: ReadonlyArray<{ label: string; cells: ReadonlyArray<string
 
 // How the answer might continue from each first token — illustrative, not model output
 const CONTINUATIONS: Readonly<Record<string, string>> = {
-  '"A"': 'A token is the smallest unit of text a model reads — about four characters of English.',
-  '"The"': 'The token is the basic unit of text a model reads — often a word, or part of one.',
-  '"In"': 'In a language model, a token is a small chunk of text — a word, or a piece of one.',
-  '"Each"': 'Each token is a small chunk of text — a whole word, or part of a longer one.',
-  '"Tokens"': 'Tokens are the small chunks of text a model reads — words, or pieces of words.',
-  '"Think"': 'Think of a token as a small chunk of text — a whole word, or part of one.',
+  '"A"': 'A token is the smallest piece of text a model reads: a word, or part of one.',
+  '"The"': 'The token is the basic unit of text a model reads, often a word or part of one.',
+  '"In"': 'In a language model, a token is a small chunk of text: a word, or a piece of one.',
+  '"Each"': 'Each token is a small chunk of text, a whole word or part of a longer one.',
+  '"Tokens"': 'Tokens are the small chunks of text a model reads: words, or pieces of words.',
+  '"Think"': 'Think of a token as a small chunk of text, a whole word or part of one.',
 }
 
 /** How many recent draws the Sampling card lists. */
@@ -151,64 +152,65 @@ function PredictionRows({ rows }: { rows: NextTokenResult['rows'] }) {
   )
 }
 
-const DIAL_LABEL = 'flex-none font-mono text-label font-medium tracking-[.1em] text-ink-muted'
 const READOUT = 'font-mono text-label text-ink-muted'
 
-interface DecodeChipProps {
-  mode: Decoding
-  current: Decoding
-  onSelect: (mode: Decoding) => void
+const DECODINGS: ReadonlyArray<{ value: Decoding; label: string }> = [
+  { value: 'Sampling', label: 'SAMPLING' },
+  { value: 'Greedy', label: 'GREEDY' },
+]
+
+/** The temperature the sounding works through. */
+const EXAMPLE_TEMPERATURE = 0.7
+
+const share = (temperature: number) => {
+  const [likeliest] = computeNextToken(temperature, 1, 'Sampling').rows
+  return `${Math.round((likeliest?.p ?? 0) * 100)}%`
 }
 
-function DecodeChip({ mode, current, onSelect }: DecodeChipProps) {
-  const selected = mode === current
+/** From raw scores to odds, one step per column. */
+function OddsTable() {
+  const { rows } = computeNextToken(EXAMPLE_TEMPERATURE, 1, 'Sampling')
+  const head = 'pb-[8px] text-right font-medium'
+  const cell = 'border-t border-ink-nav/18 py-[7px] text-right'
   return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      data-umami-event="cta-decode-control"
-      data-umami-event-mode={mode}
-      onClick={() => onSelect(mode)}
-      className={`h-[36px] flex-1 cursor-pointer rounded-[2px] border px-[13px] font-mono text-label font-medium tracking-[.08em] ${
-        selected
-          ? 'border-gold bg-gold text-sheet'
-          : 'border-ink-nav/35 bg-transparent text-ink-muted'
-      }`}
-    >
-      {mode.toUpperCase()}
-    </button>
-  )
-}
-
-interface DialProps {
-  label: string
-  /** Accessible name for the slider. */
-  name: string
-  value: number
-  display: string
-  min: number
-  max: number
-  onChange: (event: ChangeEvent<HTMLInputElement>) => void
-}
-
-function Dial({ label, name, value, display, min, max, onChange }: DialProps) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-[12px]">
-      <span className={DIAL_LABEL}>{label}</span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={0.05}
-        value={value}
-        onChange={onChange}
-        aria-label={name}
-        className="order-last h-[28px] w-full accent-gold @2xl:order-none @2xl:w-[130px]"
-      />
-      <span className="w-[32px] text-right font-mono text-label font-medium text-gold">
-        {display}
-      </span>
-    </div>
+    <table className="w-full max-w-[560px] font-mono text-[13px] text-ink-bright">
+      <thead>
+        <tr className="text-label text-ink-muted">
+          <th scope="col" className="pb-[8px] text-left font-medium">
+            token
+          </th>
+          <th scope="col" className={head}>
+            score
+          </th>
+          <th scope="col" className={head}>
+            {`÷ ${EXAMPLE_TEMPERATURE}`}
+          </th>
+          <th scope="col" className={head}>
+            exp
+          </th>
+          <th scope="col" className={head}>
+            share
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => {
+          const score = CANDIDATE_LOGITS.find(([tok]) => tok === row.tok)?.[1] ?? 0
+          const scaled = score / EXAMPLE_TEMPERATURE
+          return (
+            <tr key={row.tok}>
+              <th scope="row" className="border-t border-ink-nav/18 py-[7px] text-left font-medium">
+                {row.tok}
+              </th>
+              <td className={cell}>{score.toFixed(1)}</td>
+              <td className={cell}>{scaled.toFixed(2)}</td>
+              <td className={cell}>{Math.exp(scaled).toFixed(1)}</td>
+              <td className={`${cell} text-gold`}>{`${(row.p * 100).toFixed(1)}%`}</td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
   )
 }
 
@@ -235,15 +237,11 @@ export function PlateIVDetail() {
     setHistory([])
   }
 
-  const handleTemperature = (event: ChangeEvent<HTMLInputElement>) => {
-    const next = Number(event.target.value)
-    if (!Number.isFinite(next)) return
+  const handleTemperature = (next: number) => {
     setTemperature(next)
     setHistory([])
   }
-  const handleTopP = (event: ChangeEvent<HTMLInputElement>) => {
-    const next = Number(event.target.value)
-    if (!Number.isFinite(next)) return
+  const handleTopP = (next: number) => {
     setTopP(next)
     setHistory([])
   }
@@ -256,10 +254,10 @@ export function PlateIVDetail() {
         subject="EXAMPLE · 1 PROMPT"
       />
       <PlateLede>
-        One prompt — <span className="text-ink-bright italic">“What is a token?”</span> — charted
-        across all seven stations at once. Tune <span className="text-ink-bright">temperature</span>
-        , <span className="text-ink-bright">top-p</span>, and{' '}
-        <span className="text-ink-bright">decoding</span> to watch stations 05–07 respond.
+        One prompt, <span className="text-ink-bright italic">“What is a token?”</span>, taken
+        through all seven stations. Turn the dials and watch stations 05 to 07 respond:{' '}
+        <span className="text-ink-bright">temperature</span> evens out the odds or sharpens them,
+        and <span className="text-ink-bright">top-p</span> drops the long shots.
       </PlateLede>
 
       <RouteDiagram routes={PASSAGE} className="passage-grid">
@@ -298,7 +296,7 @@ export function PlateIVDetail() {
         </DetailCard>
 
         <DetailCard station={4} name="Attention">
-          <div className={`mb-[12px] ${READOUT}`}>tokens weigh each other</div>
+          <div className={`mb-[12px] ${READOUT}`}>each token weighs the ones before it</div>
           <div className="inline-grid grid-cols-[28px_repeat(5,22px)] items-center gap-[4px]">
             <span />
             {ATTENTION_COLS.map((col) => (
@@ -320,10 +318,7 @@ export function PlateIVDetail() {
           <div className={`mt-[10px] ${READOUT}`}>rows attend to columns · causal mask</div>
         </DetailCard>
 
-        <div
-          className="flex flex-col gap-[10px] rounded-[3px] border border-gold/45 bg-sheet px-[16px] py-[14px] @2xl:flex-row @2xl:flex-wrap @2xl:items-center @2xl:justify-center @2xl:gap-x-[26px]"
-          style={{ gridArea: 'dials' }}
-        >
+        <ControlStrip style={{ gridArea: 'dials' }}>
           <Dial
             label="TEMPERATURE"
             name="Temperature"
@@ -331,6 +326,7 @@ export function PlateIVDetail() {
             display={result.tempStr}
             min={0}
             max={1.5}
+            step={0.05}
             onChange={handleTemperature}
           />
           <Dial
@@ -340,14 +336,17 @@ export function PlateIVDetail() {
             display={result.topPStr}
             min={0.1}
             max={1}
+            step={0.05}
             onChange={handleTopP}
           />
-          <div className="flex flex-wrap items-center gap-[8px]">
-            <span className={`${DIAL_LABEL} w-full @2xl:w-auto @2xl:pr-[4px]`}>DECODE</span>
-            <DecodeChip mode="Sampling" current={decoding} onSelect={handleDecoding} />
-            <DecodeChip mode="Greedy" current={decoding} onSelect={handleDecoding} />
-          </div>
-        </div>
+          <ChipGroup
+            label="DECODE"
+            options={DECODINGS}
+            value={decoding}
+            onChange={handleDecoding}
+            event="cta-decode-control"
+          />
+        </ControlStrip>
 
         <DetailCard station={5} name="Prediction">
           <div className={`mb-[12px] ${READOUT}`}>
@@ -394,7 +393,48 @@ export function PlateIVDetail() {
         </DetailCard>
       </RouteDiagram>
 
-      <PlateFooter left="WORKED EXAMPLE · THE ATLAS" right="REPEATS ONCE PER TOKEN GENERATED" />
+      <Sounding
+        plate="plate-iv-detail"
+        teaser="How raw scores become odds, and what temperature does to them."
+        example={{
+          title: 'From scores to odds',
+          body: (
+            <>
+              <p>
+                Prediction ends with a raw score for every token. Divide each score by the
+                temperature, raise e to that power, then divide by the total. What comes out is each
+                token&apos;s share of 100%, rounded here.
+              </p>
+              <OddsTable />
+              <p>
+                A low temperature stretches the gaps between scores: at 0.2, “A” takes {share(0.2)}.
+                A high one closes them: at 1.5, it takes only {share(1.5)}. Top-p then keeps the
+                likeliest tokens until their shares reach the limit, and drops the rest.
+              </p>
+            </>
+          ),
+        }}
+        tradeOff={{
+          title: 'Variety, against repeatability',
+          body: (
+            <>
+              <p>
+                A low temperature suits work with one right answer, such as copying a date from a
+                form. A higher one suits a first list of ideas. Even at zero, don&apos;t expect the
+                same reply every time.
+              </p>
+              <p>
+                Some newer models take these dials away. Claude Opus 5.6 can answer a request that
+                sets temperature or top-p with an error, so you steer it with the prompt and the
+                effort setting instead.
+              </p>
+            </>
+          ),
+        }}
+        figures="The arithmetic is real, and runs again each time you move a dial. The words, scores, token IDs and speed are made up."
+      />
+
+      <PlateFooter left={<Reviewed plate="plate-iv-detail" />} right="ONE LAP OF MANY" />
     </PlateSheet>
   )
 }

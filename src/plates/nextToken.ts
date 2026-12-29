@@ -50,7 +50,7 @@ export interface NextTokenResult {
   topPStr: string
   /** `"SAMPLING"` or `"GREEDY · argmax"`. */
   decodeStr: string
-  /** `"n tokens in nucleus (top-p)"` or `"1 token · greedy decode"`. */
+  /** `"4 tokens in nucleus (top-p)"` or `"1 token · greedy decode"`. */
   nucleusNote: string
 }
 
@@ -100,7 +100,9 @@ export function computeNextToken(
     tempStr: effectiveT.toFixed(2),
     topPStr: greedy ? '—' : topP.toFixed(2),
     decodeStr: greedy ? 'GREEDY · argmax' : 'SAMPLING',
-    nucleusNote: greedy ? '1 token · greedy decode' : `${nucleusCount} tokens in nucleus (top-p)`,
+    nucleusNote: greedy
+      ? '1 token · greedy decode'
+      : `${nucleusCount} ${nucleusCount === 1 ? 'token' : 'tokens'} in nucleus (top-p)`,
   }
 }
 

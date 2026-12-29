@@ -90,6 +90,7 @@
   --motion-draw: 760ms; /* SVG stroke dash-draw */
   --motion-pop: 520ms; /* SVG circle scale-in */
   --motion-hover: 220ms; /* routable-element hover */
+  --motion-unroll: 320ms; /* a sounding opening or closing */
 }
 
 html,
@@ -174,6 +175,23 @@ body {
       's1 s1 s1 s2 s2 s2 s2 s3 s3 s3 s3 s3'
       's5 s5 s5 s5 s5 s5 s5 s4 s4 s4 s4 s4'
       's6 s6 s6 s6 s6 s7 s7 s7 s7 s7 s7 s7';
+  }
+}
+
+/* A sounding unrolls as it opens, in browsers that can animate to auto height. */
+@media (prefers-reduced-motion: no-preference) {
+  .sounding {
+    interpolate-size: allow-keywords;
+  }
+  .sounding::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--motion-unroll) ease,
+      content-visibility var(--motion-unroll) allow-discrete;
+  }
+  .sounding[open]::details-content {
+    block-size: auto;
   }
 }
 

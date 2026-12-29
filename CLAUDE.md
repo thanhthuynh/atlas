@@ -4,7 +4,7 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
 
 ## What this repo is
 
-**The Atlas** — a nautical-chart-themed, single-page scrolling explainer of LLM internals. A language model is treated as territory to be surveyed: every concept is a numbered chart plate across two volumes — **Volume I · Foundations** (I Boundaries of Memory / context window, II Standing Orders / system prompt, III Bearings from Afar / retrieval, IV The Inference Passage + IV·Detail The Passage Sounded / inference with live decode controls) and **Volume II · Agents** (V The Self-Directed Survey / agents, VI The Scouting Party / subagents, VII The Circuit / loops) — followed by a **Gazetteer** (17-term glossary) and a **Colophon** (about). One scrolling page, hash slugs `#/{id}` per section, no router. Dark only — dark IS the design.
+**The Atlas** — a nautical-chart-themed, single-page scrolling explainer of LLM internals. A language model is treated as territory to be surveyed: every concept is a numbered chart plate across two volumes — **Volume I · Foundations** (I Boundaries of Memory / context window, II Standing Orders / layers of instruction, III Bearings from Afar / retrieval and agentic search, IV The Inference Passage / one lap per token, thinking and effort + IV·Detail The Passage Sounded / live decode controls) and **Volume II · Agents** (V The Self-Directed Survey / agents, VI The Scouting Party / subagents, VII The Circuit / loops) — followed by a **Gazetteer** (17-term glossary) and a **Colophon** (about). One scrolling page, hash slugs `#/{id}` per section, no router. Dark only — dark IS the design.
 
 ## Stack (lock these in your mental model)
 
@@ -41,29 +41,33 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
 
 - **`src/plates/plates.config.ts` is the single source of truth.** It declares the 11 canonical section ids (`home`, `plate-i`…`plate-vii`, `plate-iv-detail`, `gazetteer`, `about`), rail labels/groups, header-nav mapping, and volume-divider placement. Section ids double as hash slugs (`#/{id}`).
 - **Sheets are fluid. There is no canvas and no zoom.** `<PlateSheet>` fills its column, grows with its text, and is the size container, so plates restack by the *sheet's* width: unprefixed = phone, `@2xl:` tablet, `@3xl:` laptop beside the rail, `@5xl:` desktop. Viewport breakpoints are for the shell only: at `rail:` (1100px) the station rail replaces the header menu, and `sm:` shows the primary nav.
+- **Every plate goes three layers deep:** a one-line idea (the lede), the drawing, and a `<Sounding>` ("Read the sounding"): worked example, trade-off, which figures are real, sources. Volume I has them; Volume II is next. Sources and the date a plate was last checked live in `src/plates/sources.data.ts`, never in the plate.
 - **No routing library.** Scroll-spy = the *last section whose top passed the viewport midpoint* (rAF-throttled scroll listener, not IntersectionObserver); `useHashSync` mirrors the active section to the URL via `replaceState`; keyboard pages with ←/k and →/j; `scrollToScene` scrolls a section into view (its CSS `scroll-mt` clears the header) and moves focus to it.
 - **Top-level dirs:**
   - `app/` — nav context + cross-cutting hooks (hash-sync, scroll-spy, keyboard)
-  - `components/` — shell + frame primitives (PlateSheet/TitleRow/Lede/Caption/Panel/Footer, AtlasHeader with its station menu, StationRail, RouteLink, AtlasSection, VolumeDivider) + `RouteDiagram` and its pure geometry, `plotRoutes.ts`
-  - `plates/` — the 11 screen components + `plates.config.ts` + `nextToken.ts` (pure decode math) + `gazetteer.data.ts`
+  - `components/` — shell + frame primitives (PlateSheet/TitleRow/Lede/Caption/Panel/Footer, AtlasHeader with its station menu, StationRail, RouteLink, AtlasSection, VolumeDivider), `RouteDiagram` and its pure geometry `plotRoutes.ts`, `controls.tsx` (ControlStrip, Dial, ChipGroup), `Sounding` and `ScaleBars`
+  - `plates/` — the 11 screen components + `plates.config.ts` + `sources.data.ts` + pure math (`nextToken.ts`, `contextWindow.ts`) + `gazetteer.data.ts`
   - `motion/` — `useAtlasEntrance` (entrance + ambient grammar)
   - `analytics/` — Umami wrapper, event taxonomy, scene-reach hook
 
 ## Conventions that bite if you ignore them
 
+- **Controls are native inputs.** Use `<Dial>` and `<ChipGroup>` from `components/controls.tsx`. They are range and radio inputs, so arrow keys work them and never page the atlas, and chips carry their analytics event.
 - **Theme tokens first, never raw hex in TSX.** Colors come from the `@theme` tokens (`text-gold`, `text-blue`, `bg-sheet`, `bg-panel/40`, the `text-ink-*` ramp; hairlines are `border-ink-nav/18` etc). Exceptions: SVG stroke/fill attributes and gradient strings transcribed from the design reference (comment them).
 - **Type floors.** No text below 12px (`text-label`), no sentence below 15px (`text-note`), at any width. `ink-dim` is for strokes and markers only; as text it fails 4.5:1.
-- **Draw routes with `<RouteDiagram>`.** Lay the stations out in CSS, mark each `data-station="id"`, and pass the from → to list; it measures them and draws the routes, again on every resize. Stations need an opaque fill (`bg-card`) because routes run behind them. Never hand-place route coordinates around content that can wrap. A drawing that scales as one piece (Home, Plates III, V, VII) pins its HTML labels in percentages, so they keep their size.
+- **Draw routes with `<RouteDiagram>`.** Lay the stations out in CSS, mark each `data-station="id"`, and pass the from → to list; it measures them and draws the routes, again on every resize. Stations need an opaque fill (`bg-card`) because routes run behind them. A route past its neighbours loops back over a row or up the left of a stack: leave it `LOOP` (22px) of room. Never hand-place route coordinates around content that can wrap. A drawing that scales as one piece (Home, Plates III, V, VII) pins its HTML labels in percentages, so they keep their size.
 - **`e2e/responsive.spec.ts` guards all of that** at 320, 390, 768, 1100 and 1440px: small text, text that leaves its panel, labels that collide, routes that miss their station.
 - **Per-section unique landmark labels.** `<AtlasSection>` gives every section a unique `aria-label`; duplicates fail the vitest-axe landmark-unique rule.
-- **Motion grammar is fixed.** Entrance per section (once, as its top clears the bottom 15% of the screen): sheet 620ms rise, SVG dash-draw 760ms/40ms stagger, circle pop 520ms/26ms stagger. Ambient loops: gold dashed routes flow at ~14px/s (WAAPI), hollow halo circles pulse 2.4s. ALL of it is skipped under `prefers-reduced-motion` — content fully visible statically. Don't add scroll-tied animation.
-- **Analytics hard ceiling: ≤15 named events.** Currently 5 (see `src/analytics/events.ts`). `scene-reached` fires from `useTrackSceneReach` (once per section per session); all click events use Umami's `data-umami-event` attributes, not JS calls.
+- **Motion grammar is fixed.** Entrance per section (once, as its top clears the bottom 15% of the screen): sheet 620ms rise, SVG dash-draw 760ms/40ms stagger, circle pop 520ms/26ms stagger. Ambient loops: gold dashed routes flow at ~14px/s (WAAPI), hollow halo circles pulse 2.4s. ALL of it is skipped under `prefers-reduced-motion` — content fully visible statically. A sounding unrolls in 320ms. Don't add scroll-tied animation, and let the reader start anything else that moves.
+- **Analytics hard ceiling: ≤15 named events.** Currently 7 (see `src/analytics/events.ts`). `scene-reached` fires from `useTrackSceneReach` (once per section per session); all click events use Umami's `data-umami-event` attributes, not JS calls.
 - **Keyboard nav must not eat form controls.** ←/k →/j paging ignores INPUT/TEXTAREA/SELECT — the Plate IV·Detail sliders depend on this.
 
 ## Honesty discipline (primary success criterion)
 
-**Every number on this site is illustrative.** Token counts, similarity scores, attention weights, embedding bars, the candidate logits behind the Plate IV·Detail controls (`"A" 3.0 · "The" 2.3 · "In" 1.4 · "Each" 0.9 · "Tokens" 0.7 · "Think" 0.2`) — all of them are fixed design-reference values, not measurements of any real model. Rules:
+**Every number on this site is illustrative unless the plate's sounding says where it was published.** Token counts, similarity scores, attention weights, embedding bars, the candidate logits behind the Plate IV·Detail controls (`"A" 3.0 · "The" 2.3 · "In" 1.4 · "Each" 0.9 · "Tokens" 0.7 · "Think" 0.2`) — all of them are fixed design-reference values, not measurements of any real model. Rules:
 
+- A published figure or a claim about a real product needs a source in `sources.data.ts`, read from the primary page and not from memory. The sounding's FIGURES note says which figures are published and which are made up. When you re-check a plate, move its `reviewed` date.
+- Name the general idea first, then the Claude Code version as the example.
 - Keep the `// illustrative — design-reference values, not measured` comments next to hardcoded data. Add the same comment to any new illustrative data.
 - The decode math (`src/plates/nextToken.ts`) is real math over illustrative inputs: exact softmax with temperature clamped to ≥0.05, descending sort, `cum < topP` nucleus rule, greedy ⇒ rank 1, and `drawToken` samples from the renormalized nucleus. Change it only with unit tests proving the distribution.
 - Do not add copy implying any value was measured from a real model. A technical reader must not be able to catch the site in a misleading claim.

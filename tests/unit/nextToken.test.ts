@@ -48,7 +48,7 @@ describe('computeNextToken — Plate IV·Detail distribution math', () => {
       '0.00',
     ])
     expect(result.rows.map((row) => row.barWidth)).toEqual(['100%', '0%', '0%', '0%', '0%', '0%'])
-    expect(result.nucleusNote).toBe('1 tokens in nucleus (top-p)')
+    expect(result.nucleusNote).toBe('1 token in nucleus (top-p)')
   })
 
   it('high T flattens the distribution and widens the nucleus', () => {
@@ -80,7 +80,7 @@ describe('computeNextToken — Plate IV·Detail distribution math', () => {
       false,
       false,
     ])
-    expect(tight.nucleusNote).toBe('1 tokens in nucleus (top-p)')
+    expect(tight.nucleusNote).toBe('1 token in nucleus (top-p)')
 
     // At 0.65 the cum before rank 2 (0.63…) is still under top-p → 2 in.
     expect(computeNextToken(0.7, 0.65, 'Sampling').nucleusNote).toBe('2 tokens in nucleus (top-p)')

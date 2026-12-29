@@ -1,14 +1,35 @@
-import type { ReactNode } from 'react'
-import { PlateSheet, PlateTitleRow, PlateLede, PlateFooter } from '@/components/PlateSheet'
+import { useState, type ReactNode } from 'react'
+import {
+  PlateSheet,
+  PlateTitleRow,
+  PlateLede,
+  PlateFooter,
+  PlatePanel,
+} from '@/components/PlateSheet'
+import { ChipGroup } from '@/components/controls'
+import type { Route } from '@/components/plotRoutes'
+import { RouteDiagram } from '@/components/RouteDiagram'
+import { ScaleBars } from '@/components/ScaleBars'
+import { Reviewed, Sounding } from '@/components/Sounding'
+import { commas } from '@/plates/format'
 
 /**
  * Plate IV — The Inference Passage.
  *
- * Seven stations on a dashed gold route: Prompt → Tokenization → Embedding →
- * Attention → Prediction → Sampling → Output. The route runs across a wide
- * sheet and straight down a narrow one. Each station carries a 118×92 abstract
- * glyph card; the terminus (Output) dot and name render solid gold.
+ * Seven stations on a dashed gold route, across a wide sheet or down a narrow
+ * one, with a blue loop from Sampling back to Embedding: one lap per token.
+ * Below it, what an effort setting does to the number of laps.
  */
+
+const PASSAGE: ReadonlyArray<Route> = [
+  { from: 's1', to: 's2' },
+  { from: 's2', to: 's3' },
+  { from: 's3', to: 's4' },
+  { from: 's4', to: 's5' },
+  { from: 's5', to: 's6' },
+  { from: 's6', to: 's7' },
+  { from: 's6', to: 's3', kind: 'return' },
+]
 
 /** Glyph-card frame: 118×92, narrower only where a small phone needs the room. */
 const GLYPH_FRAME = 'h-[92px] w-full rounded-[2px] border @5xl:w-[118px]'
@@ -153,24 +174,28 @@ function OutputGlyph() {
 }
 
 interface StationProps {
-  no: string
+  /** 1–7: the stop on the route. */
+  station: number
   name: string
-  caption: string
+  caption: ReactNode
   /** Terminus station: filled gold dot + gold name. */
   terminus?: boolean
   children: ReactNode
 }
 
-function Station({ no, name, caption, terminus = false, children }: StationProps) {
+function Station({ station, name, caption, terminus = false, children }: StationProps) {
   return (
     <li className="relative grid grid-cols-[15px_minmax(0,118px)_minmax(min-content,1fr)] items-center gap-x-[16px] @2xl:gap-x-[28px] @5xl:flex @5xl:flex-1 @5xl:flex-col @5xl:px-[4px] @5xl:text-center">
       <div
+        data-station={`s${station}`}
         className={`row-span-2 h-[15px] w-[15px] rounded-full border-2 border-gold @5xl:mb-[18px] ${
           terminus ? 'bg-gold' : 'bg-sheet'
         }`}
       />
       <div className="col-start-3 self-end @5xl:mb-[12px] @5xl:self-auto">
-        <div className="font-mono text-label font-medium tracking-[.1em] text-gold">{no}</div>
+        <div className="font-mono text-label font-medium tracking-[.1em] text-gold">
+          {`ST. 0${station}`}
+        </div>
         <div
           className={`font-display text-[18px] leading-[1.4] font-medium ${
             terminus ? 'text-gold' : 'text-ink-bright'
@@ -187,61 +212,228 @@ function Station({ no, name, caption, terminus = false, children }: StationProps
   )
 }
 
-/** Footer-right token scale: `0 —— 100 TOKENS` over a repeating tick ruler. */
-function TokenScaleBar() {
+type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max'
+
+const EFFORTS: ReadonlyArray<{ value: Effort; label: string }> = [
+  { value: 'low', label: 'LOW' },
+  { value: 'medium', label: 'MEDIUM' },
+  { value: 'high', label: 'HIGH' },
+  { value: 'xhigh', label: 'XHIGH' },
+  { value: 'max', label: 'MAX' },
+]
+
+// Tokens written at each setting — illustrative, not measured
+const WRITTEN: Readonly<Record<Effort, { thinking: number; answer: number }>> = {
+  low: { thinking: 0, answer: 100 },
+  medium: { thinking: 300, answer: 125 },
+  high: { thinking: 800, answer: 150 },
+  xhigh: { thinking: 1500, answer: 175 },
+  max: { thinking: 2400, answer: 200 },
+}
+
+/** Tokens one square stands for. */
+const PER_SQUARE = 25
+/** Enough squares for the longest reply, so the chart never changes size. */
+const SQUARES = (WRITTEN.max.thinking + WRITTEN.max.answer) / PER_SQUARE
+
+const THINKING_MARK = 'border-[1.5px] border-gold/80'
+const ANSWER_MARK = 'bg-gold'
+
+/** What an effort setting does: more laps before the answer starts. */
+function EffortPanel() {
+  const [effort, setEffort] = useState<Effort>('high')
+  const { thinking, answer } = WRITTEN[effort]
+  const answerFrom = thinking / PER_SQUARE
+  const answerTo = answerFrom + answer / PER_SQUARE
+
+  const row = 'flex items-baseline justify-between gap-x-[10px] py-[7px]'
+  const term = 'flex items-baseline gap-x-[10px] font-body text-note text-ink-soft'
+  const figure = 'font-mono text-[14px] font-medium text-ink-bright'
+  const key = 'h-[11px] w-[11px] rounded-[2px]'
+
   return (
-    <span className="flex items-center gap-[10px] tracking-normal text-ink-soft">
-      <span>0</span>
-      <span
-        className="h-[6px] w-[100px] border-b border-gold @2xl:w-[160px]"
-        // Repeating-tick ruler gradient copied verbatim from the design reference.
-        style={{
-          background: 'repeating-linear-gradient(90deg,#d8a657 0 1px,transparent 1px 20px)',
-        }}
-      />
-      <span>100 TOKENS</span>
-    </span>
+    <PlatePanel caption="WHAT THE LAPS WRITE">
+      <div className="grid gap-x-[44px] gap-y-[18px] @3xl:grid-cols-[auto_minmax(0,1fr)]">
+        <div className="flex flex-col gap-[18px]">
+          <ChipGroup
+            label="EFFORT"
+            options={EFFORTS}
+            value={effort}
+            onChange={setEffort}
+            event="cta-plate-control"
+          />
+          <div
+            aria-hidden="true"
+            className="grid grid-cols-[repeat(13,minmax(0,14px))] gap-[5px] @2xl:grid-cols-[repeat(26,14px)]"
+          >
+            {Array.from({ length: SQUARES }, (_, i) => (
+              <span
+                key={i}
+                className={`aspect-square rounded-[2px] ${
+                  i < answerFrom ? THINKING_MARK : i < answerTo ? ANSWER_MARK : 'bg-gold/5'
+                }`}
+              />
+            ))}
+          </div>
+          <p className="-mt-[8px] font-mono text-label text-ink-muted">
+            {`1 square = ${PER_SQUARE} tokens = ${PER_SQUARE} laps`}
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-[14px]">
+          <div role="status">
+            <dl className="divide-y divide-ink-nav/18">
+              <div className={row}>
+                <dt className={term}>
+                  <span aria-hidden="true" className={`${key} ${THINKING_MARK}`} />
+                  Thinking
+                </dt>
+                <dd className={figure}>{commas(thinking)}</dd>
+              </div>
+              <div className={row}>
+                <dt className={term}>
+                  <span aria-hidden="true" className={`${key} ${ANSWER_MARK}`} />
+                  Answer
+                </dt>
+                <dd className={figure}>{commas(answer)}</dd>
+              </div>
+              <div className={row}>
+                <dt className={term}>Laps in all</dt>
+                <dd className="font-mono text-[14px] font-medium text-gold">
+                  {commas(thinking + answer)}
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <p className="font-body text-note text-ink-body">
+            Thinking is written the same way as the answer, one token per lap, but on a scratch
+            page. Ask when a train gets in, and the page may read{' '}
+            <span className="text-ink-bright italic">
+              “9:40 plus 3 hours is 12:40, plus 35 minutes is 13:15”
+            </span>{' '}
+            before the answer says{' '}
+            <span className="text-ink-bright italic">“It arrives at 13:15.”</span>
+          </p>
+        </div>
+      </div>
+    </PlatePanel>
   )
 }
 
+// illustrative — a made-up speed, the same one Plate IV·Detail shows
+const TOKENS_PER_SECOND = 84
+const seconds = (tokens: number) => `${(tokens / TOKENS_PER_SECOND).toFixed(1)} s`
+
 export function PlateIV() {
+  const { thinking, answer } = WRITTEN.high
+  const laps = thinking + answer
+
   return (
     <PlateSheet label="Plate IV — Inference Passage">
       <PlateTitleRow no="PLATE IV" title="The Inference Passage" subject="PROJ. TRANSFORMER" />
       <PlateLede>
-        The same route, now with a glyph at every station — a schematic of what each step does to
-        the signal, before Plate IV·Detail sounds a real prompt through it.
+        A model writes one token at a time. Each lap of stations 03 to 06 draws one token, and that
+        token goes back in before the next lap begins.
       </PlateLede>
-      <div className="relative @2xl:mx-auto @2xl:w-fit @5xl:w-full @5xl:py-[14px]">
-        <div
+
+      <RouteDiagram
+        routes={PASSAGE}
+        className="pl-[26px] @2xl:mx-auto @2xl:w-fit @5xl:w-full @5xl:pt-[52px] @5xl:pl-0"
+      >
+        <p
           aria-hidden="true"
-          className="absolute top-[46px] bottom-[46px] left-[7px] border-l border-dashed border-gold/55 @5xl:top-[21px] @5xl:right-[7%] @5xl:bottom-auto @5xl:left-[7%] @5xl:border-t @5xl:border-l-0"
-        />
+          // Centered over the loop, which runs from the third column to the sixth.
+          className="absolute top-0 left-[57.1%] hidden -translate-x-1/2 font-mono text-label font-medium tracking-[.1em] whitespace-nowrap text-blue @5xl:block"
+        >
+          EACH NEW TOKEN GOES BACK IN
+        </p>
         <ol className="flex flex-col gap-[16px] @5xl:flex-row @5xl:gap-0">
-          <Station no="ST. 01" name="Prompt" caption="Raw text enters the chart.">
+          <Station station={1} name="Prompt" caption="Raw text enters the chart.">
             <PromptGlyph />
           </Station>
-          <Station no="ST. 02" name="Tokenization" caption="Cut into tokens with IDs.">
+          <Station station={2} name="Tokenization" caption="Cut into tokens with IDs.">
             <TokenizationGlyph />
           </Station>
-          <Station no="ST. 03" name="Embedding" caption="Each token becomes a vector.">
+          <Station station={3} name="Embedding" caption="Each token becomes a vector.">
             <HeatGridGlyph cells={EMBED_HEAT_CELLS} />
           </Station>
-          <Station no="ST. 04" name="Attention" caption="Tokens weigh each other.">
+          <Station station={4} name="Attention" caption="Each token weighs the ones before it.">
             <HeatGridGlyph cells={ATTENTION_HEAT_CELLS} />
           </Station>
-          <Station no="ST. 05" name="Prediction" caption="Odds over the vocabulary.">
+          <Station station={5} name="Prediction" caption="Odds over the vocabulary.">
             <PredictionGlyph />
           </Station>
-          <Station no="ST. 06" name="Sampling" caption="One token is drawn.">
+          <Station
+            station={6}
+            name="Sampling"
+            caption={
+              <>
+                One token is drawn.
+                <span className="block text-blue @5xl:sr-only">It goes back to station 03.</span>
+              </>
+            }
+          >
             <SamplingGlyph />
           </Station>
-          <Station no="ST. 07" name="Output" caption="Reassembled into language." terminus>
+          <Station station={7} name="Output" caption="Reassembled into language." terminus>
             <OutputGlyph />
           </Station>
         </ol>
-      </div>
-      <PlateFooter left="SURVEYED MMXXVI · THE ATLAS" right={<TokenScaleBar />} />
+      </RouteDiagram>
+
+      <EffortPanel />
+
+      <Sounding
+        plate="plate-iv"
+        teaser="What harder thinking costs in laps, and when it is wasted."
+        example={{
+          title: 'Counting laps',
+          body: (
+            <>
+              <p>
+                At high effort, the drawing above shows {commas(thinking)} tokens of thinking and{' '}
+                {commas(answer)} of answer. That is {commas(laps)} laps. At {TOKENS_PER_SECOND}{' '}
+                tokens a second, here is how long the reader waits:
+              </p>
+              <ScaleBars
+                bars={[
+                  { label: 'The answer alone', value: answer, display: seconds(answer) },
+                  {
+                    label: 'Thinking, then the answer',
+                    value: laps,
+                    display: seconds(laps),
+                    highlight: true,
+                  },
+                ]}
+              />
+              <p>
+                Claude bills all {commas(laps)} as output, even though the thinking comes back as a
+                summary or not at all.
+              </p>
+            </>
+          ),
+        }}
+        tradeOff={{
+          title: 'Depth, against time and cost',
+          body: (
+            <>
+              <p>
+                More effort pays off on work with many steps to get wrong: a proof, a stubborn bug,
+                a long plan. On an easy question it mostly adds waiting. The setting is a signal and
+                not a budget, so the model still decides how much a question needs, and it shapes
+                the whole reply, not only the thinking.
+              </p>
+              <p>
+                Thinking also doesn&apos;t add facts. If the answer isn&apos;t in the model or its
+                window, no number of laps will find it. It has to be brought in, as Plate III shows.
+              </p>
+            </>
+          ),
+        }}
+        figures="The five settings are the ones Claude takes; other models have their own. The token counts and the speed are made up."
+      />
+
+      <PlateFooter left={<Reviewed plate="plate-iv" />} right="ONE LAP PER TOKEN" />
     </PlateSheet>
   )
 }
