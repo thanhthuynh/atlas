@@ -248,7 +248,7 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
     entries: [
       {
         term: 'A2A',
-        source: 'a2a',
+        plate: 'plate-ix',
         definition:
           'Agent2Agent, an open standard that lets agents from different makers find each other, talk and hand over tasks.',
       },
@@ -265,7 +265,7 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
       },
       {
         term: 'MCP',
-        source: 'mcp',
+        plate: 'plate-ix',
         definition:
           'Model Context Protocol, an open standard for connecting AI apps to outside tools and data.',
       },

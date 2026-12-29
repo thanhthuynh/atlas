@@ -42,6 +42,7 @@ The math is real too: Plate IV·Detail runs an exact softmax with temperature sc
 | VI | *The Scouting Party* | Subagents — what each reads and returns, what that costs, and who holds the plan |
 | VII | *The Circuit* | Long-running loops — five sessions, each starting from the notes the last one left |
 | VIII | *The Five Crossings* | Workflow patterns — one job crossing by chain, routing, parallel lanes, a lead with workers, or a review loop, and when each one fits |
+| IX | *The Harbor* | Protocols — one tool call out to a server and back over MCP, before and after its July 2026 release, with A2A beside it |
 | App. | *Gazetteer of Terms* | 49 terms in five groups, with search; each links to its plate, or to a source when no plate draws it |
 | 00 | *About the Atlas* | Colophon and how to read these charts |
 

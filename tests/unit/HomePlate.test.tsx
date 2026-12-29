@@ -25,6 +25,7 @@ const STATION_LINKS: ReadonlyArray<[string, string]> = [
   ['PLATE VI Subagents', '#/plate-vi'],
   ['PLATE VII Loops', '#/plate-vii'],
   ['PLATE VIII Workflow Patterns', '#/plate-viii'],
+  ['PLATE IX Protocols', '#/plate-ix'],
 ]
 
 describe('HomePlate — hero route map', () => {
@@ -34,7 +35,7 @@ describe('HomePlate — hero route map', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'An atlas of language models' }),
     ).toBeInTheDocument()
-    for (const stat of ['VIII PLATES', 'III VOLUMES', 'SCALE 1:24,000']) {
+    for (const stat of ['IX PLATES', 'III VOLUMES', 'SCALE 1:24,000']) {
       expect(screen.getByText(stat)).toBeInTheDocument()
     }
     expect(

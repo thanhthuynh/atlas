@@ -96,6 +96,29 @@ for (const motion of ['no-preference', 'reduce'] as const) {
   })
 }
 
+test('arrow keys take a call into the harbor and home, in either release', async ({ page }) => {
+  const plate = await openAt(page, 'plate-ix')
+  const lit = plate.locator('[aria-current="step"]')
+  await plate.getByRole('radio', { name: '1. ASK' }).focus()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await expect(plate.getByRole('radio', { name: '3. ANY COPY' })).toBeChecked()
+  await expect(lit).toHaveAttribute('data-station', 'copy-3')
+
+  await plate.getByRole('radio', { name: 'JULY 2026' }).focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(plate.getByText('one copy of the server remembers it')).toBeVisible()
+  await expect(plate.getByText('Nothing about this client.')).toBeHidden()
+
+  // Past the chips, Tab lands on the log, at the first step of the other release.
+  await page.keyboard.press('Tab')
+  await expect(plate.getByRole('radio', { name: '1. CHECK IN' })).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(lit).toHaveAttribute('data-station', 'model')
+  await expect(plate.locator('.trail-leg')).toHaveCount(4)
+  await expect(page).toHaveURL(/#\/plate-ix$/)
+})
+
 test('typing in the gazetteer narrows it, and never pages the atlas', async ({ page }) => {
   const plate = await openAt(page, 'gazetteer')
   await plate.getByRole('searchbox').focus()
@@ -147,6 +170,21 @@ test.describe('on a phone', () => {
     await expect(fits).toBeVisible()
     await expect(plate.getByText('NOTES', { exact: true })).toBeVisible()
     await expect(plate.getByText('2 calls a round, 6 at most')).toBeVisible()
+  })
+
+  test('a tap on a number takes the call one step on, and says what happens', async ({ page }) => {
+    const plate = await openAt(page, 'plate-ix')
+    const asks = plate.getByText('The model writes a call').last()
+    const picks = plate.getByText('The gateway reads the label, not the contents')
+    await expect(asks).toBeVisible()
+    await expect(picks).toBeHidden()
+    await plate
+      .getByRole('radiogroup', { name: 'Step through the call' })
+      .getByText('3', { exact: true })
+      .tap()
+    await expect(picks).toBeVisible()
+    await expect(asks).toBeHidden()
+    await expect(plate.locator('[aria-current="step"]')).toHaveAttribute('data-station', 'copy-3')
   })
 
   test('a tap picks one group of the gazetteer, and a search can leave it', async ({ page }) => {

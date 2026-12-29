@@ -6,6 +6,14 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-29] — Revamp phase 4, part 2: The Harbor
+
+- **Added** Plate IX, *The Harbor*. One tool call leaves an app, goes in at a gateway, reaches one of three copies of an MCP server, and comes home. A switch redraws the trip for the release of November 2025 and for the one of July 2026, which took sessions out, and six steps light each leg of it. Beside the steps: what the call carries, what the server has to remember, and the three papers that moved from one to the other.
+- **Added** below the chart: why the protocol changed, what to do when a server must remember, why results need care, how Claude Code connects, and MCP next to A2A, a tool on shore next to another agent's ship.
+- **Added** its sounding: a server that has a question in the middle of a call, when a plain command beats a server, and ten sources. MCP and A2A in the Gazetteer now point at the plate.
+- **Changed** the Volume III band on Home, which now has room for more stations.
+- **Tests** the layout and axe checks look at the harbor in both releases, at every step. The switch and the steps are worked by keyboard, by touch and with reduced motion.
+
 ## [2026-12-29] — Revamp phase 4, part 1: Volume III opens with The Five Crossings
 
 - **Added** Volume III · Workflows and its first plate, *The Five Crossings*. One job, a harbor guide going from English into French, is drawn as each of the five workflow patterns: prompt chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer. Picking a pattern swaps the drawing, sends a light over it in the order the calls run, and says when it fits, what to watch for and where Claude Code uses it.

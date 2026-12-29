@@ -132,6 +132,7 @@ const MAP_VOLUMES: ReadonlyArray<MapVolume> = [
  */
 const WORKFLOWS: ReadonlyArray<Station> = [
   { to: 'plate-viii', plate: 'PLATE VIII', title: 'Workflow Patterns' },
+  { to: 'plate-ix', plate: 'PLATE IX', title: 'Protocols' },
 ]
 
 const STATION_LINK = 'flex items-center gap-[16px] py-[7px]'
@@ -331,11 +332,11 @@ export function HomePlate() {
             </Fragment>
           ))}
         </div>
-        <div className="@2xl:flex @2xl:items-center @2xl:gap-x-[44px] @2xl:border-t @2xl:border-ink-nav/22 @2xl:px-[22px] @2xl:py-[12px]">
+        <div className="@2xl:flex @2xl:flex-wrap @2xl:gap-x-[52px] @2xl:border-t @2xl:border-ink-nav/22 @2xl:px-[22px] @2xl:py-[12px]">
           <VolumeCaption
             name="WORKFLOWS"
             volume={'VOLUME\u00A0III'}
-            className="pt-[18px] @2xl:p-0"
+            className="pt-[18px] @2xl:w-full @2xl:p-0"
           />
           {WORKFLOWS.map((station) => (
             <RouteLink key={station.to} to={station.to} className={STATION_LINK}>

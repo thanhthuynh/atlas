@@ -22,18 +22,13 @@ export interface PlateRecord {
 
 const CLAUDE_CODE_DOCS = 'Claude Code docs'
 const CLAUDE_PLATFORM_DOCS = 'Claude Platform docs'
+const MCP_SPEC = 'MCP specification'
 
 /**
  * Where the gazetteer sends a reader for a term that no plate draws. Several
  * terms can share one page.
  */
 export const GLOSSARY_SOURCES = {
-  a2a: {
-    title: 'What is A2A?',
-    from: 'A2A docs',
-    url: 'https://a2a-protocol.org/latest/topics/what-is-a2a/',
-    backs: 'What the standard is for, and how agents find each other',
-  },
   agentPlugins: {
     title: 'Agent Plugins',
     from: 'Agent Plugins docs',
@@ -75,12 +70,6 @@ export const GLOSSARY_SOURCES = {
     from: CLAUDE_CODE_DOCS,
     url: 'https://code.claude.com/docs/en/hooks-guide',
     backs: 'What hooks are, and why they always run',
-  },
-  mcp: {
-    title: 'What is the Model Context Protocol (MCP)?',
-    from: 'MCP docs',
-    url: 'https://modelcontextprotocol.io/docs/getting-started/intro',
-    backs: 'What MCP connects',
   },
   plugins: {
     title: 'Plugins overview',
@@ -393,6 +382,71 @@ export const PLATE_RECORDS = {
         from: CLAUDE_CODE_DOCS,
         url: 'https://code.claude.com/docs/en/commands',
         backs: 'What /batch does, and its 5 to 30 units',
+      },
+    ],
+  },
+  'plate-ix': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'The 2026-07-28 Specification',
+        from: 'MCP blog, 2026',
+        url: 'https://blog.modelcontextprotocol.io/posts/2026-07-28/',
+        backs: 'What the July 2026 release took out, and why any copy can answer now',
+      },
+      {
+        title: 'Key Changes, 2026-07-28',
+        from: MCP_SPEC,
+        url: 'https://modelcontextprotocol.io/specification/2026-07-28/changelog',
+        backs: 'What every call carries now, and tickets in place of sessions',
+      },
+      {
+        title: 'Transports, 2025-11-25',
+        from: MCP_SPEC,
+        url: 'https://modelcontextprotocol.io/specification/2025-11-25/basic/transports',
+        backs: 'How a session worked, and what happened when one was lost',
+      },
+      {
+        title: 'Multi Round-Trip Requests, 2026-07-28',
+        from: MCP_SPEC,
+        url: 'https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr',
+        backs: 'A server’s question in the middle of a call',
+      },
+      {
+        title: 'Tools, 2026-07-28',
+        from: MCP_SPEC,
+        url: 'https://modelcontextprotocol.io/specification/2026-07-28/server/tools',
+        backs: 'What a tool call holds, and a person able to refuse it',
+      },
+      {
+        title: 'Architecture overview',
+        from: 'MCP docs',
+        url: 'https://modelcontextprotocol.io/docs/learn/architecture',
+        backs: 'Apps, clients and servers, on your computer or far away',
+      },
+      {
+        title: 'A2A and MCP',
+        from: 'A2A docs',
+        url: 'https://a2a-protocol.org/latest/topics/a2a-and-mcp/',
+        backs: 'Which one joins an agent to a tool, and which to another agent',
+      },
+      {
+        title: 'What is A2A?',
+        from: 'A2A docs',
+        url: 'https://a2a-protocol.org/latest/topics/what-is-a2a/',
+        backs: 'Agent cards, tasks, and what stays out of sight',
+      },
+      {
+        title: 'Connect Claude Code to tools via MCP',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/mcp',
+        backs: 'Adding a server, which releases it speaks, and trusting servers',
+      },
+      {
+        title: 'Best practices for Claude Code',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/best-practices',
+        backs: 'When a command is the easier way in',
       },
     ],
   },

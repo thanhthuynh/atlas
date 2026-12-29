@@ -53,7 +53,10 @@ const EDITION_GROUPS: ReadonlyArray<{ caption: string; rows: ReadonlyArray<Editi
   },
   {
     caption: 'VOLUME III · WORKFLOWS',
-    rows: [{ to: 'plate-viii', plateRef: 'PL. VIII', title: 'The Five Crossings' }],
+    rows: [
+      { to: 'plate-viii', plateRef: 'PL. VIII', title: 'The Five Crossings' },
+      { to: 'plate-ix', plateRef: 'PL. IX', title: 'The Harbor' },
+    ],
   },
   {
     caption: 'APPENDIX · REFERENCE',
