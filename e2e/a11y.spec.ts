@@ -1,42 +1,51 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-const SECTION_IDS = [
-  'home',
-  'plate-i',
-  'plate-ii',
-  'plate-iii',
-  'plate-iv',
-  'plate-iv-detail',
-  'plate-v',
-  'plate-vi',
-  'plate-vii',
-  'gazetteer',
-  'about',
-] as const
-
-test.describe('a11y — all Atlas sections', () => {
-  for (const id of SECTION_IDS) {
-    test(`${id} has no critical/serious axe violations`, async ({ page }) => {
-      await page.goto(`/#/${id}`)
-      await page.waitForLoadState('networkidle')
-
-      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
-
-      // color-contrast deferred — the chart's dim ink ramp on dark surfaces is a
-      // deliberate brand choice; tracked as a follow-up, consistent with the
-      // repo's prior audit discipline.
-      const DEFERRED = new Set(['color-contrast'])
-
-      const blocking = results.violations.filter(
-        (v) => (v.impact === 'critical' || v.impact === 'serious') && !DEFERRED.has(v.id),
-      )
-
-      if (blocking.length > 0) {
-        console.error(`Violations in ${id}:`, JSON.stringify(blocking, null, 2))
-      }
-
-      expect(blocking).toEqual([])
-    })
+/**
+ * The atlas is one document, so one pass covers all 11 sections. axe cannot
+ * read a colour through a gradient, so the decorative layers are flattened to
+ * the lightest colour they reach before contrast is checked.
+ */
+const FLATTENED = `
+  .survey-grid, .survey-grid-bright, .hero-vignette, .tick-strip { background: none }
+  [class*='bg-linear-to-b'] {
+    background: color-mix(in srgb, var(--color-panel) 50%, var(--color-sheet))
   }
+`
+
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+
+for (const [device, width] of [
+  ['phone', 390],
+  ['desktop', 1440],
+] as const) {
+  test(`all 11 sections pass axe at ${device} width`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready)
+    await expect(page.locator('main section')).toHaveCount(11)
+    await page.addStyleTag({ content: FLATTENED })
+
+    const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze()
+    expect(
+      violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.html) })),
+    ).toEqual([])
+  })
+}
+
+test('the open station menu passes axe', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'MENU' }).click()
+  await expect(page.getByRole('navigation', { name: 'Station menu' })).toBeVisible()
+
+  const { violations } = await new AxeBuilder({ page })
+    .include('#station-menu')
+    .withTags(TAGS)
+    .analyze()
+  expect(
+    violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.html) })),
+  ).toEqual([])
 })

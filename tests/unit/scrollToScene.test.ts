@@ -1,76 +1,49 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { scrollToScene, prefersReducedMotion } from '@/app/scrollToScene'
-import { setStageZoom } from '@/app/stageZoom'
 import { __setReducedMotion } from '../setup'
 
-function mountTarget(id: string, top: number): HTMLElement {
+function mountSection(id: string) {
   const el = document.createElement('section')
   el.id = id
-  vi.spyOn(el, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect)
+  el.tabIndex = -1
   document.body.appendChild(el)
-  return el
+  return { el, scrollIntoView: vi.spyOn(el, 'scrollIntoView'), focus: vi.spyOn(el, 'focus') }
 }
 
-describe('scrollToScene — header-offset scrolling', () => {
+describe('scrollToScene', () => {
   afterEach(() => {
     document.body.innerHTML = ''
-    setStageZoom(1)
     vi.restoreAllMocks()
   })
 
-  it('scrolls to the element top minus header height × zoom + 26px gap', () => {
-    const scrollTo = vi.fn()
-    vi.stubGlobal('scrollTo', scrollTo)
-    Object.defineProperty(window, 'scrollY', { value: 200, configurable: true })
-    mountTarget('plate-iii', 1000)
-    setStageZoom(1)
-
+  it('jumps to the section by default', () => {
+    const { scrollIntoView } = mountSection('plate-iii')
     scrollToScene('plate-iii')
-    // 1000 + 200 - (60 × 1 + 26) = 1114
-    expect(scrollTo).toHaveBeenCalledWith({ top: 1114, behavior: 'auto' })
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto' })
   })
 
-  it('accounts for the stage zoom in the header offset', () => {
-    const scrollTo = vi.fn()
-    vi.stubGlobal('scrollTo', scrollTo)
-    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
-    mountTarget('plate-i', 500)
-    setStageZoom(0.5)
-
+  it('hands the section focus without scrolling a second time', () => {
+    const { el, focus } = mountSection('plate-i')
     scrollToScene('plate-i')
-    // 500 + 0 - (60 × 0.5 + 26) = 444
-    expect(scrollTo).toHaveBeenCalledWith({ top: 444, behavior: 'auto' })
-  })
-
-  it('clamps to the top of the document', () => {
-    const scrollTo = vi.fn()
-    vi.stubGlobal('scrollTo', scrollTo)
-    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
-    mountTarget('home', 10)
-
-    scrollToScene('home')
-    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' })
+    expect(document.activeElement).toBe(el)
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true })
   })
 
   it('scrolls smoothly on request but instantly under reduced motion', () => {
-    const scrollTo = vi.fn()
-    vi.stubGlobal('scrollTo', scrollTo)
-    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true })
-    mountTarget('gazetteer', 2000)
-
+    const { scrollIntoView } = mountSection('gazetteer')
     scrollToScene('gazetteer', { smooth: true })
-    expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'smooth' }))
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'smooth' })
 
     __setReducedMotion(true)
     scrollToScene('gazetteer', { smooth: true })
-    expect(scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ behavior: 'auto' }))
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'auto' })
   })
 
   it('no-ops when the element is not mounted', () => {
-    const scrollTo = vi.fn()
-    vi.stubGlobal('scrollTo', scrollTo)
+    const { scrollIntoView } = mountSection('home')
     scrollToScene('missing')
-    expect(scrollTo).not.toHaveBeenCalled()
+    expect(scrollIntoView).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(document.body)
   })
 })
 

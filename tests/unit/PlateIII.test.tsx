@@ -19,23 +19,28 @@ describe('PlateIII', () => {
     const { container } = render(<PlateIII />)
     const svg = container.querySelector('svg')
     expect(svg).not.toBeNull()
-    expect(svg?.getAttribute('viewBox')).toBe('0 0 760 360')
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 640 400')
     // 3 solid near-doc bearings + 4 dashed far-doc bearings.
     expect(svg?.querySelectorAll('line')).toHaveLength(7)
     // Query dot + halo ring + 3 near docs + 4 far docs.
     expect(svg?.querySelectorAll('circle')).toHaveLength(9)
   })
 
-  it('draws documents farther from the query as similarity falls', () => {
+  it('draws every document at a distance true to its similarity', () => {
     const { container } = render(<PlateIII />)
-    const docs = Array.from(container.querySelectorAll('circle[data-score]')).map((el) => ({
-      score: Number(el.getAttribute('data-score')),
-      distance: Math.hypot(Number(el.getAttribute('cx')) - 90, Number(el.getAttribute('cy')) - 180),
-    }))
+    const center = (el: Element | null) => [
+      Number(el?.getAttribute('cx')),
+      Number(el?.getAttribute('cy')),
+    ]
+    const [queryX = NaN, queryY = NaN] = center(container.querySelector('circle:not([data-score])'))
+    const docs = Array.from(container.querySelectorAll('circle[data-score]'))
     expect(docs).toHaveLength(7)
-    const byScore = [...docs].sort((a, b) => b.score - a.score)
-    const distances = byScore.map((doc) => doc.distance)
-    expect(distances).toEqual([...distances].sort((a, b) => a - b))
+    // One scale for all seven: survey units per point of similarity lost.
+    const scales = docs.map((el) => {
+      const [x = NaN, y = NaN] = center(el)
+      return Math.hypot(x - queryX, y - queryY) / (1 - Number(el.getAttribute('data-score')))
+    })
+    scales.forEach((scale) => expect(scale).toBeCloseTo(scales[0] ?? NaN, 6))
   })
 
   it('labels the query, near docs, and far docs verbatim', () => {

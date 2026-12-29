@@ -55,12 +55,13 @@ describe('PlateIV — The Inference Passage', () => {
     }
   })
 
-  it('draws a 118×92 glyph card at every station', () => {
+  it('draws a glyph card at every station', () => {
     const { container } = render(<PlateIV />)
-    const cards = Array.from(container.querySelectorAll('div')).filter((el) =>
-      el.className.includes('w-[118px]'),
-    )
-    expect(cards).toHaveLength(7)
+    const stations = Array.from(container.querySelectorAll('ol > li'))
+    expect(stations).toHaveLength(7)
+    for (const station of stations) {
+      expect(station.querySelectorAll('div[class*="h-[92px]"]')).toHaveLength(1)
+    }
   })
 
   it('renders the dashed route line behind the stations', () => {

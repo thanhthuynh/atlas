@@ -59,27 +59,69 @@ test.describe('navigation shell', () => {
     await expect(page.locator('nav[aria-label="Stations"]')).toBeVisible()
   })
 
-  for (const width of [390, 768]) {
-    test(`every plate fits inside a ${width}px touch viewport`, async ({ browser }) => {
-      const context = await browser.newContext({
-        viewport: { width, height: 844 },
-        isMobile: true,
-        hasTouch: true,
-      })
-      const page = await context.newPage()
-      await page.goto('/')
-      await expect(page.locator('#about')).toBeAttached()
-      const overflowing = await page.evaluate(
-        (vw) =>
-          [...document.querySelectorAll('main section')]
-            .map((el) => ({ id: el.id, rect: el.getBoundingClientRect() }))
-            .filter(({ rect }) => rect.left < 0 || rect.right > vw)
-            .map(({ id }) => id),
-        width,
-      )
-      expect(overflowing).toEqual([])
-      expect(await page.locator('main section').count()).toBe(11)
-      await context.close()
+  test('deep link lands in the same place when the web fonts arrive late', async ({ page }) => {
+    await page.route('**/*.woff2', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 900))
+      await route.continue()
     })
-  }
+    await page.goto('/#/plate-vii')
+    await page.evaluate(() => document.fonts.ready)
+    // 60px header plus the 26px gap above the sheet.
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Math.round(document.getElementById('plate-vii')?.getBoundingClientRect().top ?? NaN),
+        ),
+      )
+      .toBe(86)
+  })
+
+  test('the skip link jumps past the header and rail', async ({ page }) => {
+    await page.goto('/')
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('main')).toBeFocused()
+  })
+})
+
+test.describe('station menu', () => {
+  test.use({ viewport: { width: 390, height: 844 }, contextOptions: { reducedMotion: 'reduce' } })
+
+  test('takes the reader to the station they pick', async ({ page }) => {
+    await page.goto('/')
+    const menu = page.getByRole('navigation', { name: 'Station menu' })
+    await expect(menu).toBeHidden()
+    await page.getByRole('button', { name: 'MENU' }).click()
+    await expect(menu.getByRole('link')).toHaveCount(11)
+    await menu.getByRole('link', { name: 'VI · SUBAGENTS', exact: true }).click()
+
+    await expect(menu).toBeHidden()
+    await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#/plate-vi')
+    await expect(page.locator('#plate-vi')).toBeFocused()
+    await expect(page.getByRole('heading', { name: 'The Scouting Party' })).toBeInViewport()
+  })
+
+  test('closes on Escape, handing focus back to its button', async ({ page }) => {
+    await page.goto('/')
+    const menu = page.getByRole('navigation', { name: 'Station menu' })
+    const button = page.getByRole('button', { name: 'MENU' })
+    await button.focus()
+    await page.keyboard.press('Enter')
+    await expect(menu).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(menu.getByRole('link').first()).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+    await expect(button).toBeFocused()
+  })
+
+  test('closes when the reader taps away', async ({ page }) => {
+    await page.goto('/')
+    const menu = page.getByRole('navigation', { name: 'Station menu' })
+    await page.getByRole('button', { name: 'MENU' }).click()
+    await expect(menu).toBeVisible()
+    await page.mouse.click(40, 700)
+    await expect(menu).toBeHidden()
+  })
 })

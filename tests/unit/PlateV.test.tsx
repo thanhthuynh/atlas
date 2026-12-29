@@ -30,7 +30,7 @@ describe('PlateV — The Self-Directed Survey', () => {
       screen.getByText((_, el) => el?.tagName === 'DIV' && el.textContent === '2 · Act'),
     ).toBeInTheDocument()
     expect(
-      screen.getByText((_, el) => el?.tagName === 'DIV' && el.textContent === 'Observe · 3'),
+      screen.getByText((_, el) => el?.tagName === 'DIV' && el.textContent === '3 · Observe'),
     ).toBeInTheDocument()
     expect(screen.getByText('plan the next step')).toBeInTheDocument()
     expect(screen.getByText('call a tool')).toBeInTheDocument()

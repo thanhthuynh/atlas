@@ -32,14 +32,9 @@ describe('HomePlate — hero route map', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'An atlas of language models' }),
     ).toBeInTheDocument()
-    // Stat block uses non-breaking spaces and <br> separators, as in the reference.
-    expect(
-      screen.getByText(
-        (_, element) =>
-          element?.textContent === 'VII PLATESII VOLUMESSCALE 1:24,000' &&
-          element.childElementCount === 2,
-      ),
-    ).toBeInTheDocument()
+    for (const stat of ['VII PLATES', 'II VOLUMES', 'SCALE 1:24,000']) {
+      expect(screen.getByText(stat)).toBeInTheDocument()
+    }
     expect(
       screen.getByText(
         'From the boundaries of a context window to the autonomous loops of an agent — the whole territory of a modern LLM, charted as one map.',

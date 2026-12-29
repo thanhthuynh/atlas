@@ -61,15 +61,20 @@ describe('PlateVI — The Scouting Party', () => {
     expect(widths).toEqual(['w-[55%]', 'w-[72%]', 'w-[38%]'])
   })
 
-  it('draws three dashed gold dispatch curves and three solid blue return curves', () => {
+  it('sends a dashed gold dispatch to every scout and brings a solid blue finding home', () => {
     const { container } = render(<PlateVI />)
-    expect(
-      container.querySelectorAll('path[stroke="#d8a657"][stroke-dasharray="2 7"]'),
-    ).toHaveLength(3)
-    expect(container.querySelectorAll('path[stroke="#5b8fb0"]')).toHaveLength(3)
-    // Marker ids are plate-unique (pvi- prefix)
-    expect(container.querySelector('marker#pvi-arD')).toBeInTheDocument()
-    expect(container.querySelector('marker#pvi-arR')).toBeInTheDocument()
+    const dispatches = Array.from(container.querySelectorAll('path[data-from="lead"]'))
+    const findings = Array.from(container.querySelectorAll('path[data-to="lead"]'))
+    expect(dispatches.map((el) => el.getAttribute('data-to'))).toEqual(['A', 'B', 'C'])
+    expect(findings.map((el) => el.getAttribute('data-from'))).toEqual(['A', 'B', 'C'])
+    for (const el of dispatches) {
+      expect(el).toHaveClass('stroke-gold')
+      expect(el).toHaveAttribute('stroke-dasharray', '2 7')
+    }
+    for (const el of findings) {
+      expect(el).toHaveClass('stroke-blue')
+      expect(el).not.toHaveAttribute('stroke-dasharray')
+    }
   })
 
   it('renders the floating route labels and the bottom caption', () => {

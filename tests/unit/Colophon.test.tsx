@@ -30,7 +30,7 @@ describe('ColophonPlate — about the Atlas', () => {
   it('renders the kicker, title, and premise verbatim', () => {
     renderColophon()
     expect(screen.getByText('CHART NO. 00 — THE COLOPHON')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: 'About the Atlas' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'About the Atlas' })).toBeInTheDocument()
     expect(
       screen.getByText(/The Atlas treats a language model as territory — a place that can be/),
     ).toBeInTheDocument()
