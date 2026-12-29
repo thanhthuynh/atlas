@@ -52,9 +52,9 @@ describe('GazetteerPlate — appendix of terms', () => {
     })
     expect(contextWindow).toHaveAttribute('href', '#/plate-i')
     const iteration = screen.getByRole('link', {
-      name: 'Iteration PL. VII One turn of the loop — a single reason–act–observe.',
+      name: 'Iteration PL. V One turn of the loop — a single reason–act–observe.',
     })
-    expect(iteration).toHaveAttribute('href', '#/plate-vii')
+    expect(iteration).toHaveAttribute('href', '#/plate-v')
   })
 
   it('navigates through the shared go action when an entry is clicked', () => {

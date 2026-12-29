@@ -269,7 +269,7 @@ export const PLATE_RECORDS = {
       {
         title: 'Loop engineering: Getting started with loops',
         from: 'Anthropic, 2026',
-        url: 'https://claude.com/blog/getting-started-with-loops',
+        url: 'https://claude.com/resources/articles/getting-started-with-loops',
         backs: 'What starts a loop, what stops it, and the name',
       },
       {
