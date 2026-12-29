@@ -4,14 +4,15 @@ import { PlateSheet, PlateTitleRow, PlateLede, PlateFooter } from '@/components/
 /**
  * Plate IV — The Inference Passage.
  *
- * Seven equal flex stations on a horizontal dashed gold route: Prompt →
- * Tokenization → Embedding → Attention → Prediction → Sampling → Output.
- * Each station carries a 118×92 abstract glyph card; the terminus (Output)
- * dot and name render solid gold. Recreated 1:1 from the design reference.
+ * Seven stations on a dashed gold route: Prompt → Tokenization → Embedding →
+ * Attention → Prediction → Sampling → Output. The route runs across a wide
+ * sheet and straight down a narrow one. Each station carries a 118×92 abstract
+ * glyph card; the terminus (Output) dot and name render solid gold.
  */
 
-/** Shared 118×92 glyph-card frame (Output overrides border/fill). */
-const GLYPH_CARD = 'h-[92px] w-[118px] rounded-[2px] border border-gold/16 bg-panel/30'
+/** Glyph-card frame: 118×92, narrower only where a small phone needs the room. */
+const GLYPH_FRAME = 'h-[92px] w-full rounded-[2px] border @5xl:w-[118px]'
+const GLYPH_CARD = `${GLYPH_FRAME} border-gold/16 bg-panel/30`
 
 function PromptGlyph() {
   return (
@@ -138,7 +139,7 @@ function SamplingGlyph() {
 
 function OutputGlyph() {
   return (
-    <div className="flex h-[92px] w-[118px] items-center rounded-[2px] border border-gold/30 bg-gold/7 p-[14px]">
+    <div className={`${GLYPH_FRAME} flex items-center border-gold/30 bg-gold/7 p-[14px]`}>
       <div className="flex w-full flex-col gap-[8px]">
         <div className="h-[5px] w-[82%] rounded-[2px] bg-gold/80" />
         <div className="h-[5px] w-[66%] rounded-[2px] bg-gold/60" />
@@ -162,25 +163,27 @@ interface StationProps {
 
 function Station({ no, name, caption, terminus = false, children }: StationProps) {
   return (
-    <div className="z-[1] flex flex-1 flex-col items-center px-[7px]">
+    <li className="relative grid grid-cols-[15px_minmax(0,118px)_minmax(min-content,1fr)] items-center gap-x-[16px] @2xl:gap-x-[28px] @5xl:flex @5xl:flex-1 @5xl:flex-col @5xl:px-[4px] @5xl:text-center">
       <div
-        className={`mb-[20px] h-[15px] w-[15px] rounded-full border-2 border-gold ${
+        className={`row-span-2 h-[15px] w-[15px] rounded-full border-2 border-gold @5xl:mb-[18px] ${
           terminus ? 'bg-gold' : 'bg-sheet'
         }`}
       />
-      <div className="font-mono text-[10px] font-medium tracking-[.1em] text-gold">{no}</div>
-      <div
-        className={`mt-[4px] mb-[12px] font-display text-[17px] font-medium ${
-          terminus ? 'text-gold' : 'text-ink-bright'
-        }`}
-      >
-        {name}
+      <div className="col-start-3 self-end @5xl:mb-[12px] @5xl:self-auto">
+        <div className="font-mono text-label font-medium tracking-[.1em] text-gold">{no}</div>
+        <div
+          className={`font-display text-[18px] leading-[1.4] font-medium ${
+            terminus ? 'text-gold' : 'text-ink-bright'
+          }`}
+        >
+          {name}
+        </div>
       </div>
-      {children}
-      <div className="mt-[13px] text-center font-body text-[11px] leading-[1.45] text-ink-soft">
+      <div className="col-start-2 row-span-2 row-start-1">{children}</div>
+      <div className="col-start-3 self-start font-body text-note text-ink-soft @5xl:mt-[12px]">
         {caption}
       </div>
-    </div>
+    </li>
   )
 }
 
@@ -190,7 +193,7 @@ function TokenScaleBar() {
     <span className="flex items-center gap-[10px] tracking-normal text-ink-soft">
       <span>0</span>
       <span
-        className="h-[6px] w-[160px] border-b border-gold"
+        className="h-[6px] w-[100px] border-b border-gold @2xl:w-[160px]"
         // Repeating-tick ruler gradient copied verbatim from the design reference.
         style={{
           background: 'repeating-linear-gradient(90deg,#d8a657 0 1px,transparent 1px 20px)',
@@ -209,12 +212,12 @@ export function PlateIV() {
         The same route, now with a glyph at every station — a schematic of what each step does to
         the signal, before Plate IV·Detail sounds a real prompt through it.
       </PlateLede>
-      <div className="mt-[18px] flex flex-1 flex-col justify-center">
-        <div className="relative flex items-start">
-          <div
-            aria-hidden="true"
-            className="absolute top-[8px] right-[6%] left-[6%] z-0 border-t border-dashed border-gold/55"
-          />
+      <div className="relative @2xl:mx-auto @2xl:w-fit @5xl:w-full @5xl:py-[14px]">
+        <div
+          aria-hidden="true"
+          className="absolute top-[46px] bottom-[46px] left-[7px] border-l border-dashed border-gold/55 @5xl:top-[21px] @5xl:right-[7%] @5xl:bottom-auto @5xl:left-[7%] @5xl:border-t @5xl:border-l-0"
+        />
+        <ol className="flex flex-col gap-[16px] @5xl:flex-row @5xl:gap-0">
           <Station no="ST. 01" name="Prompt" caption="Raw text enters the chart.">
             <PromptGlyph />
           </Station>
@@ -236,7 +239,7 @@ export function PlateIV() {
           <Station no="ST. 07" name="Output" caption="Reassembled into language." terminus>
             <OutputGlyph />
           </Station>
-        </div>
+        </ol>
       </div>
       <PlateFooter left="SURVEYED MMXXVI · THE ATLAS" right={<TokenScaleBar />} />
     </PlateSheet>

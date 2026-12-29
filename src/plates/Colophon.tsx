@@ -1,11 +1,11 @@
 import { Fragment } from 'react'
-import { PlateSheet } from '@/components/PlateSheet'
+import { PlateCaption, PlatePanel, PlateSheet } from '@/components/PlateSheet'
 import { RouteLink } from '@/components/RouteLink'
 import type { SectionId } from '@/plates/plates.config'
 
 /**
  * Chart No. 00 — the Colophon (About). Hero-variant sheet: premise + chart
- * legend on the left, colophon card + edition index on the right. All copy
+ * legend, beside or above the colophon card + edition index. All copy
  * transcribed verbatim from the design reference
  * (the design handoff (kept in maintainer notes), `#about`).
  */
@@ -59,43 +59,41 @@ function EditionIndexRow({ row, last = false }: { row: EditionRow; last?: boolea
   return (
     <RouteLink
       to={row.to}
-      className={`flex items-baseline gap-[14px] border-t border-ink-nav/18 py-[8px] ${
+      className={`flex items-baseline gap-[14px] border-t border-ink-nav/18 py-[9px] ${
         last ? 'border-b' : ''
       }`}
     >
-      <span className="w-[54px] flex-none font-mono text-[10px] font-medium text-gold">
+      <span className="w-[54px] flex-none font-mono text-label font-medium text-gold">
         {row.plateRef}
       </span>
-      <span className="font-display text-[14px] text-ink-bright">{row.title}</span>
+      <span className="font-display text-base text-ink-bright">{row.title}</span>
     </RouteLink>
   )
 }
 
 export function ColophonPlate() {
   return (
-    <PlateSheet label="About" variant="hero" contentClassName="px-[56px] pt-[46px] pb-[44px]">
-      <div className="mt-[42px]">
-        <div className="mb-[18px] font-mono text-[12px] font-medium tracking-[.24em] text-gold">
+    <PlateSheet label="About" variant="hero">
+      <div>
+        <div className="mb-[14px] font-mono text-label font-medium tracking-[.14em] text-gold @2xl:tracking-[.24em]">
           CHART NO. 00 — THE COLOPHON
         </div>
-        <h1 className="font-display text-[56px] leading-[1.04] font-semibold tracking-[-.015em] text-ink-display">
+        <h2 className="font-display text-[38px] leading-[1.05] font-semibold tracking-[-.015em] text-ink-display @2xl:text-[54px]">
           About the <span className="font-normal text-gold italic">Atlas</span>
-        </h1>
+        </h2>
       </div>
 
-      <div className="mt-[26px] grid flex-1 grid-cols-[1.55fr_1fr] gap-[64px]">
-        <div>
-          <p className="mb-[30px] max-w-[620px] font-body text-[17px] leading-[1.6] text-ink-body">
+      <div className="grid gap-[36px] @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:gap-[40px] @5xl:gap-[64px]">
+        <div className="max-w-[640px]">
+          <p className="mb-[28px] font-body text-[17px] leading-[1.6] text-ink-body">
             The Atlas treats a language model as territory — a place that can be surveyed, charted,
             and walked. Each concept becomes a plate; each process, a route. The aim is simple: to
             make the unseen machinery of an LLM legible to anyone willing to read a map. Two volumes
             chart the territory — the foundations of a single response, and the agents built upon
             them.
           </p>
-          <div className="mb-[14px] font-mono text-[11px] font-medium tracking-[.14em] text-gold">
-            THE PREMISE
-          </div>
-          <p className="mb-[30px] max-w-[580px] font-body text-[14.5px] leading-[1.62] text-ink-body">
+          <PlateCaption className="mb-[10px]">THE PREMISE</PlateCaption>
+          <p className="mb-[28px] font-body text-base leading-[1.6] text-ink-body">
             Most explanations of language models reach for mathematics or metaphor and stop. We
             borrow the conventions of the nautical chart instead — coordinates, soundings, bearings,
             legends — because they were built for exactly this problem: rendering a vast, invisible
@@ -103,31 +101,24 @@ export function ColophonPlate() {
             bearings. Inference has a passage. The map is not the model, but it is a faithful guide
             to it.
           </p>
-          <div className="mb-[16px] font-mono text-[11px] font-medium tracking-[.14em] text-gold">
-            HOW TO READ THESE CHARTS
-          </div>
-          <div className="flex max-w-[560px] flex-col gap-[12px]">
+          <PlateCaption>HOW TO READ THESE CHARTS</PlateCaption>
+          <div className="flex flex-col gap-[10px]">
             {CHART_LEGEND.map((row) => (
               <div key={row.symbol} className="flex items-baseline gap-[14px]">
-                <span className="w-[98px] flex-none font-mono text-[13px] font-medium whitespace-nowrap text-gold">
+                <span className="w-[92px] flex-none font-mono text-[13px] font-medium whitespace-nowrap text-gold">
                   {row.symbol}
                 </span>
-                <span className="font-body text-[13.5px] leading-[1.5] text-ink-soft">
-                  {row.gloss}
-                </span>
+                <span className="font-body text-note text-ink-soft">{row.gloss}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="flex flex-col gap-[24px]">
-          <div className="rounded-[2px] border border-gold/30 p-[22px]">
-            <div className="mb-[16px] font-mono text-[11px] font-medium tracking-[.14em] text-gold">
-              COLOPHON
-            </div>
-            <div className="flex flex-col gap-[11px] font-mono text-[11.5px] tracking-[.04em] text-ink-soft">
+        <div className="flex flex-col gap-[28px]">
+          <PlatePanel caption="COLOPHON">
+            <div className="flex flex-col gap-[10px] font-mono text-label text-ink-soft">
               {COLOPHON_ROWS.map((row) => (
-                <div key={row.label} className="flex justify-between">
+                <div key={row.label} className="flex justify-between gap-[12px]">
                   <span className="text-ink-muted">{row.label}</span>
                   <span className={`text-ink-bright ${row.lines.length > 1 ? 'text-right' : ''}`}>
                     {row.lines.map((line, index) => (
@@ -140,16 +131,14 @@ export function ColophonPlate() {
                 </div>
               ))}
             </div>
-          </div>
+          </PlatePanel>
 
           <div>
-            <div className="mb-[14px] font-mono text-[11px] font-medium tracking-[.14em] text-gold">
-              IN THIS EDITION
-            </div>
+            <PlateCaption>IN THIS EDITION</PlateCaption>
             <div className="flex flex-col">
               {EDITION_GROUPS.map((group) => (
                 <Fragment key={group.caption}>
-                  <div className="mt-[14px] mb-[2px] font-mono text-[10px] font-medium tracking-[.14em] text-ink-muted">
+                  <div className="mt-[12px] mb-[4px] font-mono text-label font-medium tracking-[.1em] text-ink-muted">
                     {group.caption}
                   </div>
                   {group.rows.map((row) => (
@@ -163,7 +152,7 @@ export function ColophonPlate() {
         </div>
       </div>
 
-      <div className="mt-[14px] flex justify-between border-t border-gold/18 pt-[16px] font-mono text-[11px] tracking-[.1em] text-ink-faint">
+      <div className="flex flex-wrap justify-between gap-x-[24px] gap-y-[4px] border-t border-gold/18 pt-[16px] font-mono text-label tracking-[.08em] text-ink-faint">
         <span>A FIELD GUIDE TO LANGUAGE MODELS</span>
         <span>© THE ATLAS · MMXXVI</span>
       </div>

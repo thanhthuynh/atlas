@@ -46,10 +46,15 @@
  * Values are the pixel source of truth from the design reference.
  * ------------------------------------------------------------------------- */
 @theme {
+  /* The station rail joins the page here; below it, the header menu takes over.
+   * In rem so it sorts correctly among Tailwind's own breakpoints. */
+  --breakpoint-rail: 68.75rem; /* 1100px */
+
   /* Surfaces */
   --color-page: #0a111c; /* page background */
   --color-sheet: #0d1522; /* plate sheet background */
   --color-panel: #12203a; /* panel fills, used at /30–/50 */
+  --color-card: #0f192c; /* panel at 40% over sheet, opaque so routes pass behind it */
 
   /* Accents */
   --color-gold: #d8a657; /* borders at /50 /45 /30 /28 /25 /22 /16; fills /10 /7 /6 */
@@ -63,7 +68,14 @@
   --color-ink-nav: #8fa3bf; /* also the hairline base, used at /18 /22 /28 */
   --color-ink-muted: #7e93b0;
   --color-ink-faint: #6f86a5;
-  --color-ink-dim: #5d738f;
+  --color-ink-dim: #5d738f; /* strokes and markers only: 3.8:1, too faint for text */
+
+  /* Type floors: no text is set smaller than `label`, no sentence smaller than
+   * `note`, at any viewport width (e2e/responsive.spec.ts). */
+  --text-label: 0.75rem; /* 12px: mono labels and readouts */
+  --text-label--line-height: 1.5;
+  --text-note: 0.9375rem; /* 15px: glosses and captions */
+  --text-note--line-height: 1.5;
 
   /* Type */
   --font-display: 'Fraunces', Georgia, serif;
@@ -90,6 +102,15 @@ body,
 }
 body {
   margin: 0;
+}
+
+/* In the base layer so `outline-none` can drop the ring from the sections, which
+ * take focus only to move the reading position. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
 }
 
 /* Routable elements (header nav, rail, hero map stations, gazetteer entries,
@@ -129,6 +150,31 @@ body {
     rgba(216, 166, 87, 0.45) 0 1px,
     transparent 1px 34px
   );
+}
+
+/* Plate IV·Detail: the passage runs straight down a phone, then snakes back and
+ * forth as the sheet widens. The dials sit just upstream of the stations they
+ * change until there is room to see everything at once. */
+.passage-grid {
+  display: grid;
+  gap: 34px;
+  grid-template-areas: 's1' 's2' 's3' 's4' 'dials' 's5' 's6' 's7';
+}
+@container (min-width: 42rem) {
+  .passage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 's1 s2' 's4 s3' 'dials dials' 's5 s6' 's7 s7';
+  }
+}
+@container (min-width: 64rem) {
+  .passage-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas:
+      'dials dials dials dials dials dials dials dials dials dials dials dials'
+      's1 s1 s1 s2 s2 s2 s2 s3 s3 s3 s3 s3'
+      's5 s5 s5 s5 s5 s5 s5 s4 s4 s4 s4 s4'
+      's6 s6 s6 s6 s6 s7 s7 s7 s7 s7 s7 s7';
+  }
 }
 
 .skip-link {

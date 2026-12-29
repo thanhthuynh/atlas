@@ -1,4 +1,10 @@
-import { PlateSheet, PlateTitleRow, PlateLede, PlateFooter } from '@/components/PlateSheet'
+import {
+  PlateSheet,
+  PlateTitleRow,
+  PlateLede,
+  PlateCaption,
+  PlateFooter,
+} from '@/components/PlateSheet'
 
 // 45° gold hatch for the Reserved segment — exact repeating gradient from the
 // design reference; Tailwind can't express this cleanly as a utility.
@@ -136,8 +142,8 @@ export function PlateI() {
         what fills it, and what slips past the edge when it overflows.
       </PlateLede>
 
-      <div className="flex flex-1 flex-col justify-center">
-        <div className="mb-[9px] flex justify-between font-mono text-[10px] tracking-[.08em] text-ink-faint">
+      <div>
+        <div className="mb-[8px] flex justify-between font-mono text-label tracking-[.08em] text-ink-faint">
           {AXIS_LABELS.map((label) => (
             <span key={label}>{label}</span>
           ))}
@@ -145,7 +151,7 @@ export function PlateI() {
 
         <div
           aria-hidden="true"
-          className="flex h-[78px] overflow-hidden rounded-[2px] border border-gold/45"
+          className="flex h-[64px] overflow-hidden rounded-[2px] border border-gold/45 @2xl:h-[84px]"
         >
           {SCALED_SEGMENTS.map((seg) => (
             <div
@@ -156,8 +162,9 @@ export function PlateI() {
           ))}
         </div>
 
-        {/* Leaders fan out from each true-scale segment to a readable label. */}
-        <svg aria-hidden="true" className="h-[34px] w-full overflow-visible">
+        {/* Leaders fan out from each true-scale segment to a readable label.
+            A phone has no room for that, so there the labels become a key. */}
+        <svg aria-hidden="true" className="hidden h-[34px] w-full overflow-visible @2xl:block">
           {SCALED_SEGMENTS.map((seg) => (
             <line
               key={seg.name}
@@ -170,40 +177,43 @@ export function PlateI() {
             />
           ))}
         </svg>
-        <div className="relative h-[40px]">
+        <ul className="mt-[10px] @2xl:relative @2xl:mt-0 @2xl:h-[48px]">
           {SCALED_SEGMENTS.map((seg) => (
-            <div
+            <li
               key={seg.name}
-              className="absolute top-0 -translate-x-1/2 text-center"
+              className="flex items-center gap-[12px] border-b border-ink-nav/18 py-[7px] @2xl:absolute @2xl:top-0 @2xl:-translate-x-1/2 @2xl:flex-col @2xl:gap-0 @2xl:border-0 @2xl:py-0"
               style={{ left: `${seg.labelX}%` }}
             >
-              <div className={`font-mono text-[11px] font-medium ${seg.countClass}`}>
+              <span
+                aria-hidden="true"
+                className={`h-[14px] w-[14px] flex-none rounded-[2px] border border-gold/45 @2xl:hidden ${seg.fill}`}
+                style={seg.hatch ? reservedHatch : undefined}
+              />
+              <span
+                className={`order-last font-mono text-label font-medium @2xl:order-none ${seg.countClass}`}
+              >
                 {seg.tokens}
-              </div>
-              <div className={`mt-[2px] font-display text-[13px] font-medium ${seg.nameClass}`}>
+              </span>
+              <span
+                className={`flex-1 font-display text-[16px] leading-[1.4] @2xl:text-[15px] @5xl:text-[16px] font-medium ${seg.nameClass}`}
+              >
                 {seg.name}
-              </div>
-            </div>
+              </span>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
 
-      <div className="grid grid-cols-[repeat(3,1fr)] gap-[40px] border-t border-gold/30 pt-[22px]">
+      <div className="grid gap-[20px] border-t border-gold/30 pt-[22px] @2xl:grid-cols-3 @2xl:gap-[28px] @5xl:gap-[44px]">
         {NOTES.map((note) => (
           <div key={note.heading}>
-            <div className="mb-[9px] font-mono text-[11px] font-medium tracking-[.12em] text-gold">
-              {note.heading}
-            </div>
-            <p className="font-body text-[13px] leading-[1.5] text-ink-body">{note.body}</p>
+            <PlateCaption className="mb-[7px]">{note.heading}</PlateCaption>
+            <p className="font-body text-note text-ink-body">{note.body}</p>
           </div>
         ))}
       </div>
 
-      <PlateFooter
-        left="SURVEYED MMXXVI · THE ATLAS"
-        right="BAR DRAWN TO SCALE · 128K TOKENS"
-        className="mt-[20px]"
-      />
+      <PlateFooter left="SURVEYED MMXXVI · THE ATLAS" right="BAR DRAWN TO SCALE · 128K TOKENS" />
     </PlateSheet>
   )
 }

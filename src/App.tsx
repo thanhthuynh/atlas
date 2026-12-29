@@ -1,19 +1,10 @@
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentType,
-} from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState, type ComponentType } from 'react'
 import { useTrackSceneReach } from '@/analytics/useTrackSceneReach'
 import { AtlasNavProvider, type AtlasNav } from '@/app/AtlasNav'
 import { scrollToScene } from '@/app/scrollToScene'
 import { useAtlasEntrance } from '@/motion/useAtlasEntrance'
 import { useHashSync, parseSectionHash, SECTION_JUMP_EVENT } from '@/app/useHashSync'
 import { useKeyboardNav } from '@/app/useKeyboardNav'
-import { useScaleToFit } from '@/app/useScaleToFit'
 import { useScrollSpy } from '@/app/useScrollSpy'
 import { AtlasHeader } from '@/components/AtlasHeader'
 import { AtlasSection } from '@/components/AtlasSection'
@@ -59,15 +50,13 @@ function readInitialSection(): SectionId {
 }
 
 /**
- * The Atlas — one continuously scrollable page. All screens render on a fixed
- * 1280px design canvas scaled to the viewport; a sticky header and a fixed
- * station rail (≥1100px) track the scroll-spy-active section, mirrored to the
- * URL as `#/{id}`.
+ * The Atlas — one continuously scrollable page. Sheets fill the column beside
+ * the station rail (≥1100px) or the whole width under the header menu, and
+ * restack to suit. Header, rail and menu track the scroll-spy-active section,
+ * mirrored to the URL as `#/{id}`.
  */
 export function Site() {
   const [activeId, setActiveId] = useState<SectionId>(readInitialSection)
-  const stageRef = useRef<HTMLDivElement>(null)
-  useScaleToFit(stageRef)
   useHashSync(activeId)
   useTrackSceneReach(activeId)
   useAtlasEntrance()
@@ -78,10 +67,18 @@ export function Site() {
   }, [])
 
   // Honor an incoming deep-link once, after first paint has laid the page out.
+  // Sheets are as tall as their text, so if the web fonts arrive later, land
+  // again, unless the reader has already moved.
   useEffect(() => {
     const initial = readInitialSection()
     if (initial === 'home') return undefined
-    const timer = window.setTimeout(() => scrollToScene(initial), 150)
+    const timer = window.setTimeout(() => {
+      scrollToScene(initial)
+      const landed = window.scrollY
+      void document.fonts?.ready.then(() => {
+        if (window.scrollY === landed) scrollToScene(initial)
+      })
+    }, 150)
     return () => window.clearTimeout(timer)
   }, [])
 
@@ -116,16 +113,18 @@ export function Site() {
 
   return (
     <AtlasNavProvider value={nav}>
-      <div className="flex min-h-screen items-start justify-center px-[8px] pb-[140px] min-[640px]:px-[24px]">
-        <a className="skip-link" href="#/home">
-          Skip to content
-        </a>
-        <StationRail />
-        <div ref={stageRef} data-atlas-stage className="w-[1280px]">
-          <AtlasHeader />
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <div className="mx-auto max-w-[1504px] px-[8px] pb-[64px] sm:px-[24px] sm:pb-[140px]">
+        <AtlasHeader />
+        <div className="flex items-start gap-[28px]">
+          <StationRail />
           <main
+            id="main"
+            tabIndex={-1}
             aria-label="The Atlas — chart plates"
-            className="relative flex w-[1280px] flex-col gap-[36px] pt-[28px]"
+            className="flex min-w-0 flex-1 scroll-mt-[60px] flex-col gap-[20px] pt-[12px] outline-none sm:gap-[36px] sm:pt-[28px]"
           >
             {SECTIONS.map(({ id, title }) => {
               const divider = VOLUME_DIVIDERS.find((d) => d.before === id)

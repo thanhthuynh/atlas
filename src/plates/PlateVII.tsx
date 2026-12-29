@@ -1,16 +1,18 @@
-import { PlateSheet, PlateTitleRow, PlateLede, PlateFooter } from '@/components/PlateSheet'
+import {
+  PlateSheet,
+  PlateTitleRow,
+  PlateLede,
+  PlateFooter,
+  PlatePanel,
+} from '@/components/PlateSheet'
 
 /**
  * Plate VII — The Circuit (Loops).
  *
- * Recreated 1:1 from the design reference: a left "THE CIRCUIT" panel with a
- * three-station reason→act→observe ring and goal-met exit line, a right-top
- * "ITERATIONS" turn log, and a right-bottom "STOP CONDITIONS" list.
+ * A "THE CIRCUIT" panel with a three-station reason→act→observe ring and
+ * goal-met exit line, beside an "ITERATIONS" turn log and a "STOP CONDITIONS"
+ * list; the three stack on a narrow sheet.
  */
-
-const PANEL = 'absolute overflow-hidden rounded-[3px] border border-gold/22 bg-panel/40'
-
-const PANEL_CAPTION = 'font-mono text-[10px] font-medium tracking-[.14em] text-gold'
 
 // illustrative — design-reference values, not measured
 const TURNS = [
@@ -25,7 +27,7 @@ const STOP_CONDITIONS = [
   { glyph: '⊘', term: 'no progress', gloss: 'observations stop changing' },
 ] as const
 
-/** Dashed gold arcs of the 470×360 circuit (Reason → Act → Observe → Reason). */
+/** Dashed gold arcs of the 470×310 circuit (Reason → Act → Observe → Reason). */
 const CIRCUIT_ARCS = [
   'M235,62 A118,118 0 0 1 337,239',
   'M337,239 A118,118 0 0 1 133,239',
@@ -39,143 +41,137 @@ const CIRCUIT_STATIONS = [
   { cx: 133, cy: 239 },
 ] as const
 
+const STATION_NAME = 'absolute font-display text-[17px] font-medium text-ink-bright'
+
+/**
+ * The circuit scales as one piece; its HTML labels are pinned to the same
+ * points in percentages, so they keep their size.
+ */
 function CircuitPanel() {
   return (
-    <div className={`${PANEL} top-0 left-0 h-[430px] w-[470px]`}>
-      <div className={`absolute top-[16px] left-[18px] ${PANEL_CAPTION}`}>THE CIRCUIT</div>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 470 360"
-        className="absolute top-[44px] left-0 h-[360px] w-[470px]"
-      >
-        <defs>
-          <marker
-            id="pvii-arrL"
-            markerWidth="9"
-            markerHeight="9"
-            refX="4.5"
-            refY="4.5"
-            orient="auto"
-          >
-            <path d="M0,0 L9,4.5 L0,9 z" fill="#d8a657" />
-          </marker>
-        </defs>
-        {CIRCUIT_ARCS.map((d) => (
-          <path
-            key={d}
-            d={d}
-            fill="none"
-            stroke="#d8a657"
-            strokeWidth="1.5"
-            strokeDasharray="2 7"
-            markerEnd="url(#pvii-arrL)"
-          />
-        ))}
-        {CIRCUIT_STATIONS.map(({ cx, cy }) => (
-          <circle
-            key={`${cx}-${cy}`}
-            cx={cx}
-            cy={cy}
-            r="9"
-            fill="#0d1522"
-            stroke="#d8a657"
-            strokeWidth="2"
-          />
-        ))}
-        <circle cx="235" cy="150" r="2.5" fill="#d8a657" />
-      </svg>
-      <div className="absolute top-[66px] right-0 left-0 text-center font-display text-[15px] font-medium text-ink-bright">
-        Reason
+    <PlatePanel caption="THE CIRCUIT" className="flex flex-col">
+      <div className="relative mx-[-10px] my-auto aspect-[470/310]">
+        <svg aria-hidden="true" viewBox="0 0 470 310" className="absolute inset-0 h-full w-full">
+          <defs>
+            <marker
+              id="pvii-arrL"
+              markerWidth="9"
+              markerHeight="9"
+              refX="4.5"
+              refY="4.5"
+              orient="auto"
+            >
+              <path d="M0,0 L9,4.5 L0,9 z" fill="#d8a657" />
+            </marker>
+          </defs>
+          {CIRCUIT_ARCS.map((d) => (
+            <path
+              key={d}
+              d={d}
+              fill="none"
+              stroke="#d8a657"
+              strokeWidth="1.5"
+              strokeDasharray="2 7"
+              markerEnd="url(#pvii-arrL)"
+            />
+          ))}
+          {CIRCUIT_STATIONS.map(({ cx, cy }) => (
+            <circle
+              key={`${cx}-${cy}`}
+              cx={cx}
+              cy={cy}
+              r="9"
+              fill="#0d1522"
+              stroke="#d8a657"
+              strokeWidth="2"
+            />
+          ))}
+          <circle cx="235" cy="146" r="2.5" fill="#d8a657" />
+        </svg>
+        <div className={`${STATION_NAME} inset-x-0 bottom-[85%] text-center`}>Reason</div>
+        <div
+          className={`${STATION_NAME} top-[92%] left-[66%] -translate-y-1/2 @xs:top-[77.1%] @xs:left-[75.5%]`}
+        >
+          Act
+        </div>
+        <div
+          className={`${STATION_NAME} top-[92%] right-[66%] -translate-y-1/2 @xs:top-[77.1%] @xs:right-[75.5%]`}
+        >
+          Observe
+        </div>
+        <div className="absolute inset-x-0 top-[61%] -translate-y-1/2 text-center">
+          <div className="font-display text-[17px] leading-[1.35] font-medium text-gold">Loop</div>
+          <div className="font-mono text-label text-ink-muted">turn 3 / 3</div>
+        </div>
       </div>
-      <div className="absolute top-[274px] left-[358px] font-display text-[15px] font-medium text-ink-bright">
-        Act
-      </div>
-      <div className="absolute top-[274px] left-0 w-[112px] text-right font-display text-[15px] font-medium text-ink-bright">
-        Observe
-      </div>
-      <div className="absolute top-[206px] left-[198px] w-[74px] text-center">
-        <div className="font-display text-[14px] font-medium text-gold">Loop</div>
-        <div className="mt-[2px] font-mono text-[9px] text-ink-muted">turn 3 / 3</div>
-      </div>
-      <div className="absolute top-[386px] right-[18px] left-[150px] flex items-center gap-[8px]">
-        <span className="h-[10px] w-[10px] flex-none rotate-45 bg-gold" />
-        <span className="font-body text-[10.5px] text-ink-soft">
+      <div className="mt-[14px] flex items-baseline justify-center gap-[10px]">
+        <span className="h-[9px] w-[9px] flex-none rotate-45 bg-gold" />
+        <span className="font-body text-note text-ink-soft">
           goal met? <span className="text-ink-muted">no ↺ loop</span> ·{' '}
           <span className="text-gold">yes ▸ answer</span>
         </span>
       </div>
-    </div>
+    </PlatePanel>
   )
 }
 
 function IterationsPanel() {
   return (
-    <div className={`${PANEL} top-0 left-[500px] h-[256px] w-[588px] px-[18px] py-[16px]`}>
-      <div className={`mb-[14px] ${PANEL_CAPTION}`}>ITERATIONS</div>
+    <PlatePanel caption="ITERATIONS">
       {TURNS.map(({ turn, tool, result, status, done }) => (
         <div
           key={turn}
-          className="flex items-center gap-[12px] border-t border-ink-nav/14 py-[9px]"
+          className="grid grid-cols-[62px_1fr_auto] items-baseline gap-x-[12px] border-t border-ink-nav/14 py-[9px] font-mono text-[13px] font-medium @5xl:grid-cols-[62px_64px_1fr_auto]"
         >
-          <span className="w-[54px] font-mono text-[12px] font-medium text-gold">{turn}</span>
-          <span className="w-[70px] font-mono text-[12px] font-medium text-ink-bright">{tool}</span>
-          <span className="flex-1 font-body text-[12px] text-ink-body">{result}</span>
-          <span
-            className={`font-mono text-[10px] font-medium ${done ? 'text-gold' : 'text-ink-muted'}`}
-          >
-            {status}
+          <span className="text-gold">{turn}</span>
+          <span className="text-ink-bright">{tool}</span>
+          <span className="col-span-2 col-start-2 row-start-2 font-body text-note font-normal text-ink-body @5xl:col-span-1 @5xl:col-start-3 @5xl:row-start-1">
+            {result}
           </span>
+          <span className={`text-label ${done ? 'text-gold' : 'text-ink-muted'}`}>{status}</span>
         </div>
       ))}
-    </div>
+    </PlatePanel>
   )
 }
 
 function StopConditionsPanel() {
   return (
-    <div className={`${PANEL} top-[276px] left-[500px] h-[150px] w-[588px] px-[18px] py-[16px]`}>
-      <div className={`mb-[14px] ${PANEL_CAPTION}`}>STOP CONDITIONS</div>
-      <div className="mt-[2px] flex flex-col gap-[11px]">
+    <PlatePanel caption="STOP CONDITIONS">
+      <div className="flex flex-col gap-[10px]">
         {STOP_CONDITIONS.map(({ glyph, term, gloss }) => (
-          <div key={term} className="flex items-baseline gap-[12px]">
-            <span className="w-[16px] font-mono text-[14px] font-medium text-gold">{glyph}</span>
-            <span className="w-[120px] font-display text-[14px] font-medium text-ink-bright">
-              {term}
+          <div
+            key={term}
+            className="grid grid-cols-[16px_1fr] items-baseline gap-x-[12px] @2xl:grid-cols-[16px_96px_1fr]"
+          >
+            <span className="font-mono text-[14px] font-medium text-gold">{glyph}</span>
+            <span className="font-display text-[17px] font-medium text-ink-bright">{term}</span>
+            <span className="col-start-2 font-body text-note text-ink-soft @2xl:col-start-3">
+              {gloss}
             </span>
-            <span className="font-body text-[12px] text-ink-soft">{gloss}</span>
           </div>
         ))}
       </div>
-    </div>
+    </PlatePanel>
   )
 }
 
 export function PlateVII() {
   return (
-    <PlateSheet label="Plate VII — Loops" contentClassName="px-[54px] py-[40px]">
-      <PlateTitleRow
-        no="PLATE VII"
-        title="The Circuit"
-        subject="SUBJECT · LOOPS"
-        titleClassName="text-[29px]"
-        className="pb-[18px]"
-      />
-      <PlateLede className="mt-[16px] mb-[18px] max-w-[690px]">
+    <PlateSheet label="Plate VII — Loops">
+      <PlateTitleRow no="PLATE VII" title="The Circuit" subject="SUBJECT · LOOPS" />
+      <PlateLede>
         The agent&apos;s route is a circuit, not a line. It runs the same three steps — reason, act,
         observe — turn after turn, until the goal is reached or the journey is called.
       </PlateLede>
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
-        <div className="relative h-[430px] w-[1088px] flex-none">
-          <CircuitPanel />
+      <div className="grid gap-[20px] @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <CircuitPanel />
+        <div className="flex flex-col gap-[20px]">
           <IterationsPanel />
           <StopConditionsPanel />
         </div>
       </div>
-      <PlateFooter
-        left="SURVEYED MMXXVI · THE ATLAS"
-        right="UNTIL GOAL OR LIMIT"
-        className="border-t border-gold/30 pt-[14px]"
-      />
+      <PlateFooter left="SURVEYED MMXXVI · THE ATLAS" right="UNTIL GOAL OR LIMIT" />
     </PlateSheet>
   )
 }
