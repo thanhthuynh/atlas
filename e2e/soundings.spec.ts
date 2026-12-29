@@ -140,9 +140,10 @@ test.describe('on a phone', () => {
 
   test('a tap picks a crossing, says when it fits and draws it', async ({ page }) => {
     const plate = await openAt(page, 'plate-viii')
-    const fits = plate.getByText('When you can say what good looks like')
+    const crossing = plate.locator('label', { hasText: 'Evaluator-optimizer' })
+    const fits = crossing.getByText('When you can say what good looks like')
     await expect(fits).toBeHidden()
-    await plate.getByText('Evaluator-optimizer').tap()
+    await crossing.tap()
     await expect(fits).toBeVisible()
     await expect(plate.getByText('NOTES', { exact: true })).toBeVisible()
     await expect(plate.getByText('2 calls a round, 6 at most')).toBeVisible()

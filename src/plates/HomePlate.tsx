@@ -172,7 +172,7 @@ function StationLabel({ station, className = '' }: { station: Station; className
         {station.plate}
       </span>{' '}
       <span
-        className={`block font-display text-[20px] leading-[1.3] font-medium ${
+        className={`block font-display text-[20px] leading-[1.3] font-medium @2xl:text-[18px] @3xl:text-[20px] ${
           station.goldTitle ? 'text-gold' : 'text-ink-bright'
         }`}
       >

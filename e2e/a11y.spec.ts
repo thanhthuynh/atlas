@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { SECTION_IDS } from '../src/plates/plates.config'
+import { eachDrawing } from './drawings'
 
 /**
  * The atlas is one document, so one pass covers every section. axe cannot
@@ -38,21 +39,16 @@ for (const [device, width] of [
   })
 }
 
-test('every crossing on Plate VIII passes axe once it is picked', async ({ page }) => {
+test('every drawing a reader can pick passes axe', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await page.addStyleTag({ content: FLATTENED })
-  for (const crossing of await page.locator('#plate-viii label').all()) {
-    await crossing.click()
-    await expect(crossing.getByRole('radio')).toBeChecked()
-    const { violations } = await new AxeBuilder({ page })
-      .include('#plate-viii')
-      .withTags(TAGS)
-      .analyze()
+  await eachDrawing(page, async (scope) => {
+    const { violations } = await new AxeBuilder({ page }).include(scope).withTags(TAGS).analyze()
     expect(
       violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.html) })),
     ).toEqual([])
-  }
+  })
 })
 
 test('the open station menu passes axe', async ({ page }) => {

@@ -256,7 +256,8 @@ interface PickerProps {
 
 /**
  * Five radio buttons, each with its shape and when it fits. On a phone only the
- * picked one says when, so the drawing stays close to the reader's thumb.
+ * picked one says when, so the drawing stays close to the reader's thumb. It holds
+ * room for the longest, so picking never moves the page.
  */
 function Picker({ picked, onPick }: PickerProps) {
   const name = useId()
@@ -294,8 +295,18 @@ function Picker({ picked, onPick }: PickerProps) {
               crossing={crossing}
               className="col-start-3 row-start-1 @2xl:col-start-2 @5xl:col-start-1"
             />
-            <span className="col-span-2 col-start-2 row-start-2 hidden font-body text-note text-ink-body group-has-checked:block @2xl:col-span-1 @2xl:col-start-4 @2xl:row-start-1 @2xl:block @5xl:col-span-2 @5xl:col-start-1 @5xl:row-start-3">
-              {crossing.when}
+            <span className="col-span-2 col-start-2 row-start-2 hidden font-body text-note text-ink-body group-has-checked:grid @2xl:col-span-1 @2xl:col-start-4 @2xl:row-start-1 @2xl:block @5xl:col-span-2 @5xl:col-start-1 @5xl:row-start-3">
+              <span className="col-start-1 row-start-1">{crossing.when}</span>
+              {i === picked &&
+                CROSSINGS.filter((other) => other !== crossing).map(({ when }) => (
+                  <span
+                    key={when}
+                    aria-hidden="true"
+                    className="invisible col-start-1 row-start-1 @2xl:hidden"
+                  >
+                    {when}
+                  </span>
+                ))}
             </span>
           </label>
         ))}

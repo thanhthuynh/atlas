@@ -1,30 +1,36 @@
 import { test, expect } from '@playwright/test'
 import { SECTION_IDS } from '../src/plates/plates.config'
+import { eachDrawing } from './drawings'
 
 /**
- * Every plate at the widths it is designed for, plus 320px: the narrowest
- * phone, and what a 1280px screen zoomed to 400% reports (WCAG 1.4.10).
+ * Every plate at the widths it is designed for. 320px is the narrowest phone, and
+ * what a 1280px screen zoomed to 400% reports (WCAG 1.4.10). 720, 820, 1280 and
+ * 1380px come just after the layout takes a step, when it has the least room.
  */
-const WIDTHS = [320, 390, 768, 1100, 1440]
+const WIDTHS = [320, 360, 390, 720, 768, 820, 1100, 1280, 1380, 1440]
 
 /** Type floors, in px: any text, and running text in the body face. */
 const LABEL_FLOOR = 12
 const SENTENCE_FLOOR = 15
+/** A shorter route is all arrowhead: its two stations are squeezed together. */
+const ROUTE_FLOOR = 18
 
-const NO_FAULTS = { tooSmall: [], outside: [], colliding: [], looseRoutes: [] }
+const NO_FAULTS = { tooSmall: [], outside: [], colliding: [], looseRoutes: [], squeezed: [] }
 
 interface Checked {
   scope: string
   labelFloor: number
   sentenceFloor: number
+  routeFloor: number
 }
 
 /** Runs in the page: what is wrong with the plates inside `scope`, as a reader sees them now. */
-function findFaults({ scope, labelFloor, sentenceFloor }: Checked) {
+function findFaults({ scope, labelFloor, sentenceFloor, routeFloor }: Checked) {
   const tooSmall: string[] = []
   const outside: string[] = []
   const colliding: string[] = []
   const looseRoutes: string[] = []
+  const squeezed: string[] = []
 
   for (const sheet of document.querySelectorAll<HTMLElement>(`${scope} [data-screen-label]`)) {
     const plate = sheet.dataset.screenLabel ?? ''
@@ -82,9 +88,13 @@ function findFaults({ scope, labelFloor, sentenceFloor }: Checked) {
   for (const path of document.querySelectorAll<SVGPathElement>(`${scope} path[data-from]`)) {
     const origin = path.ownerSVGElement?.getBoundingClientRect()
     const frame = path.closest('div')
+    const length = path.getTotalLength()
+    if (length < routeFloor) {
+      squeezed.push(`${path.dataset.from} to ${path.dataset.to} is ${length.toFixed(1)}px`)
+    }
     const ends = [
       [path.dataset.from, path.getPointAtLength(0)],
-      [path.dataset.to, path.getPointAtLength(path.getTotalLength())],
+      [path.dataset.to, path.getPointAtLength(length)],
     ] as const
     for (const [station, point] of ends) {
       const box = frame?.querySelector(`[data-station="${station}"]`)?.getBoundingClientRect()
@@ -99,7 +109,7 @@ function findFaults({ scope, labelFloor, sentenceFloor }: Checked) {
     }
   }
 
-  return { tooSmall, outside, colliding, looseRoutes }
+  return { tooSmall, outside, colliding, looseRoutes, squeezed }
 }
 
 for (const width of WIDTHS) {
@@ -124,15 +134,13 @@ for (const width of WIDTHS) {
         scope,
         labelFloor: LABEL_FLOOR,
         sentenceFloor: SENTENCE_FLOOR,
+        routeFloor: ROUTE_FLOOR,
       })
     expect(await faults('main')).toEqual(NO_FAULTS)
 
-    // Plate VIII shows one drawing at a time, so go round them all.
-    for (const crossing of await page.locator('#plate-viii label').all()) {
-      await crossing.click()
-      await expect(crossing.getByRole('radio')).toBeChecked()
-      expect(await faults('#plate-viii')).toEqual(NO_FAULTS)
-    }
+    await eachDrawing(page, async (scope) => {
+      expect(await faults(scope)).toEqual(NO_FAULTS)
+    })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     await context.close()
   })

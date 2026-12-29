@@ -13,7 +13,8 @@ PR numbers are canonical.
 - **Added** to `RouteDiagram`: `idle` routes, drawn dim and still for a road not taken, and `beats`, which say when a lap's light runs along a route. Parallel lanes light together, and a review loop is walked twice.
 - **Added** Volume III to the station rail, the menu, the home map (a band under the chart), the Colophon and the Gazetteer, where the five patterns now point at the plate.
 - **Changed** where the counts come from: Home and the Gazetteer read `EXTENT` in `plates.config.ts`, and the tests count sections from `SECTION_IDS`.
-- **Tests** the layout check picks every crossing at all five widths and now holds text inside its station's box, axe runs on each crossing, and the picker is worked by keyboard, by touch and with reduced motion.
+- **Fixed** layouts that ran out of room between the widths the checks used: Plate IV's effort panel in windows from 800 to 1250px, two labels at the edge of the home map near 720px, and Plate VII's "CHECK IT", which broke over two lines at 1280px.
+- **Tests** the layout check now runs at ten window widths, four of them just past a step in the layout. It picks every crossing, holds text inside its station's box, and fails when two stations stand too close for the route between them or when picking a crossing changes the plate's height. axe runs on each crossing, and the picker is worked by keyboard, by touch and with reduced motion.
 
 ## [2026-12-29] — Revamp phase 3, part 3: the Gazetteer
 
