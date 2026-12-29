@@ -38,15 +38,15 @@ The math is real too: Plate IV·Detail runs an exact softmax with temperature sc
 | III | *Bearings from Afar* | Retrieval — search by meaning, or search as you go, and which fits |
 | IV | *The Inference Passage* | Prompt → tokenize → embed → attend → predict → sample → output, one lap per token, and what an effort setting adds |
 | IV·D | *The Passage, Sounded* | One prompt through all seven stations, with live temperature / top-p / decode controls |
-| V | *The Self-Directed Survey* | Agents — goal, instruments, and the reason–act–observe loop |
-| VI | *The Scouting Party* | Subagents — parallel isolated scouts, condensed findings |
-| VII | *The Circuit* | Loops — iterations and stop conditions |
+| V | *The Self-Directed Survey* | Agents — the model picks each step, the harness around it does the rest, one run step by step |
+| VI | *The Scouting Party* | Subagents — what each reads and returns, what that costs, and who holds the plan |
+| VII | *The Circuit* | Long-running loops — five sessions, each starting from the notes the last one left |
 | App. | *Gazetteer of Terms* | 17 definitions, each cross-linked to its plate |
 | 00 | *About the Atlas* | Colophon and how to read these charts |
 
 ### Plate I — two windows, one scale
 
-Add turns of work and watch a million-token window and a 200K one fill, then compact. Under it, as under every plate in Volume I, "Read the sounding" opens a worked example, the main trade-off and the sources.
+Add turns of work and watch a million-token window and a 200K one fill, then compact. Under it, as under every plate, "Read the sounding" opens a worked example, the main trade-off and the sources.
 
 ![Plate I — a million-token context window and a 200K one drawn to the same scale, with a slider that adds turns of work](docs/screens/plate-i.png)
 
@@ -58,9 +58,9 @@ Move the **temperature** and **top-p** sliders or flip **sampling/greedy** and w
 
 ### Plate VI — the scouting party
 
-A lead agent fans dispatch routes out to three isolated subagents; their condensed findings converge back to a single chart.
+A lead agent sends three subagents down separate trails. Their bars show how much each one read against how little it brought back, and below them are the cost, when not to send scouts, and how a team that shares its plan differs.
 
-![Plate VI — a lead-agent card dispatching dashed gold routes to three subagent cards, whose blue return routes converge back](docs/screens/plate-vi.png)
+![Plate VI — a lead agent sends dashed gold orders to three subagents and gets blue findings back, above a cost comparison and two drawings of who holds the plan](docs/screens/plate-vi.png)
 
 ---
 
@@ -68,7 +68,7 @@ A lead agent fans dispatch routes out to three isolated subagents; their condens
 
 - **No routing library.** One scrolling document. The active section is the last one whose top passed the viewport midpoint (a rAF-throttled scroll listener), mirrored to `#/{id}` via `replaceState`; deep links land the right plate under the header on a fresh load.
 - **Charts that restack.** Every plate lays out by its own width with container queries, from a 320px phone to a wide desktop. [`RouteDiagram`](src/components/RouteDiagram.tsx) measures the stations wherever they land and draws the routes between them. A Playwright check fails on text below 12px, colliding labels, or a route that misses its station.
-- **Sourced and dated.** Every plate in Volume I ends in a [`Sounding`](src/components/Sounding.tsx) that reads its sources and review date from one data file, so a review can walk the list and see what has gone stale.
+- **Sourced and dated.** Every plate ends in a [`Sounding`](src/components/Sounding.tsx) that reads its sources and review date from one data file, so a review can walk the list and see what has gone stale.
 - **Real math over illustrative inputs.** [`src/plates/nextToken.ts`](src/plates/nextToken.ts) implements the decode pipeline exactly — softmax with temperature clamped to ≥ 0.05, descending sort, `cum < top-p` nucleus rule, greedy ⇒ rank 1 — with unit tests proving the distribution.
 - **A fixed motion grammar.** Each plate enters once — sheet rises, routes dash-draw, stations pop — then gold routes flow and hollow halos pulse quietly. Entrances run on the `motion` library, ambient loops on the Web Animations API, and *all of it* is skipped under `prefers-reduced-motion` with content fully visible.
 - **Self-hosted typography.** Fraunces, Hanken Grotesk, and Spline Sans Mono ship as latin variable woff2 from [`public/fonts/`](public/fonts) — no third-party font requests.

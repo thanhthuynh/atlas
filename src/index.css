@@ -91,6 +91,7 @@
   --motion-pop: 520ms; /* SVG circle scale-in */
   --motion-hover: 220ms; /* routable-element hover */
   --motion-unroll: 320ms; /* a sounding opening or closing */
+  --motion-leg: 320ms; /* one leg of a route a reader steps along */
 }
 
 html,
@@ -175,6 +176,44 @@ body {
       's1 s1 s1 s2 s2 s2 s2 s3 s3 s3 s3 s3'
       's5 s5 s5 s5 s5 s5 s5 s4 s4 s4 s4 s4'
       's6 s6 s6 s6 s6 s7 s7 s7 s7 s7 s7 s7';
+  }
+}
+
+/* A step along a route draws its legs in order, the way the route runs. */
+@media (prefers-reduced-motion: no-preference) {
+  .trail-leg {
+    stroke-dasharray: 1;
+    animation: trail-leg var(--motion-leg) linear calc(var(--leg) * var(--motion-leg)) backwards;
+  }
+}
+@keyframes trail-leg {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* A lap: a light goes once round the whole route, and nothing of it stays. */
+.lap path {
+  stroke-dasharray: 1;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lap path {
+    animation: lap calc(2.5 * var(--motion-leg)) linear calc(var(--leg) * var(--motion-leg))
+      backwards;
+  }
+}
+@keyframes lap {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  40% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 

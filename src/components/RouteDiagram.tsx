@@ -1,5 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { plotRoutes, type Box, type Route } from '@/components/plotRoutes'
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { plotRoutes, type Box, type Leg, type Route } from '@/components/plotRoutes'
 
 /**
  * A chart of stations joined by routes. The caller lays the stations out with
@@ -13,12 +13,22 @@ import { plotRoutes, type Box, type Route } from '@/components/plotRoutes'
 interface RouteDiagramProps {
   /** Keep this array's identity stable; a new one replots. */
   routes: ReadonlyArray<Route>
+  /** The legs a reader has just stepped along: they light up one after another. */
+  trail?: ReadonlyArray<Leg>
+  /** Laps a reader has set off so far: each new one sends a light once round the routes, in order. */
+  lap?: number
   /** Layout classes for the stations. */
   className: string
   children: ReactNode
 }
 
-export function RouteDiagram({ routes, className, children }: RouteDiagramProps) {
+export function RouteDiagram({
+  routes,
+  trail = [],
+  lap = 0,
+  className,
+  children,
+}: RouteDiagramProps) {
   const frameRef = useRef<HTMLDivElement>(null)
   const [paths, setPaths] = useState<ReadonlyArray<string>>([])
   const markerId = useId()
@@ -88,6 +98,25 @@ export function RouteDiagram({ routes, className, children }: RouteDiagramProps)
               : { className: 'stroke-gold', strokeWidth: '1.6', strokeDasharray: '2 7' })}
           />
         ))}
+        {trail.map(({ from, to }, i) => (
+          <path
+            // A leg in a new place on the trail is a new leg, and draws itself again.
+            key={`${i}-${from}-${to}`}
+            d={paths[routes.findIndex((route) => route.from === from && route.to === to)]}
+            pathLength={1}
+            fill="none"
+            strokeWidth="2.6"
+            className="trail-leg stroke-gold"
+            style={{ '--leg': i } as CSSProperties}
+          />
+        ))}
+        {lap > 0 && (
+          <g key={lap} fill="none" strokeWidth="2.6" className="lap stroke-gold">
+            {paths.map((d, i) => (
+              <path key={i} d={d} pathLength={1} style={{ '--leg': i } as CSSProperties} />
+            ))}
+          </g>
+        )}
       </svg>
       {children}
     </div>

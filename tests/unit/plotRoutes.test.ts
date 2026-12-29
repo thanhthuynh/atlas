@@ -63,6 +63,36 @@ describe('plotRoutes', () => {
     ])
   })
 
+  it('drops straight from a wide station to whatever sits under it, both ways', () => {
+    const boxes = {
+      wide: box(0, 0, 300, 60),
+      left: box(20, 100, 80, 60),
+      right: box(200, 100, 80, 60),
+    }
+    const [down, up] = plot(boxes, [
+      { from: 'wide', to: 'right' },
+      { from: 'left', to: 'wide' },
+    ])
+    expect(ends(down)).toEqual([
+      [240, 60],
+      [240, 100],
+    ])
+    expect(ends(up)).toEqual([
+      [60, 100],
+      [60, 60],
+    ])
+  })
+
+  it('leaves from the middle when the other station is past the end of the side', () => {
+    const [path] = plot({ a: box(0, 0, 100, 60), b: box(90, 100, 100, 60) }, [
+      { from: 'a', to: 'b' },
+    ])
+    expect(ends(path)).toEqual([
+      [50, 60],
+      [140, 100],
+    ])
+  })
+
   it('keeps two-way traffic in separate lanes', () => {
     const [out, home] = plot({ a: box(0, 0, 100, 60), b: box(200, 0, 100, 60) }, [
       { from: 'a', to: 'b' },

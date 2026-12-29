@@ -40,8 +40,8 @@ export const GAZETTEER_ENTRIES: ReadonlyArray<GazetteerEntry> = [
   },
   {
     term: 'Iteration',
-    plateRef: 'PL. VII',
-    to: 'plate-vii',
+    plateRef: 'PL. V',
+    to: 'plate-v',
     definition: 'One turn of the loop — a single reason–act–observe.',
   },
   {
@@ -54,7 +54,7 @@ export const GAZETTEER_ENTRIES: ReadonlyArray<GazetteerEntry> = [
     term: 'Loop',
     plateRef: 'PL. VII',
     to: 'plate-vii',
-    definition: 'The repeated reason–act–observe circuit of an agent.',
+    definition: 'Cycles of work, repeated until a stop condition is met.',
   },
   {
     term: 'Prompt',

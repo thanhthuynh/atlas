@@ -181,6 +181,105 @@ export const PLATE_RECORDS = {
       },
     ],
   },
+  'plate-v': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'How the agent loop works',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/agent-sdk/agent-loop',
+        backs: 'What a turn is, and what ends the loop',
+      },
+      {
+        title: 'How Claude Code works',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/how-claude-code-works',
+        backs: 'What a harness is, and what tools add',
+      },
+      {
+        title: 'Choose a permission mode',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/permission-modes',
+        backs: 'What runs on its own and what waits',
+      },
+      {
+        title: 'Best practices for Claude Code',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/best-practices',
+        backs: 'Stopping when the work looks done, checks and hooks',
+      },
+      {
+        title: 'Building effective agents',
+        from: 'Anthropic, 2024',
+        url: 'https://www.anthropic.com/research/building-effective-agents',
+        backs: 'Workflows against agents, and errors that add up',
+      },
+      {
+        title: 'ReAct: Synergizing Reasoning and Acting in Language Models',
+        from: 'Yao et al., 2022',
+        url: 'https://arxiv.org/abs/2210.03629',
+        backs: 'The paper behind reason, act, observe',
+      },
+    ],
+  },
+  'plate-vi': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'How we built our multi-agent research system',
+        from: 'Anthropic, 2025',
+        url: 'https://www.anthropic.com/research/multi-agent-research-system',
+        backs: 'The cost multiples, the 90% and the party sizes',
+      },
+      {
+        title: 'Create custom subagents',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/sub-agents',
+        backs: 'When to send subagents, and when not to',
+      },
+      {
+        title: 'Orchestrate teams of Claude Code sessions',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/agent-teams',
+        backs: 'Shared task lists, and teammates that talk',
+      },
+      {
+        title: 'Effective context engineering for AI agents',
+        from: 'Anthropic, 2025',
+        url: 'https://www.anthropic.com/research/effective-context-engineering-for-ai-agents',
+        backs: 'How long a subagent’s summary runs',
+      },
+    ],
+  },
+  'plate-vii': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'Effective harnesses for long-running agents',
+        from: 'Anthropic, 2025',
+        url: 'https://www.anthropic.com/research/effective-harnesses-for-long-running-agents',
+        backs: 'Fresh sessions, a list, notes, and one feature at a time',
+      },
+      {
+        title: 'Harness design for long-running application development',
+        from: 'Anthropic, 2026',
+        url: 'https://www.anthropic.com/research/harness-design-long-running-apps',
+        backs: 'When a newer model no longer needs a fresh start',
+      },
+      {
+        title: 'Loop engineering: Getting started with loops',
+        from: 'Anthropic, 2026',
+        url: 'https://claude.com/resources/articles/getting-started-with-loops',
+        backs: 'What starts a loop, what stops it, and the name',
+      },
+      {
+        title: 'Keep Claude working toward a goal',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/goal',
+        backs: 'The parts of a goal, and the model that judges it',
+      },
+    ],
+  },
 } satisfies Partial<Record<SectionId, PlateRecord>>
 
 /** A plate with a review on record. */

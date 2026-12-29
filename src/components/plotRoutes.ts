@@ -10,9 +10,13 @@ export interface Box {
   bottom: number
 }
 
-export interface Route {
+/** From one station to the next. */
+export interface Leg {
   from: string
   to: string
+}
+
+export interface Route extends Leg {
   /** `return` draws a solid blue line home; the default is a dashed gold route. */
   kind?: 'return'
 }
@@ -51,17 +55,37 @@ function inTheWay(a: Box, b: Box, boxes: Iterable<Box>): Box[] {
   )
 }
 
+/**
+ * Where a route meets each of two facing sides: at their middles, unless one
+ * side is long enough to look straight across at the other's middle.
+ */
+function facing(
+  a: readonly [start: number, end: number],
+  b: readonly [start: number, end: number],
+): [number, number] {
+  const mid = ([start, end]: readonly [number, number]) => (start + end) / 2
+  const spans = ([start, end]: readonly [number, number], at: number) =>
+    at >= start + TURN && at <= end - TURN
+  if (spans(a, mid(b))) return [mid(b), mid(b)]
+  if (spans(b, mid(a))) return [mid(a), mid(a)]
+  return [mid(a), mid(b)]
+}
+
 /** Edge-to-edge curve between two stations; `lane` shifts it off the center line. */
 function direct(a: Box, b: Box, lane: number): string {
   if (isStacked(a, b)) {
     const down = midY(b) > midY(a)
-    const [x1, x2] = [midX(a) + (down ? -lane : lane), midX(b) + (down ? -lane : lane)]
+    const [x1, x2] = facing([a.left, a.right], [b.left, b.right]).map(
+      (x) => x + (down ? -lane : lane),
+    )
     const [y1, y2] = down ? [a.bottom, b.top] : [a.top, b.bottom]
     const bend = (y1 + y2) / 2
     return `M${x1},${y1} C${x1},${bend} ${x2},${bend} ${x2},${y2}`
   }
   const rightward = midX(b) > midX(a)
-  const [y1, y2] = [midY(a) + (rightward ? -lane : lane), midY(b) + (rightward ? -lane : lane)]
+  const [y1, y2] = facing([a.top, a.bottom], [b.top, b.bottom]).map(
+    (y) => y + (rightward ? -lane : lane),
+  )
   const [x1, x2] = rightward ? [a.right, b.left] : [a.left, b.right]
   const bend = (x1 + x2) / 2
   return `M${x1},${y1} C${bend},${y1} ${bend},${y2} ${x2},${y2}`

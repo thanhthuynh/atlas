@@ -1,94 +1,112 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { PlateV } from '@/plates/PlateV'
 
+/** Radio buttons in the run log, in order. */
+const steps = () => screen.getAllByRole('radio')
+
+/** Text of whatever is lit on the drawing. */
+const lit = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll('[aria-current="step"]')).map((el) =>
+    el.getAttribute('data-station'),
+  )
+
+const routes = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll('path[data-from]')).map(
+    (el) => `${el.getAttribute('data-from')} to ${el.getAttribute('data-to')}`,
+  )
+
+const trailLength = (container: HTMLElement) => container.querySelectorAll('.trail-leg').length
+
 describe('PlateV — The Self-Directed Survey', () => {
-  it('renders the sheet label and title row verbatim', () => {
-    const { container } = render(<PlateV />)
-    expect(container.querySelector('[data-screen-label="Plate V — Agents"]')).toBeInTheDocument()
+  it('renders the title row and lede', () => {
+    render(<PlateV />)
     expect(screen.getByText('PLATE V')).toBeInTheDocument()
     expect(screen.getByText('The Self-Directed Survey')).toBeInTheDocument()
     expect(screen.getByText('SUBJECT · AGENTS')).toBeInTheDocument()
+    expect(screen.getByText(/An agent is a model working in a loop/)).toBeInTheDocument()
   })
 
-  it('renders the lede verbatim', () => {
+  it('draws one loop through the model and its harness, with a way in and a way out', () => {
+    const { container } = render(<PlateV />)
+    expect(routes(container)).toEqual([
+      'goal to model',
+      'model to permissions',
+      'permissions to tools',
+      'tools to checks',
+      'checks to context',
+      'context to model',
+      'model to answer',
+    ])
+  })
+
+  it('keeps the model outside the harness and the four parts inside it', () => {
+    const { container } = render(<PlateV />)
+    const harness = screen.getByText('THE HARNESS').parentElement as HTMLElement
+    const inside = Array.from(harness.querySelectorAll('[data-station]')).map((el) =>
+      el.getAttribute('data-station'),
+    )
+    expect(inside.sort()).toEqual(['checks', 'context', 'permissions', 'tools'])
+    expect(harness).not.toContainElement(container.querySelector('[data-station="model"]'))
+    expect(within(harness).getByText('ACT')).toBeInTheDocument()
+    expect(within(harness).getByText('OBSERVE')).toBeInTheDocument()
+  })
+
+  it('opens on the first step, with the model lit', () => {
+    const { container } = render(<PlateV />)
+    expect(steps()).toHaveLength(10)
+    expect(steps()[0]).toBeChecked()
+    expect(lit(container)).toEqual(['model'])
+  })
+
+  it('lights the place each step happens, and the way there from the step before', () => {
+    const { container } = render(<PlateV />)
+    const seen = steps().map((radio) => {
+      fireEvent.click(radio)
+      expect(radio).toBeChecked()
+      return [...lit(container), trailLength(container)]
+    })
+    expect(seen).toEqual([
+      ['model', 1],
+      // Past permissions, which let a read straight through.
+      ['tools', 2],
+      ['context', 2],
+      ['model', 1],
+      ['permissions', 1],
+      ['tools', 1],
+      ['model', 3],
+      ['tools', 2],
+      ['checks', 1],
+      ['answer', 3],
+    ])
+  })
+
+  it('names the place and the event of every step in its label', () => {
     render(<PlateV />)
     expect(
-      screen.getByText(
-        'Give a model a goal, a set of instruments, and room to act — and it becomes an agent: charting its own course, one observation at a time.',
-      ),
+      screen.getByRole('radio', {
+        name: 'PERMISSIONS The harness asks before an edit. You say yes.',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'CHECKS 41 pass, 0 fail.' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('radio', { name: /^ANSWER .* so the loop ends\.$/ }),
     ).toBeInTheDocument()
   })
 
-  it('renders the agent loop panel labels', () => {
+  it('explains each part of the harness', () => {
     render(<PlateV />)
-    expect(screen.getByText('THE AGENT LOOP')).toBeInTheDocument()
-    expect(
-      screen.getByText((_, el) => el?.tagName === 'DIV' && el.textContent === '1 · Reason'),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText((_, el) => el?.tagName === 'DIV' && el.textContent === '2 · Act'),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText((_, el) => el?.tagName === 'DIV' && el.textContent === '3 · Observe'),
-    ).toBeInTheDocument()
-    expect(screen.getByText('plan the next step')).toBeInTheDocument()
-    expect(screen.getByText('call a tool')).toBeInTheDocument()
-    expect(screen.getByText('read the result')).toBeInTheDocument()
-    expect(screen.getByText('Agent')).toBeInTheDocument()
-    expect(screen.getByText('↻ loops until done')).toBeInTheDocument()
-    expect(screen.getByText('GOAL')).toBeInTheDocument()
-    expect(screen.getByText('ANSWER')).toBeInTheDocument()
-  })
-
-  it('draws the loop as three dashed arcs, three stations with halos, and two I/O lines', () => {
-    const { container } = render(<PlateV />)
-    expect(container.querySelectorAll('path[stroke-dasharray="2 7"]')).toHaveLength(3)
-    // 3 halo circles + 3 station circles
-    expect(container.querySelectorAll('circle')).toHaveLength(6)
-    expect(container.querySelectorAll('line')).toHaveLength(2)
-    // Marker ids are plate-unique (pv- prefix)
-    expect(container.querySelector('marker#pv-loopArr')).toBeInTheDocument()
-    expect(container.querySelector('marker#pv-ioArr')).toBeInTheDocument()
-  })
-
-  it('lists the five instruments with glosses and square gold bullets', () => {
-    const { container } = render(<PlateV />)
-    expect(screen.getByText('INSTRUMENTS')).toBeInTheDocument()
-    const rows: ReadonlyArray<[string, string]> = [
-      ['Search', 'the open web'],
-      ['Retrieve', 'the document store'],
-      ['Code', 'write & run'],
-      ['Compute', 'exact arithmetic'],
-      ['Memory', 'recall earlier notes'],
-    ]
-    for (const [name, gloss] of rows) {
-      expect(screen.getByText(name)).toBeInTheDocument()
-      expect(screen.getByText(gloss)).toBeInTheDocument()
+    for (const heading of ['TOOLS', 'PERMISSIONS', 'CHECKS', 'CONTEXT']) {
+      // Once on the drawing, once in the notes.
+      expect(screen.getAllByRole('heading', { name: heading })).toHaveLength(2)
     }
-    expect(container.querySelectorAll('.bg-gold')).toHaveLength(5)
   })
 
-  it('renders the three run-log steps with notes, reasons, and mono tool calls', () => {
+  it('works out how slips add up', () => {
     render(<PlateV />)
-    expect(screen.getByText('RUN LOG')).toBeInTheDocument()
-    expect(screen.getByText('STEP 01')).toBeInTheDocument()
-    expect(screen.getByText('STEP 02')).toBeInTheDocument()
-    expect(screen.getByText('STEP 03')).toBeInTheDocument()
-    expect(screen.getByText('▸ 3 sources')).toBeInTheDocument()
-    expect(screen.getByText('▸ value = 4.1%')).toBeInTheDocument()
-    expect(screen.getByText('✓ done')).toBeInTheDocument()
-    expect(screen.getByText(/reason → "I need current figures" ·/)).toBeInTheDocument()
-    expect(screen.getByText(/reason → "extract the value" ·/)).toBeInTheDocument()
-    expect(screen.getByText(/reason → "the goal is met" ·/)).toBeInTheDocument()
-    expect(screen.getByText('search("2026 revenue")')).toBeInTheDocument()
-    expect(screen.getByText('read(source 1)')).toBeInTheDocument()
-    expect(screen.getByText('finish(answer)')).toBeInTheDocument()
-  })
-
-  it('renders the footer credits verbatim', () => {
-    render(<PlateV />)
-    expect(screen.getByText('SURVEYED MMXXVI · THE ATLAS')).toBeInTheDocument()
-    expect(screen.getByText('VOL. II · AGENTS')).toBeInTheDocument()
+    // 0.95^10, 0.95^20, and 0.9975^20 once every slip gets a second try.
+    expect(screen.getByText('60%')).toBeInTheDocument()
+    expect(screen.getByText('36%')).toBeInTheDocument()
+    expect(screen.getByText('95%')).toBeInTheDocument()
   })
 })

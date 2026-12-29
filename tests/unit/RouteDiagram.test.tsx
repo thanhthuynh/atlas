@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render } from '@testing-library/react'
 import { RouteDiagram } from '@/components/RouteDiagram'
-import type { Route } from '@/components/plotRoutes'
+import type { Leg, Route } from '@/components/plotRoutes'
 
 const ROUTES: Route[] = [
   { from: 'a', to: 'b' },
@@ -13,9 +13,9 @@ let layout: Record<string, [left: number, top: number, width: number, height: nu
 let resize: () => void
 let disconnect: ReturnType<typeof vi.fn>
 
-function Diagram() {
+function Diagram(props: { trail?: Leg[]; lap?: number }) {
   return (
-    <RouteDiagram routes={ROUTES} className="grid">
+    <RouteDiagram routes={ROUTES} {...props} className="grid">
       <div data-station="a">A</div>
       <div data-station="b">B</div>
     </RouteDiagram>
@@ -65,6 +65,44 @@ describe('RouteDiagram', () => {
     layout = { frame: [10, 20, 100, 160], a: [10, 20, 100, 60], b: [10, 120, 100, 60] }
     act(() => resize())
     expect(drawn(container)).toEqual(['M42,60 C42,80 42,80 42,100', 'M58,100 C58,80 58,80 58,60'])
+  })
+
+  it('lights the legs just stepped along, over the routes they follow', () => {
+    const { container, rerender } = render(<Diagram />)
+    const legs = () => Array.from(container.querySelectorAll('.trail-leg'))
+    expect(legs()).toHaveLength(0)
+
+    rerender(
+      <Diagram
+        trail={[
+          { from: 'a', to: 'b' },
+          { from: 'b', to: 'a' },
+        ]}
+      />,
+    )
+    expect(legs().map((el) => el.getAttribute('d'))).toEqual(drawn(container))
+    // The second leg waits for the first.
+    expect(legs().map((el) => (el as SVGPathElement).style.getPropertyValue('--leg'))).toEqual([
+      '0',
+      '1',
+    ])
+  })
+
+  it('starts the light again for each new lap, and has none before the first', () => {
+    const { container, rerender } = render(<Diagram lap={0} />)
+    const light = () => container.querySelector('.lap')
+    expect(light()).toBeNull()
+
+    rerender(<Diagram lap={1} />)
+    const first = light()
+    expect(Array.from(first?.children ?? []).map((el) => el.getAttribute('d'))).toEqual(
+      drawn(container),
+    )
+
+    rerender(<Diagram lap={1} />)
+    expect(light()).toBe(first)
+    rerender(<Diagram lap={2} />)
+    expect(light()).not.toBe(first)
   })
 
   it('gives every diagram on the page its own arrowheads', () => {

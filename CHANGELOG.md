@@ -6,6 +6,17 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-29] — Revamp phase 3, part 2: Volume II, explained and sourced
+
+- **Changed** Plate V: the model now sits on top of its harness (permissions, tools, checks, context), and a run log steps through one job, lighting where each step happens. Below it, what each part of the harness is for.
+- **Changed** Plate VI: scouts show how much each one read against how little it returned. New under the drawing: what a party costs next to a chat, when to send scouts and when to stay together, and who holds the plan for subagents and for an agent team.
+- **Changed** Plate VII, which repeated Plate V's loop. It now charts the loop around that one, for work that outlasts a context window: a dial picks one of five sessions, each starting from the notes the last one left on disk. Below it, what starts a lap, what stops the loop, and how tokens, turns and sessions nest.
+- **Added** "Read the sounding", sources and a review date to all three, so every plate in both volumes now has them.
+- **Added** to `RouteDiagram`: `trail` lights the legs a reader has just stepped along, and `lap` sends one light round the whole route. Both are still under reduced motion. A route now runs straight where a long side faces a shorter one.
+- **Fixed** Plate VII's arrowheads, which were hidden behind its station circles.
+- **Changed** two glossary entries to match: "Iteration" points to Plate V, and "Loop" is any cycle of work that repeats until a stop condition is met.
+- **Tests** `e2e/soundings.spec.ts` now also works Plate V's run log and Plate VII's dial by keyboard and by touch.
+
 ## [2026-12-29] — Revamp phase 3, part 1: Volume I, explained and sourced
 
 - **Added** "Read the sounding" to every Volume I plate: a worked example, the main trade-off, which figures are published and which are made up, and links to the sources. Sources and the date each plate was last checked live in `src/plates/sources.data.ts`; each footer shows its date.

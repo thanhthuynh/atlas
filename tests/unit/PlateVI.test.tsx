@@ -1,96 +1,95 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
 import { PlateVI } from '@/plates/PlateVI'
 
+/** The plate's three drawings, in order: the party, then the two plan holders. */
+function drawing(container: HTMLElement, index: number) {
+  const frames = Array.from(container.querySelectorAll<HTMLElement>('.isolate'))
+  const frame = frames[index]
+  if (!frame) throw new Error(`no drawing ${index}`)
+  return frame
+}
+
+const routes = (frame: HTMLElement, color: 'gold' | 'blue') =>
+  Array.from(frame.querySelectorAll(`path[data-from].stroke-${color}`)).map(
+    (el) => `${el.getAttribute('data-from')} to ${el.getAttribute('data-to')}`,
+  )
+
 describe('PlateVI — The Scouting Party', () => {
-  it('renders the sheet label and title row verbatim', () => {
-    const { container } = render(<PlateVI />)
-    expect(
-      container.querySelector('[data-screen-label="Plate VI — Subagents"]'),
-    ).toBeInTheDocument()
+  it('renders the title row and lede', () => {
+    render(<PlateVI />)
     expect(screen.getByText('PLATE VI')).toBeInTheDocument()
     expect(screen.getByText('The Scouting Party')).toBeInTheDocument()
     expect(screen.getByText('SUBJECT · SUBAGENTS')).toBeInTheDocument()
+    expect(screen.getByText(/A lead agent can send subagents/)).toBeInTheDocument()
   })
 
-  it('renders the lede verbatim', () => {
-    render(<PlateVI />)
-    expect(
-      screen.getByText(
-        'No single party can chart everything. A lead agent dispatches subagents — each surveys its own territory in isolation, then returns with findings to be drawn together.',
-      ),
-    ).toBeInTheDocument()
-  })
-
-  it('renders the lead agent card', () => {
-    render(<PlateVI />)
-    expect(screen.getByText('LEAD AGENT')).toBeInTheDocument()
-    expect(screen.getByText('The flagship')).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'Decomposes the task, dispatches scouts, then draws their findings together into one answer.',
-      ),
-    ).toBeInTheDocument()
-    expect(screen.getByText('DECOMPOSE')).toBeInTheDocument()
-    expect(screen.getByText('SYNTHESIZE')).toBeInTheDocument()
-  })
-
-  it('renders the three subagent cards with titles, glosses, and token returns', () => {
-    render(<PlateVI />)
-    expect(screen.getByText('SUBAGENT · A')).toBeInTheDocument()
-    expect(screen.getByText('SUBAGENT · B')).toBeInTheDocument()
-    expect(screen.getByText('SUBAGENT · C')).toBeInTheDocument()
-    expect(screen.getAllByText('isolated context')).toHaveLength(3)
-    expect(screen.getAllByText('RETURNS')).toHaveLength(3)
-    expect(screen.getByText('Survey · sources')).toBeInTheDocument()
-    expect(screen.getByText('Survey · the web')).toBeInTheDocument()
-    expect(screen.getByText('Survey · the code')).toBeInTheDocument()
-    expect(screen.getByText('reads the document store')).toBeInTheDocument()
-    expect(screen.getByText('searches & reads pages')).toBeInTheDocument()
-    expect(screen.getByText('runs & inspects code')).toBeInTheDocument()
-    expect(screen.getByText('180 tok')).toBeInTheDocument()
-    expect(screen.getByText('240 tok')).toBeInTheDocument()
-    expect(screen.getByText('120 tok')).toBeInTheDocument()
-  })
-
-  it('renders three blue progress fills with the design-reference widths', () => {
+  it('sends dashed gold orders to every scout and brings solid blue findings home', () => {
     const { container } = render(<PlateVI />)
-    const fills = Array.from(container.querySelectorAll('.bg-blue'))
-    expect(fills).toHaveLength(3)
-    const widths = fills.map((el) => Array.from(el.classList).find((cls) => cls.startsWith('w-[')))
-    expect(widths).toEqual(['w-[55%]', 'w-[72%]', 'w-[38%]'])
-  })
-
-  it('sends a dashed gold dispatch to every scout and brings a solid blue finding home', () => {
-    const { container } = render(<PlateVI />)
-    const dispatches = Array.from(container.querySelectorAll('path[data-from="lead"]'))
-    const findings = Array.from(container.querySelectorAll('path[data-to="lead"]'))
-    expect(dispatches.map((el) => el.getAttribute('data-to'))).toEqual(['A', 'B', 'C'])
-    expect(findings.map((el) => el.getAttribute('data-from'))).toEqual(['A', 'B', 'C'])
-    for (const el of dispatches) {
-      expect(el).toHaveClass('stroke-gold')
-      expect(el).toHaveAttribute('stroke-dasharray', '2 7')
-    }
-    for (const el of findings) {
-      expect(el).toHaveClass('stroke-blue')
+    const party = drawing(container, 0)
+    expect(routes(party, 'gold')).toEqual(['lead to A', 'lead to B', 'lead to C'])
+    expect(routes(party, 'blue')).toEqual(['A to lead', 'B to lead', 'C to lead'])
+    for (const el of party.querySelectorAll('path[data-to="lead"]')) {
       expect(el).not.toHaveAttribute('stroke-dasharray')
     }
   })
 
-  it('renders the floating route labels and the bottom caption', () => {
-    render(<PlateVI />)
-    expect(screen.getByText('dispatch ▸')).toBeInTheDocument()
-    expect(screen.getByText('◂ findings')).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        "Each scout works in isolation and in parallel, returning only a condensed finding — so the lead's own chart stays clear.",
-      ),
-    ).toBeInTheDocument()
+  it('gives each scout a job, a finding, and what it read against what it returned', () => {
+    const { container } = render(<PlateVI />)
+    const cards = ['A', 'B', 'C'].map((key) => {
+      const card = within(container.querySelector(`[data-station="${key}"]`) as HTMLElement)
+      return [
+        card.getByRole('heading').textContent,
+        ...card.getAllByRole('definition').map((el) => el.textContent),
+      ]
+    })
+    expect(cards).toEqual([
+      ['Reads the release notes', '38,000', '1,100'],
+      ['Searches our code', '52,000', '1,400'],
+      ['Checks the open bug reports', '26,000', '900'],
+    ])
   })
 
-  it('renders the footer credits verbatim', () => {
+  it('draws every token bar on one scale', () => {
+    const { container } = render(<PlateVI />)
+    const widths = Array.from(
+      drawing(container, 0).querySelectorAll<HTMLElement>('dd span[style*="width"]'),
+    ).map((el) => parseFloat(el.style.width))
+    const tokens = [38_000, 1_100, 52_000, 1_400, 26_000, 900]
+    expect(widths).toHaveLength(tokens.length)
+    widths.forEach((width, i) => expect(width).toBeCloseTo((tokens[i] / 52_000) * 100, 3))
+  })
+
+  it('adds up what reaches the lead', () => {
+    const { container } = render(<PlateVI />)
+    const lead = container.querySelector('[data-station="lead"]') as HTMLElement
+    expect(lead).toHaveTextContent('Its window takes in 3,400 tokens, not 116,000.')
+  })
+
+  it('shows the published cost multiples', () => {
     render(<PlateVI />)
-    expect(screen.getByText('SURVEYED MMXXVI · THE ATLAS')).toBeInTheDocument()
-    expect(screen.getByText('PARALLEL · ISOLATED')).toBeInTheDocument()
+    expect(screen.getByText('1×')).toBeInTheDocument()
+    expect(screen.getByText('about 4×')).toBeInTheDocument()
+    expect(screen.getByText('about 15×')).toBeInTheDocument()
+  })
+
+  it('says when to send scouts and when not to', () => {
+    render(<PlateVI />)
+    for (const name of ['SEND SCOUTS WHEN', 'STAY TOGETHER WHEN']) {
+      const heading = screen.getByRole('heading', { name })
+      expect(within(heading.parentElement as HTMLElement).getAllByRole('listitem')).toHaveLength(3)
+    }
+  })
+
+  it('puts the plan in the lead’s hands for subagents, and on a shared list for a team', () => {
+    const { container } = render(<PlateVI />)
+    const [party, team] = [drawing(container, 1), drawing(container, 2)]
+    expect(party.querySelector('[data-station="plan"]')).toHaveTextContent('THE LEADTHE PLAN')
+    expect(team.querySelector('[data-station="plan"]')).toHaveTextContent(
+      'SHARED TASK LISTTHE PLAN',
+    )
+    // Scouts answer to the lead; teammates also talk to each other.
+    expect(routes(party, 'blue')).toEqual(['a to plan', 'b to plan', 'c to plan'])
+    expect(routes(team, 'blue')).toEqual(['a to b', 'b to a', 'b to c', 'c to b'])
   })
 })
