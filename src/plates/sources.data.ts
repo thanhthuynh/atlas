@@ -222,6 +222,35 @@ export const PLATE_RECORDS = {
       },
     ],
   },
+  'plate-vi': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'How we built our multi-agent research system',
+        from: 'Anthropic, 2025',
+        url: 'https://www.anthropic.com/research/multi-agent-research-system',
+        backs: 'The cost multiples, the 90% and the party sizes',
+      },
+      {
+        title: 'Create custom subagents',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/sub-agents',
+        backs: 'When to send subagents, and when not to',
+      },
+      {
+        title: 'Orchestrate teams of Claude Code sessions',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/agent-teams',
+        backs: 'Shared task lists, and teammates that talk',
+      },
+      {
+        title: 'Effective context engineering for AI agents',
+        from: 'Anthropic, 2025',
+        url: 'https://www.anthropic.com/research/effective-context-engineering-for-ai-agents',
+        backs: 'How long a subagent’s summary runs',
+      },
+    ],
+  },
 } satisfies Partial<Record<SectionId, PlateRecord>>
 
 /** A plate with a review on record. */
