@@ -12,7 +12,9 @@ describe('PlateIII', () => {
 
   it('renders the lede', () => {
     render(<PlateIII />)
-    expect(screen.getByText(/retrieval takes bearings on a store of documents/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/One route takes bearings on a prepared store and fetches the nearest/),
+    ).toBeInTheDocument()
   })
 
   it('draws the vector-space survey with 7 bearing lines and 9 nodes', () => {
@@ -71,7 +73,7 @@ describe('PlateIII', () => {
     expect(screen.getByText('1,204 TOK')).toBeInTheDocument()
   })
 
-  it('renders the five-step retrieval pipeline footer', () => {
+  it('renders the five steps of the first route', () => {
     render(<PlateIII />)
     for (const step of [
       'EMBED QUERY',
@@ -87,5 +89,52 @@ describe('PlateIII', () => {
     }
     // Four gold arrows join the five stations.
     expect(screen.getAllByText('→')).toHaveLength(4)
+  })
+
+  it('draws the second route as a loop between searching and opening', () => {
+    const { container } = render(<PlateIII />)
+    const routes = Array.from(container.querySelectorAll('path[data-from]')).map((el) => [
+      el.getAttribute('data-from'),
+      el.getAttribute('data-to'),
+      el.classList.contains('stroke-blue') ? 'return' : 'route',
+    ])
+    expect(routes).toEqual([
+      ['ask', 'search', 'route'],
+      ['search', 'open', 'route'],
+      ['open', 'search', 'return'],
+      ['open', 'answer', 'route'],
+    ])
+    expect(screen.getByText('Not enough yet? Search again.')).toBeInTheDocument()
+  })
+
+  it('adds up what the looks brought into the window', () => {
+    render(<PlateIII />)
+    const panel = screen.getByRole('heading', { name: 'LOOKS → CONTEXT' }).parentElement
+    const looks = Array.from(panel?.querySelectorAll('li') ?? [])
+    expect(looks).toHaveLength(4)
+    const tokens = looks.map((look) => parseInt(look.querySelector('span')?.textContent ?? '', 10))
+    expect(tokens.reduce((sum, count) => sum + count, 0)).toBe(1180)
+    expect(screen.getByText('1,180 TOK')).toBeInTheDocument()
+  })
+
+  it('says when each route fits, what it needs and what to watch for', () => {
+    render(<PlateIII />)
+    for (const route of ['Search by meaning', 'Search as you go']) {
+      const terms = screen
+        .getByRole('heading', { name: route, level: 4 })
+        .parentElement?.querySelectorAll('dt')
+      expect(Array.from(terms ?? []).map((el) => el.textContent)).toEqual([
+        'FITS',
+        'NEEDS',
+        'WATCH FOR',
+      ])
+    }
+  })
+
+  it('quotes the published failure rates', () => {
+    render(<PlateIII />)
+    for (const rate of ['5.7%', '3.7%', '2.9%', '1.9%']) {
+      expect(screen.getByText(rate)).toBeInTheDocument()
+    }
   })
 })

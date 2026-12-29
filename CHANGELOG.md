@@ -6,6 +6,18 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-29] — Revamp phase 3, part 1: Volume I, explained and sourced
+
+- **Added** "Read the sounding" to every Volume I plate: a worked example, the main trade-off, which figures are published and which are made up, and links to the sources. Sources and the date each plate was last checked live in `src/plates/sources.data.ts`; each footer shows its date.
+- **Changed** Plate I to today's window sizes. One session runs in a million-token window and a 200K one, drawn to the same scale. A dial adds turns of work until each window compacts, and a second control moves the point where it does. Context rot and prompt caching are explained.
+- **Changed** Plate II from the system prompt alone to five layers of instruction: system prompt, project file, memory, skills and your message. It charts when each one loads and what compaction leaves of it, and says that instructions steer a model but don't bind it.
+- **Added** a second route to Plate III, agentic search, drawn beside vector search with what each brought into the window, and a guide to which one fits.
+- **Changed** Plate IV: the route now loops from Sampling back to Embedding, one lap per token. An effort control shows how thinking adds laps before the answer. The footer's scale bar, which measured nothing, is gone.
+- **Changed** Plate IV·Detail: the sounding works through the softmax step by step, from the same constants the controls use. The continuation that claimed a token is "about four characters" no longer does.
+- **Added** shared controls (`Dial`, `ChipGroup`) built on native sliders and radio buttons, and loop routes in `plotRoutes`: over the top of a row, or up the left of a stack.
+- **Analytics** two events, `cta-plate-control` and `cta-sounding` (7 of at most 15).
+- **Tests** the browser checks now open every sounding before they look for small text, overflow, collisions and axe violations. `e2e/soundings.spec.ts` works the controls and soundings by keyboard and by touch.
+
 ## [2026-12-29] — Revamp phase 2: responsive foundation
 
 - **Changed** the layout: sheets fill the column they are given, restack by their own width with container queries, and grow with their text. The fixed 1280×960 canvas and its CSS `zoom` are gone (`useScaleToFit`, `stageZoom`).

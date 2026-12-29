@@ -1,68 +1,88 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { PlateII } from '@/plates/PlateII'
 
+/** One layer's row, by name. */
+function layer(name: string): HTMLElement {
+  const row = screen.getByRole('heading', { name, level: 4 }).closest('li')
+  if (!row) throw new Error(`no layer called ${name}`)
+  return row
+}
+
 describe('PlateII', () => {
-  it('renders the title row verbatim', () => {
+  it('renders the title row and lede', () => {
     render(<PlateII />)
     expect(screen.getByText('PLATE II')).toBeInTheDocument()
     expect(screen.getByText('Standing Orders')).toBeInTheDocument()
-    expect(screen.getByText('SUBJECT · SYSTEM')).toBeInTheDocument()
-  })
-
-  it('renders the lede', () => {
-    render(<PlateII />)
+    expect(screen.getByText('SUBJECT · INSTRUCTIONS')).toBeInTheDocument()
     expect(
-      screen.getByText(/the model reads its standing orders — a hidden brief, pinned first/),
+      screen.getByText(/A model begins each session knowing nothing about you/),
     ).toBeInTheDocument()
   })
 
-  it('renders the pinned system message and quote verbatim', () => {
+  it('lists the five layers in the order they load', () => {
     render(<PlateII />)
-    expect(screen.getByText('THE ORDER OF READING')).toBeInTheDocument()
-    expect(screen.getByText('SYSTEM · PINNED')).toBeInTheDocument()
-    expect(screen.getByText('“You are a careful guide to language models…”')).toBeInTheDocument()
+    const names = screen.getAllByRole('heading', { level: 4 }).map((el) => el.textContent)
+    expect(names).toEqual(['System prompt', 'Project file', 'Memory', 'Skill', 'Your message'])
   })
 
-  it('renders the conversation stack in reading order', () => {
+  it('says in words when each layer loads and what compaction leaves of it', () => {
     render(<PlateII />)
-    expect(screen.getAllByText('USER')).toHaveLength(2)
-    expect(screen.getByText('ASSISTANT')).toBeInTheDocument()
-    expect(screen.getByText('What is a context window?')).toBeInTheDocument()
-    expect(screen.getByText('It is the span of tokens held in view…')).toBeInTheDocument()
-    expect(screen.getByText('And how does retrieval help?')).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'The orders sit beneath every exchange. The reader never sees them — only their effect.',
-      ),
-    ).toBeInTheDocument()
-  })
-
-  it('renders the six order entries with glosses', () => {
-    const { container } = render(<PlateII />)
-    expect(screen.getByText('WHAT THE ORDERS SET')).toBeInTheDocument()
-    for (const term of ['Role', 'Voice & Tone', 'Boundaries', 'Tools', 'Format', 'Knowledge']) {
-      expect(screen.getByText(term)).toBeInTheDocument()
+    expect(layer('System prompt')).toHaveTextContent('Loads first; still applies after compaction.')
+    for (const name of ['Project file', 'Memory']) {
+      expect(layer(name)).toHaveTextContent(
+        'Loads at the start; read from disk again after compaction.',
+      )
     }
-    expect(screen.getByText('— who the model acts as.')).toBeInTheDocument()
-    expect(screen.getByText('— facts and context to assume.')).toBeInTheDocument()
-    // Six gold ring bullets, one per entry.
-    expect(container.querySelectorAll('[class*="border-[1.5px]"]')).toHaveLength(6)
+    expect(layer('Skill')).toHaveTextContent('Only its description loads at the start.')
+    expect(layer('Your message')).toHaveTextContent('survives compaction only as part of a summary')
   })
 
-  it('renders the token-cost callout', () => {
+  it('marks each entry into the window on the layer’s track', () => {
     render(<PlateII />)
-    expect(screen.getByText('COST · 412 TOKENS')).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'The orders occupy the first stretch of the context window — small, but always present.',
-      ),
-    ).toBeInTheDocument()
+    const marks = (name: string) => {
+      const track = layer(name).querySelector('[aria-hidden="true"]')
+      return Array.from(track?.children ?? []).map((moment) => {
+        const dot = moment.querySelector('[class*="rounded-full"]')
+        if (!dot) return '-'
+        return dot.className.includes('bg-gold') ? 'full' : 'outline'
+      })
+    }
+    expect(marks('System prompt')).toEqual(['full', '-', '-', '-'])
+    expect(marks('Project file')).toEqual(['full', '-', '-', 'full'])
+    expect(marks('Skill')).toEqual(['outline', '-', 'full', 'full'])
+    expect(marks('Your message')).toEqual(['-', 'full', '-', 'outline'])
   })
 
-  it('renders the footer credits', () => {
+  it('names what a system prompt sets', () => {
     render(<PlateII />)
-    expect(screen.getByText('SURVEYED MMXXVI · THE ATLAS')).toBeInTheDocument()
-    expect(screen.getByText('READ FIRST · EVERY TURN')).toBeInTheDocument()
+    const terms = screen
+      .getByRole('heading', { name: 'WHAT A SYSTEM PROMPT SETS' })
+      .parentElement?.querySelectorAll('dt')
+    expect(Array.from(terms ?? []).map((el) => el.textContent)).toEqual([
+      'Role',
+      'Voice & Tone',
+      'Boundaries',
+      'Tools',
+      'Format',
+      'Knowledge',
+    ])
+  })
+
+  it('warns that instructions steer but do not bind', () => {
+    render(<PlateII />)
+    expect(screen.getByText('A REQUEST, NOT A GUARANTEE')).toBeInTheDocument()
+    expect(screen.getByText(/a hook, a permission rule or a test/)).toBeInTheDocument()
+  })
+
+  it('adds up what loads before the first word', () => {
+    const { container } = render(<PlateII />)
+    const bars = container.querySelector<HTMLElement>('details dl')
+    if (!bars) throw new Error('no worked example')
+    const counts = within(bars)
+      .getAllByRole('definition', { hidden: true })
+      .map((el) => Number(el.textContent?.replace(',', '')))
+    expect(counts.reduce((sum, count) => sum + count, 0)).toBe(7850)
+    expect(screen.getByText('7,850 tokens before the first word')).toBeInTheDocument()
   })
 })

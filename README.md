@@ -22,7 +22,9 @@
 
 ## Honesty — read this first
 
-**Every number on this site is illustrative.** Token counts, similarity scores, attention weights, and the candidate logits behind the interactive decode controls are fixed design values, not measurements of any real model. What *is* real is the math: Plate IV·Detail runs an exact softmax with temperature scaling and top-p nucleus truncation over those illustrative logits, live, as you move the sliders. The site never claims to visualize a frontier model's internals — providers do not expose them.
+**Numbers on this site are illustrative unless a plate says where they were published.** Token counts, similarity scores, attention weights, and the candidate logits behind the interactive decode controls are fixed design values, not measurements of any real model. Each plate's "Read the sounding" panel says which of its figures are made up and which are published, and links to the sources. [`sources.data.ts`](src/plates/sources.data.ts) keeps those links in one file, with the date each plate was last checked against them.
+
+The math is real too: Plate IV·Detail runs an exact softmax with temperature scaling and top-p nucleus truncation over its illustrative logits, live, as you move the sliders. The site never claims to visualize a frontier model's internals — providers do not expose them.
 
 ---
 
@@ -31,10 +33,10 @@
 | Plate | Title | Subject |
 |---|---|---|
 | — | **Home** | Clickable route map of the whole territory |
-| I | *The Boundaries of Memory* | The context window — a 128K-token transect |
-| II | *Standing Orders* | The system prompt — read first, every turn |
-| III | *Bearings from Afar* | Retrieval/RAG — nearness is similarity |
-| IV | *The Inference Passage* | Prompt → tokenize → embed → attend → predict → sample → output |
+| I | *The Boundaries of Memory* | The context window — a million tokens and 200K on one scale, filled turn by turn until they compact |
+| II | *Standing Orders* | Layers of instruction — system prompt, project file, memory, skills, your message, and when each loads |
+| III | *Bearings from Afar* | Retrieval — search by meaning, or search as you go, and which fits |
+| IV | *The Inference Passage* | Prompt → tokenize → embed → attend → predict → sample → output, one lap per token, and what an effort setting adds |
 | IV·D | *The Passage, Sounded* | One prompt through all seven stations, with live temperature / top-p / decode controls |
 | V | *The Self-Directed Survey* | Agents — goal, instruments, and the reason–act–observe loop |
 | VI | *The Scouting Party* | Subagents — parallel isolated scouts, condensed findings |
@@ -42,7 +44,13 @@
 | App. | *Gazetteer of Terms* | 17 definitions, each cross-linked to its plate |
 | 00 | *About the Atlas* | Colophon and how to read these charts |
 
-### Plate IV·Detail — the interactive sounding
+### Plate I — two windows, one scale
+
+Add turns of work and watch a million-token window and a 200K one fill, then compact. Under it, as under every plate in Volume I, "Read the sounding" opens a worked example, the main trade-off and the sources.
+
+![Plate I — a million-token context window and a 200K one drawn to the same scale, with a slider that adds turns of work](docs/screens/plate-i.png)
+
+### Plate IV·Detail — the live decoder
 
 Move the **temperature** and **top-p** sliders or flip **sampling/greedy** and watch the prediction bars and nucleus cutoff recompute instantly — an exact softmax running in the page.
 
@@ -60,11 +68,12 @@ A lead agent fans dispatch routes out to three isolated subagents; their condens
 
 - **No routing library.** One scrolling document. The active section is the last one whose top passed the viewport midpoint (a rAF-throttled scroll listener), mirrored to `#/{id}` via `replaceState`; deep links land the right plate under the header on a fresh load.
 - **Charts that restack.** Every plate lays out by its own width with container queries, from a 320px phone to a wide desktop. [`RouteDiagram`](src/components/RouteDiagram.tsx) measures the stations wherever they land and draws the routes between them. A Playwright check fails on text below 12px, colliding labels, or a route that misses its station.
+- **Sourced and dated.** Every plate in Volume I ends in a [`Sounding`](src/components/Sounding.tsx) that reads its sources and review date from one data file, so a review can walk the list and see what has gone stale.
 - **Real math over illustrative inputs.** [`src/plates/nextToken.ts`](src/plates/nextToken.ts) implements the decode pipeline exactly — softmax with temperature clamped to ≥ 0.05, descending sort, `cum < top-p` nucleus rule, greedy ⇒ rank 1 — with unit tests proving the distribution.
 - **A fixed motion grammar.** Each plate enters once — sheet rises, routes dash-draw, stations pop — then gold routes flow and hollow halos pulse quietly. Entrances run on the `motion` library, ambient loops on the Web Animations API, and *all of it* is skipped under `prefers-reduced-motion` with content fully visible.
 - **Self-hosted typography.** Fraunces, Hanken Grotesk, and Spline Sans Mono ship as latin variable woff2 from [`public/fonts/`](public/fonts) — no third-party font requests.
-- **Accessibility as a release gate.** Every section is a uniquely labelled landmark; keyboard paging ignores form controls so the Plate IV·D sliders stay usable. axe runs twice — per plate in jsdom (`vitest-axe`) and across all 11 live sections in Chromium at phone and desktop widths, colour contrast included (`@axe-core/playwright`).
-- **Cookieless analytics with a hard ceiling.** Umami, capped at ≤ 15 named events (currently 5); click events are declarative `data-umami-event` attributes, and the site's own `track()` wrapper no-ops when the script hasn't loaded.
+- **Accessibility as a release gate.** Every section is a uniquely labelled landmark; every control on a plate is a native slider or radio button, which keyboard paging leaves alone. axe runs twice — per plate in jsdom (`vitest-axe`) and across all 11 live sections in Chromium at phone and desktop widths, colour contrast included (`@axe-core/playwright`).
+- **Cookieless analytics with a hard ceiling.** Umami, capped at ≤ 15 named events (currently 7); click events are declarative `data-umami-event` attributes, and the site's own `track()` wrapper no-ops when the script hasn't loaded.
 
 ## Develop
 
@@ -85,8 +94,8 @@ npm run dev        # localhost:5173
 ```
 src/
 ├── app/          # nav context + cross-cutting hooks (scroll-spy, hash sync, keyboard)
-├── components/   # chart-sheet frame primitives, route diagram, header, station rail, section shell
-├── plates/       # the eleven screens + plates.config.ts (single source of truth) + decode math
+├── components/   # chart-sheet frame primitives, route diagram, controls, soundings, header, station rail
+├── plates/       # the eleven screens + plates.config.ts (single source of truth) + sources + pure math
 ├── motion/       # entrance + ambient animation grammar
 └── analytics/    # Umami wrapper, event taxonomy, scene-reach hook
 ```

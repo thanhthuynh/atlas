@@ -15,7 +15,7 @@ const CHART_LEGEND: ReadonlyArray<{ symbol: string; gloss: string }> = [
   { symbol: '— ROUTE', gloss: 'The path a process follows, stage to stage.' },
   { symbol: '◇ TERMINUS', gloss: "Where a route ends — the model's reply." },
   { symbol: 'DISTANCE', gloss: 'On Plate III, nearness means similarity.' },
-  { symbol: 'SOUNDINGS', gloss: 'Depths and budgets are measured in tokens.' },
+  { symbol: 'SOUNDING', gloss: 'Opens for a worked example, the trade-off and sources.' },
 ]
 
 const COLOPHON_ROWS: ReadonlyArray<{ label: string; lines: ReadonlyArray<string> }> = [
@@ -112,6 +112,10 @@ export function ColophonPlate() {
               </div>
             ))}
           </div>
+          <p className="mt-[18px] font-body text-note text-ink-body">
+            Figures are made up to show a pattern, unless a plate&apos;s sounding says where they
+            were published.
+          </p>
         </div>
 
         <div className="flex flex-col gap-[28px]">

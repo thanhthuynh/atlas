@@ -1,0 +1,194 @@
+import type { SectionId } from '@/plates/plates.config'
+
+/**
+ * What each plate rests on, and when it was last checked. One file, so a review
+ * can walk the list and find what has gone stale: open each source, correct the
+ * plate, then move its `reviewed` date.
+ */
+export interface Source {
+  title: string
+  /** Who published it, with the year for anything that isn't kept current. */
+  from: string
+  url: string
+  /** What the plate takes from it. */
+  backs: string
+}
+
+export interface PlateRecord {
+  /** ISO date of the last review. */
+  reviewed: string
+  sources: ReadonlyArray<Source>
+}
+
+const CLAUDE_CODE_DOCS = 'Claude Code docs'
+const CLAUDE_PLATFORM_DOCS = 'Claude Platform docs'
+
+export const PLATE_RECORDS = {
+  'plate-i': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'Context windows',
+        from: CLAUDE_PLATFORM_DOCS,
+        url: 'https://platform.claude.com/docs/en/build-with-claude/context-windows',
+        backs: 'What counts toward the window',
+      },
+      {
+        title: 'Models overview',
+        from: CLAUDE_PLATFORM_DOCS,
+        url: 'https://platform.claude.com/docs/en/models/overview',
+        backs: 'Windows of a million and 200,000 tokens',
+      },
+      {
+        title: 'Model configuration',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/model-config',
+        backs: 'Where compaction runs, and why the default is 400K',
+      },
+      {
+        title: 'Prompt caching',
+        from: CLAUDE_PLATFORM_DOCS,
+        url: 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching',
+        backs: 'What a cache write and a cache read cost',
+      },
+      {
+        title: 'Context Rot',
+        from: 'Chroma, 2025',
+        url: 'https://trychroma.com/research/context-rot',
+        backs: 'Recall falling as the input grows, across 18 models',
+      },
+      {
+        title: 'Lost in the Middle',
+        from: 'Liu et al., 2023',
+        url: 'https://arxiv.org/abs/2307.03172',
+        backs: 'Details in the middle being missed most',
+      },
+    ],
+  },
+  'plate-ii': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'Extend Claude Code',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/features-overview',
+        backs: 'When each layer loads, and what it costs',
+      },
+      {
+        title: 'Explore the context window',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/context-window',
+        backs: 'The example session, and what survives compaction',
+      },
+      {
+        title: 'How Claude remembers your project',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/memory',
+        backs: 'Project files, saved notes and the 200-line advice',
+      },
+      {
+        title: 'Best practices for Claude Code',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/best-practices',
+        backs: 'Instructions a model may miss, and rules that always run',
+      },
+      {
+        title: 'AGENTS.md',
+        from: 'Agentic AI Foundation',
+        url: 'https://agents.md/',
+        backs: 'The project file that many coding agents share',
+      },
+      {
+        title: 'System prompts',
+        from: CLAUDE_PLATFORM_DOCS,
+        url: 'https://platform.claude.com/docs/en/release-notes/system-prompts/overview',
+        backs: 'Real system prompts, published in full',
+      },
+    ],
+  },
+  'plate-iii': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks',
+        from: 'Lewis et al., 2020',
+        url: 'https://arxiv.org/abs/2005.11401',
+        backs: 'The paper that named the first route',
+      },
+      {
+        title: 'Introducing Contextual Retrieval',
+        from: 'Anthropic, 2024',
+        url: 'https://www.anthropic.com/research/contextual-retrieval',
+        backs: 'The failure rates, and when to skip retrieval',
+      },
+      {
+        title: 'Effective context engineering for AI agents',
+        from: 'Anthropic, 2025',
+        url: 'https://www.anthropic.com/research/effective-context-engineering-for-ai-agents',
+        backs: 'Searching as you go, and mixing both routes',
+      },
+      {
+        title: 'Is Grep All You Need?',
+        from: 'Sen et al., 2026',
+        url: 'https://arxiv.org/abs/2605.15184',
+        backs: 'Plain text search against vector search',
+      },
+    ],
+  },
+  'plate-iv': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'Attention Is All You Need',
+        from: 'Vaswani et al., 2017',
+        url: 'https://arxiv.org/abs/1706.03762',
+        backs: 'The transformer, attention and one token per step',
+      },
+      {
+        title: 'Thinking',
+        from: CLAUDE_PLATFORM_DOCS,
+        url: 'https://platform.claude.com/docs/en/build-with-claude/thinking',
+        backs: 'What thinking does, shows and costs',
+      },
+      {
+        title: 'Effort',
+        from: CLAUDE_PLATFORM_DOCS,
+        url: 'https://platform.claude.com/docs/en/build-with-claude/effort',
+        backs: 'The five settings and what they change',
+      },
+    ],
+  },
+  'plate-iv-detail': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'The Curious Case of Neural Text Degeneration',
+        from: 'Holtzman et al., 2019',
+        url: 'https://arxiv.org/abs/1904.09751',
+        backs: 'Top-p, there called nucleus sampling',
+      },
+      {
+        title: 'Glossary',
+        from: CLAUDE_PLATFORM_DOCS,
+        url: 'https://platform.claude.com/docs/en/about-claude/glossary',
+        backs: 'Tokens, temperature, and why zero still varies',
+      },
+      {
+        title: 'Claude Opus 5.6 migration guide',
+        from: CLAUDE_PLATFORM_DOCS,
+        url: 'https://platform.claude.com/docs/en/models/opus-5-6/migration-guide',
+        backs: 'A model that no longer takes these dials',
+      },
+    ],
+  },
+} satisfies Partial<Record<SectionId, PlateRecord>>
+
+/** A plate with a review on record. */
+export type ReviewedId = keyof typeof PLATE_RECORDS
+
+/** "29 Dec 2026" */
+export function formatReviewed(iso: string): string {
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    new Date(iso),
+  )
+}

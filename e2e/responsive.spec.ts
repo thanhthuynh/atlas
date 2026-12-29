@@ -22,6 +22,10 @@ for (const width of WIDTHS) {
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready)
     await expect(page.locator('main section')).toHaveCount(11)
+    // Soundings are closed until asked for; check what is inside them too.
+    await page.evaluate(() =>
+      document.querySelectorAll('details').forEach((el) => (el.open = true)),
+    )
 
     const found = await page.evaluate(
       ([labelFloor, sentenceFloor]) => {

@@ -48,22 +48,28 @@ describe('ColophonPlate — about the Atlas', () => {
       ['— ROUTE', 'The path a process follows, stage to stage.'],
       ['◇ TERMINUS', "Where a route ends — the model's reply."],
       ['DISTANCE', 'On Plate III, nearness means similarity.'],
-      ['SOUNDINGS', 'Depths and budgets are measured in tokens.'],
+      ['SOUNDING', 'Opens for a worked example, the trade-off and sources.'],
     ]
     for (const [symbol, gloss] of rows) {
-      // SOUNDINGS also appears as a colophon-card label; assert presence, not uniqueness.
-      expect(screen.getAllByText(symbol).length).toBeGreaterThanOrEqual(1)
+      expect(screen.getByText(symbol)).toBeInTheDocument()
       expect(screen.getByText(gloss)).toBeInTheDocument()
     }
+    expect(screen.getByText(/Figures are made up to show a pattern, unless/)).toBeInTheDocument()
   })
 
   it('renders the colophon card rows with their exact values', () => {
     renderColophon()
     expect(screen.getByText('COLOPHON')).toBeInTheDocument()
-    for (const label of ['TYPEFACES', 'PROJECTION', 'VOLUMES', 'EDITION', 'CARTOGRAPHY']) {
+    for (const label of [
+      'TYPEFACES',
+      'PROJECTION',
+      'VOLUMES',
+      'SOUNDINGS',
+      'EDITION',
+      'CARTOGRAPHY',
+    ]) {
       expect(screen.getByText(label)).toBeInTheDocument()
     }
-    expect(screen.getAllByText('SOUNDINGS')).toHaveLength(2)
     expect(
       screen.getByText(
         (_, element) =>

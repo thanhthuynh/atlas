@@ -25,6 +25,9 @@ for (const [device, width] of [
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready)
     await expect(page.locator('main section')).toHaveCount(11)
+    await page.evaluate(() =>
+      document.querySelectorAll('details').forEach((el) => (el.open = true)),
+    )
     await page.addStyleTag({ content: FLATTENED })
 
     const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze()
