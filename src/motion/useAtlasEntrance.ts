@@ -69,7 +69,9 @@ export function useAtlasEntrance(): void {
 
       animate(sheet, { opacity: [0, 1], y: [14, 0] }, { duration: 0.62, ease: 'easeOut' })
 
-      const strokes = sheet.querySelectorAll<SVGGeometryElement>('svg path, svg polyline, svg line')
+      const strokes = sheet.querySelectorAll<SVGGeometryElement>(
+        'svg path:not(.trail-leg), svg polyline, svg line',
+      )
       strokes.forEach((stroke, idx) => {
         let length = 0
         try {

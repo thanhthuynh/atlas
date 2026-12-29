@@ -8,8 +8,14 @@ export interface ScaleBar {
   highlight?: boolean
 }
 
-export function ScaleBars({ bars }: { bars: ReadonlyArray<ScaleBar> }) {
-  const longest = Math.max(...bars.map((bar) => bar.value))
+interface ScaleBarsProps {
+  bars: ReadonlyArray<ScaleBar>
+  /** What a full bar stands for, such as 1 for shares. The longest bar, if not given. */
+  full?: number
+}
+
+export function ScaleBars({ bars, full }: ScaleBarsProps) {
+  const scale = full ?? Math.max(...bars.map((bar) => bar.value))
   return (
     <dl className="flex flex-col gap-[10px]">
       {bars.map(({ label, value, display, highlight = false }) => (
@@ -26,7 +32,7 @@ export function ScaleBars({ bars }: { bars: ReadonlyArray<ScaleBar> }) {
             >
               <span
                 className={`block h-full ${highlight ? 'bg-gold' : 'bg-blue'}`}
-                style={{ width: `${(value / longest) * 100}%` }}
+                style={{ width: `${(value / scale) * 100}%` }}
               />
             </span>
             <span

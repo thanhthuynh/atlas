@@ -181,6 +181,47 @@ export const PLATE_RECORDS = {
       },
     ],
   },
+  'plate-v': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'How the agent loop works',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/agent-sdk/agent-loop',
+        backs: 'What a turn is, and what ends the loop',
+      },
+      {
+        title: 'How Claude Code works',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/how-claude-code-works',
+        backs: 'What a harness is, and what tools add',
+      },
+      {
+        title: 'Choose a permission mode',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/permission-modes',
+        backs: 'What runs on its own and what waits',
+      },
+      {
+        title: 'Best practices for Claude Code',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/best-practices',
+        backs: 'Stopping when the work looks done, checks and hooks',
+      },
+      {
+        title: 'Building effective agents',
+        from: 'Anthropic, 2024',
+        url: 'https://www.anthropic.com/research/building-effective-agents',
+        backs: 'Workflows against agents, and errors that add up',
+      },
+      {
+        title: 'ReAct: Synergizing Reasoning and Acting in Language Models',
+        from: 'Yao et al., 2022',
+        url: 'https://arxiv.org/abs/2210.03629',
+        backs: 'The paper behind reason, act, observe',
+      },
+    ],
+  },
 } satisfies Partial<Record<SectionId, PlateRecord>>
 
 /** A plate with a review on record. */

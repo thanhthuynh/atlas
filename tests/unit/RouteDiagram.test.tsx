@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render } from '@testing-library/react'
 import { RouteDiagram } from '@/components/RouteDiagram'
-import type { Route } from '@/components/plotRoutes'
+import type { Leg, Route } from '@/components/plotRoutes'
 
 const ROUTES: Route[] = [
   { from: 'a', to: 'b' },
@@ -13,9 +13,9 @@ let layout: Record<string, [left: number, top: number, width: number, height: nu
 let resize: () => void
 let disconnect: ReturnType<typeof vi.fn>
 
-function Diagram() {
+function Diagram({ trail }: { trail?: Leg[] }) {
   return (
-    <RouteDiagram routes={ROUTES} className="grid">
+    <RouteDiagram routes={ROUTES} {...(trail && { trail })} className="grid">
       <div data-station="a">A</div>
       <div data-station="b">B</div>
     </RouteDiagram>
@@ -65,6 +65,27 @@ describe('RouteDiagram', () => {
     layout = { frame: [10, 20, 100, 160], a: [10, 20, 100, 60], b: [10, 120, 100, 60] }
     act(() => resize())
     expect(drawn(container)).toEqual(['M42,60 C42,80 42,80 42,100', 'M58,100 C58,80 58,80 58,60'])
+  })
+
+  it('lights the legs just stepped along, over the routes they follow', () => {
+    const { container, rerender } = render(<Diagram />)
+    const legs = () => Array.from(container.querySelectorAll('.trail-leg'))
+    expect(legs()).toHaveLength(0)
+
+    rerender(
+      <Diagram
+        trail={[
+          { from: 'a', to: 'b' },
+          { from: 'b', to: 'a' },
+        ]}
+      />,
+    )
+    expect(legs().map((el) => el.getAttribute('d'))).toEqual(drawn(container))
+    // The second leg waits for the first.
+    expect(legs().map((el) => (el as SVGPathElement).style.getPropertyValue('--leg'))).toEqual([
+      '0',
+      '1',
+    ])
   })
 
   it('gives every diagram on the page its own arrowheads', () => {
