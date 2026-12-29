@@ -10,7 +10,7 @@ import { ChipGroup, ControlStrip, SearchField } from '@/components/controls'
 import { RouteLink } from '@/components/RouteLink'
 import { Reviewed } from '@/components/Sounding'
 import { GAZETTEER, type GazetteerEntry, type GazetteerGroup } from '@/plates/gazetteer.data'
-import { getSectionById } from '@/plates/plates.config'
+import { EXTENT, plateNumeral } from '@/plates/plates.config'
 import { GLOSSARY_SOURCES } from '@/plates/sources.data'
 
 type Show = 'all' | GazetteerGroup['id']
@@ -41,7 +41,7 @@ function Entry({ entry }: { entry: GazetteerEntry }) {
         <span className="font-display text-[18px] font-medium text-ink-bright">{entry.term}</span>
         {onPlate ? (
           <span className="font-mono text-label text-gold">
-            {`PL. ${getSectionById(entry.plate).railLabel.split(' · ')[0]}`}
+            {`PL. ${plateNumeral(entry.plate)}`}
           </span>
         ) : (
           <span className="font-mono text-label text-blue">
@@ -166,7 +166,7 @@ export function GazetteerPlate() {
 
       <PlateFooter
         left={<Reviewed plate="gazetteer" />}
-        right="COMPLETE IN VII PLATES & APPENDIX"
+        right={`COMPLETE IN ${EXTENT.plates} PLATES & APPENDIX`}
       />
     </PlateSheet>
   )

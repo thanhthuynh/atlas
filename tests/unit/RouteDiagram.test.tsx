@@ -13,9 +13,9 @@ let layout: Record<string, [left: number, top: number, width: number, height: nu
 let resize: () => void
 let disconnect: ReturnType<typeof vi.fn>
 
-function Diagram(props: { trail?: Leg[]; lap?: number }) {
+function Diagram({ routes = ROUTES, ...props }: { routes?: Route[]; trail?: Leg[]; lap?: number }) {
   return (
-    <RouteDiagram routes={ROUTES} {...props} className="grid">
+    <RouteDiagram routes={routes} {...props} className="grid">
       <div data-station="a">A</div>
       <div data-station="b">B</div>
     </RouteDiagram>
@@ -105,6 +105,36 @@ describe('RouteDiagram', () => {
     expect(light()).not.toBe(first)
   })
 
+  it('lights routes on the beats they name, and never an idle one', () => {
+    const lit = (routes: Route[]) => {
+      const { container, unmount } = render(<Diagram routes={routes} lap={1} />)
+      const legs = Array.from(container.querySelectorAll<SVGPathElement>('.lap path'))
+      const beats = legs.map((leg) => leg.style.getPropertyValue('--leg'))
+      unmount()
+      return beats
+    }
+    // Out, back and out again.
+    expect(
+      lit([
+        { from: 'a', to: 'b', beats: [0, 2] },
+        { from: 'b', to: 'a', beats: [1] },
+      ]),
+    ).toEqual(['0', '2', '1'])
+    // Side by side, then the next in line.
+    expect(
+      lit([
+        { from: 'a', to: 'b', beats: [0] },
+        { from: 'b', to: 'a', beats: [0] },
+      ]),
+    ).toEqual(['0', '0'])
+    expect(
+      lit([
+        { from: 'a', to: 'b' },
+        { from: 'b', to: 'a', kind: 'idle' },
+      ]),
+    ).toEqual(['0'])
+  })
+
   it('gives every diagram on the page its own arrowheads', () => {
     const { container } = render(
       <>
@@ -113,7 +143,8 @@ describe('RouteDiagram', () => {
       </>,
     )
     const ids = Array.from(container.querySelectorAll('marker')).map((el) => el.id)
-    expect(new Set(ids).size).toBe(4)
+    // One for each of the three kinds of route.
+    expect(new Set(ids).size).toBe(6)
     for (const path of container.querySelectorAll('path[data-from]')) {
       const id = path.getAttribute('marker-end')?.match(/^url\(#(.+)\)$/)?.[1]
       expect(ids).toContain(id)

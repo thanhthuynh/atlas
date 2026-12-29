@@ -1,13 +1,14 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { SECTION_IDS } from '../src/plates/plates.config'
 
 /**
- * The atlas is one document, so one pass covers all 11 sections. axe cannot
+ * The atlas is one document, so one pass covers every section. axe cannot
  * read a colour through a gradient, so the decorative layers are flattened to
  * the lightest colour they reach before contrast is checked.
  */
 const FLATTENED = `
-  .survey-grid, .survey-grid-bright, .hero-vignette, .tick-strip { background: none }
+  .survey-grid, .survey-grid-bright, .hero-vignette, .tick-strip, .waterlines { background: none }
   [class*='bg-linear-to-b'] {
     background: color-mix(in srgb, var(--color-panel) 50%, var(--color-sheet))
   }
@@ -19,12 +20,12 @@ for (const [device, width] of [
   ['phone', 390],
   ['desktop', 1440],
 ] as const) {
-  test(`all 11 sections pass axe at ${device} width`, async ({ page }) => {
+  test(`every section passes axe at ${device} width`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready)
-    await expect(page.locator('main section')).toHaveCount(11)
+    await expect(page.locator('main section')).toHaveCount(SECTION_IDS.length)
     await page.evaluate(() =>
       document.querySelectorAll('details').forEach((el) => (el.open = true)),
     )
@@ -36,6 +37,23 @@ for (const [device, width] of [
     ).toEqual([])
   })
 }
+
+test('every crossing on Plate VIII passes axe once it is picked', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.addStyleTag({ content: FLATTENED })
+  for (const crossing of await page.locator('#plate-viii label').all()) {
+    await crossing.click()
+    await expect(crossing.getByRole('radio')).toBeChecked()
+    const { violations } = await new AxeBuilder({ page })
+      .include('#plate-viii')
+      .withTags(TAGS)
+      .analyze()
+    expect(
+      violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.html) })),
+    ).toEqual([])
+  }
+})
 
 test('the open station menu passes axe', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

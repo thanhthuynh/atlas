@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
  * restack with `@2xl:` (tablet), `@3xl:` (laptop with the rail) and `@5xl:`
  * (desktop) according to the sheet's own width, not the window's.
  *
- * `chart` variant (Plates I–VII, IV·Detail, Gazetteer): survey grid, double
+ * `chart` variant (the numbered plates and the Gazetteer): survey grid, double
  * gold frame, tick strips top and bottom.
  * `hero` variant (Home, Colophon): brighter survey grid + radial vignette,
  * no frame.

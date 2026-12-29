@@ -64,12 +64,6 @@ export const GLOSSARY_SOURCES = {
     url: 'https://code.claude.com/docs/en/workflows',
     backs: 'The script that holds the plan',
   },
-  effectiveAgents: {
-    title: 'Building effective agents',
-    from: 'Anthropic, 2024',
-    url: 'https://www.anthropic.com/research/building-effective-agents',
-    backs: 'The five workflow patterns and their names',
-  },
   evals: {
     title: 'Demystifying evals for AI agents',
     from: 'Anthropic, 2026',
@@ -358,6 +352,47 @@ export const PLATE_RECORDS = {
         from: CLAUDE_CODE_DOCS,
         url: 'https://code.claude.com/docs/en/goal',
         backs: 'The parts of a goal, and the model that judges it',
+      },
+    ],
+  },
+  'plate-viii': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'Building effective agents',
+        from: 'Anthropic, 2024',
+        url: 'https://www.anthropic.com/research/building-effective-agents',
+        backs: 'The five patterns, when each fits, and starting with one call',
+      },
+      {
+        title: 'Common agentic design patterns for AI agent workflows',
+        from: 'Anthropic, 2026',
+        url: 'https://claude.com/resources/articles/common-workflow-patterns-for-ai-agents-and-when-to-use-them',
+        backs: 'What each pattern costs, and mixing them',
+      },
+      {
+        title: 'Choose a design pattern for your agentic AI system',
+        from: 'Google Cloud docs',
+        url: 'https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system',
+        backs: 'The other names for the same shapes',
+      },
+      {
+        title: 'Best practices for Claude Code',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/best-practices',
+        backs: 'Scripts, sessions side by side, and a second one as reviewer',
+      },
+      {
+        title: 'Create custom subagents',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/sub-agents',
+        backs: 'Choosing a subagent by its description',
+      },
+      {
+        title: 'Commands',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/commands',
+        backs: 'What /batch does, and its 5 to 30 units',
       },
     ],
   },

@@ -4,7 +4,7 @@ import { Site } from '@/App'
 import { SECTION_IDS, SECTIONS } from '@/plates/plates.config'
 
 describe('Site — Atlas shell', () => {
-  it('renders all 11 sections with canonical ids in scroll order', () => {
+  it('renders every section with its canonical id, in scroll order', () => {
     const { container } = render(<Site />)
     const sections = Array.from(container.querySelectorAll('section[id]'))
     expect(sections.map((s) => s.id)).toEqual([...SECTION_IDS])
@@ -32,12 +32,13 @@ describe('Site — Atlas shell', () => {
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(SECTION_IDS.length - 1)
   })
 
-  it('renders the three volume dividers in order between section groups', () => {
+  it('renders the volume dividers in order between section groups', () => {
     const { container } = render(<Site />)
     const dividers = Array.from(container.querySelectorAll('main > div[aria-hidden="true"]'))
     expect(dividers.map((d) => d.textContent)).toEqual([
       'VOLUME I · FOUNDATIONS',
       'VOLUME II · AGENTS',
+      'VOLUME III · WORKFLOWS',
       'APPENDIX · REFERENCE',
     ])
   })
@@ -51,13 +52,14 @@ describe('Site — Atlas shell', () => {
     expect(header.getByText('ABOUT').closest('a')).toHaveAttribute('href', '#/about')
   })
 
-  it('renders the station rail with 11 stations and group captions', () => {
+  it('renders the station rail with every station and the group captions', () => {
     render(<Site />)
     const rail = screen.getByLabelText('Stations')
     const inRail = within(rail)
     expect(rail.querySelectorAll('a[data-route]')).toHaveLength(SECTION_IDS.length)
     expect(inRail.getByText('VOLUME I')).toBeInTheDocument()
     expect(inRail.getByText('VOLUME II')).toBeInTheDocument()
+    expect(inRail.getByText('VOLUME III')).toBeInTheDocument()
     expect(inRail.getByText('REFERENCE')).toBeInTheDocument()
     expect(inRail.getByText('IV·D · SOUNDED')).toBeInTheDocument()
   })

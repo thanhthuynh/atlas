@@ -307,31 +307,31 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
       },
       {
         term: 'Evaluator-optimizer',
-        source: 'effectiveAgents',
+        plate: 'plate-viii',
         definition:
           'One model writes, another gives feedback, and they go round until it is good enough.',
       },
       {
         term: 'Orchestrator-workers',
-        source: 'effectiveAgents',
+        plate: 'plate-viii',
         definition:
           'A lead model breaks the job into parts as it goes, hands them to workers and puts the results together.',
       },
       {
         term: 'Parallelization',
-        source: 'effectiveAgents',
+        plate: 'plate-viii',
         definition:
           'Doing parts of a job at the same time, or the same job several times over, then combining the results.',
       },
       {
         term: 'Prompt chaining',
-        source: 'effectiveAgents',
+        plate: 'plate-viii',
         definition:
           'Splitting a job into fixed steps, each working on the output of the one before.',
       },
       {
         term: 'Routing',
-        source: 'effectiveAgents',
+        plate: 'plate-viii',
         definition:
           'Sorting each request by kind and sending it to the prompt or model made for it.',
       },

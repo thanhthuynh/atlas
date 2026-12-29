@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { SECTION_IDS } from '../src/plates/plates.config'
 
 test.describe('navigation shell', () => {
   test('rail click smooth-scrolls to the station and lights it up', async ({ page }) => {
@@ -93,7 +94,7 @@ test.describe('station menu', () => {
     const menu = page.getByRole('navigation', { name: 'Station menu' })
     await expect(menu).toBeHidden()
     await page.getByRole('button', { name: 'MENU' }).click()
-    await expect(menu.getByRole('link')).toHaveCount(11)
+    await expect(menu.getByRole('link')).toHaveCount(SECTION_IDS.length)
     await menu.getByRole('link', { name: 'VI · SUBAGENTS', exact: true }).click()
 
     await expect(menu).toBeHidden()

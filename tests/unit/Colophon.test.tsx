@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { AtlasNavProvider } from '@/app/AtlasNav'
 import { ColophonPlate } from '@/plates/Colophon'
+import { SECTION_IDS } from '@/plates/plates.config'
 
 function renderColophon(go = vi.fn()) {
   return {
@@ -23,6 +24,7 @@ const EDITION_LINKS: ReadonlyArray<[string, string]> = [
   ['PL. V The Self-Directed Survey', '#/plate-v'],
   ['PL. VI The Scouting Party', '#/plate-vi'],
   ['PL. VII The Circuit', '#/plate-vii'],
+  ['PL. VIII The Five Crossings', '#/plate-viii'],
   ['APP. Gazetteer of Terms', '#/gazetteer'],
 ]
 
@@ -81,7 +83,8 @@ describe('ColophonPlate — about the Atlas', () => {
     expect(
       screen.getByText(
         (_, element) =>
-          element?.tagName === 'SPAN' && element.textContent === 'I FoundationsII Agents',
+          element?.tagName === 'SPAN' &&
+          element.textContent === 'I FoundationsII AgentsIII Workflows',
       ),
     ).toBeInTheDocument()
     expect(screen.getByText('Tokens')).toBeInTheDocument()
@@ -89,13 +92,17 @@ describe('ColophonPlate — about the Atlas', () => {
     expect(screen.getByText('The Atlas')).toBeInTheDocument()
   })
 
-  it('indexes the edition with eight clickable rows to the right plates', () => {
+  it('indexes the edition with a clickable row for every plate and the appendix', () => {
     renderColophon()
     expect(screen.getByText('IN THIS EDITION')).toBeInTheDocument()
     expect(screen.getByText('VOLUME I · FOUNDATIONS')).toBeInTheDocument()
     expect(screen.getByText('VOLUME II · AGENTS')).toBeInTheDocument()
-    const links = screen.getAllByRole('link')
-    expect(links).toHaveLength(EDITION_LINKS.length)
+    expect(screen.getByText('VOLUME III · WORKFLOWS')).toBeInTheDocument()
+    expect(screen.getByText('APPENDIX · REFERENCE')).toBeInTheDocument()
+    const indexed = SECTION_IDS.filter((id) => !['home', 'plate-iv-detail', 'about'].includes(id))
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
+      indexed.map((id) => `#/${id}`),
+    )
     for (const [name, href] of EDITION_LINKS) {
       expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
     }

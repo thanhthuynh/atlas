@@ -72,6 +72,30 @@ for (const motion of ['no-preference', 'reduce'] as const) {
   })
 }
 
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`arrow keys change the crossing, with motion set to ${motion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion })
+    const plate = await openAt(page, 'plate-viii')
+    const height = (await plate.boundingBox())?.height
+    await expect(plate.getByText('Check the figures')).toBeVisible()
+
+    await plate.getByRole('radio', { name: /^Prompt chaining/ }).focus()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowDown')
+    await expect(plate.getByRole('radio', { name: /^Parallelization/ })).toBeChecked()
+    await expect(plate.getByText('Check the figures')).toBeHidden()
+    await expect(plate.getByText('Join it up')).toBeVisible()
+    await expect(page).toHaveURL(/#\/plate-viii$/)
+    expect((await plate.boundingBox())?.height).toBe(height)
+
+    // A light runs along all eight legs, unless the reader has asked for no motion.
+    const running = await plate
+      .locator('.lap path')
+      .evaluateAll((legs) => legs.flatMap((leg) => leg.getAnimations()).length)
+    expect(running).toBe(motion === 'reduce' ? 0 : 8)
+  })
+}
+
 test('typing in the gazetteer narrows it, and never pages the atlas', async ({ page }) => {
   const plate = await openAt(page, 'gazetteer')
   await plate.getByRole('searchbox').focus()
@@ -112,6 +136,16 @@ test.describe('on a phone', () => {
     const plate = await openAt(page, 'plate-v')
     await plate.getByText('41 pass, 0 fail.').tap()
     await expect(plate.locator('[aria-current="step"]')).toHaveAttribute('data-station', 'checks')
+  })
+
+  test('a tap picks a crossing, says when it fits and draws it', async ({ page }) => {
+    const plate = await openAt(page, 'plate-viii')
+    const fits = plate.getByText('When you can say what good looks like')
+    await expect(fits).toBeHidden()
+    await plate.getByText('Evaluator-optimizer').tap()
+    await expect(fits).toBeVisible()
+    await expect(plate.getByText('NOTES', { exact: true })).toBeVisible()
+    await expect(plate.getByText('2 calls a round, 6 at most')).toBeVisible()
   })
 
   test('a tap picks one group of the gazetteer, and a search can leave it', async ({ page }) => {

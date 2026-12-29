@@ -6,6 +6,15 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-29] — Revamp phase 4, part 1: Volume III opens with The Five Crossings
+
+- **Added** Volume III · Workflows and its first plate, *The Five Crossings*. One job, a harbor guide going from English into French, is drawn as each of the five workflow patterns: prompt chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer. Picking a pattern swaps the drawing, sends a light over it in the order the calls run, and says when it fits, what to watch for and where Claude Code uses it.
+- **Added** its sounding: a check between two calls that catches a dropped figure, what extra calls have to buy, and six sources.
+- **Added** to `RouteDiagram`: `idle` routes, drawn dim and still for a road not taken, and `beats`, which say when a lap's light runs along a route. Parallel lanes light together, and a review loop is walked twice.
+- **Added** Volume III to the station rail, the menu, the home map (a band under the chart), the Colophon and the Gazetteer, where the five patterns now point at the plate.
+- **Changed** where the counts come from: Home and the Gazetteer read `EXTENT` in `plates.config.ts`, and the tests count sections from `SECTION_IDS`.
+- **Tests** the layout check picks every crossing at all five widths and now holds text inside its station's box, axe runs on each crossing, and the picker is worked by keyboard, by touch and with reduced motion.
+
 ## [2026-12-29] — Revamp phase 3, part 3: the Gazetteer
 
 - **Changed** the glossary from 17 terms to 49, in five groups: model, context, agents, extensions and workflows. Every definition is rewritten in plain words. New ones cover thinking, effort, prompt caching, compaction, harnesses, permission modes, MCP, A2A, skills, hooks, plugins, the five workflow patterns and more.

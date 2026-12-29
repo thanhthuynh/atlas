@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { SECTION_IDS } from '../src/plates/plates.config'
 
 /**
  * The one-scroll happy path: land on home, walk the whole atlas, use the
@@ -17,20 +18,7 @@ test.describe('happy path', () => {
 
   test('every section is reachable by scrolling and updates the hash', async ({ page }) => {
     await page.goto('/')
-    const ids = [
-      'home',
-      'plate-i',
-      'plate-ii',
-      'plate-iii',
-      'plate-iv',
-      'plate-iv-detail',
-      'plate-v',
-      'plate-vi',
-      'plate-vii',
-      'gazetteer',
-      'about',
-    ]
-    for (const id of ids) {
+    for (const id of SECTION_IDS) {
       await page.evaluate((sectionId) => {
         const el = document.getElementById(sectionId)
         if (!el) throw new Error(`missing section ${sectionId}`)
