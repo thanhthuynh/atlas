@@ -50,6 +50,8 @@ for (const width of WIDTHS) {
             if (rects.length === 0) continue
 
             const style = getComputedStyle(node.parentElement)
+            // Text that only holds room for a longer version of itself.
+            if (style.visibility === 'hidden') continue
             const size = parseFloat(style.fontSize)
             const floor = style.fontFamily.includes('Hanken') ? sentenceFloor : labelFloor
             if (size < floor) tooSmall.push(`${plate}: "${text}" at ${size}px`)

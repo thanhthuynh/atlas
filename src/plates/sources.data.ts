@@ -251,6 +251,35 @@ export const PLATE_RECORDS = {
       },
     ],
   },
+  'plate-vii': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'Effective harnesses for long-running agents',
+        from: 'Anthropic, 2025',
+        url: 'https://www.anthropic.com/research/effective-harnesses-for-long-running-agents',
+        backs: 'Fresh sessions, a list, notes, and one feature at a time',
+      },
+      {
+        title: 'Harness design for long-running application development',
+        from: 'Anthropic, 2026',
+        url: 'https://www.anthropic.com/research/harness-design-long-running-apps',
+        backs: 'When a newer model no longer needs a fresh start',
+      },
+      {
+        title: 'Loop engineering: Getting started with loops',
+        from: 'Anthropic, 2026',
+        url: 'https://claude.com/blog/getting-started-with-loops',
+        backs: 'What starts a loop, what stops it, and the name',
+      },
+      {
+        title: 'Keep Claude working toward a goal',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/goal',
+        backs: 'The parts of a goal, and the model that judges it',
+      },
+    ],
+  },
 } satisfies Partial<Record<SectionId, PlateRecord>>
 
 /** A plate with a review on record. */

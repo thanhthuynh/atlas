@@ -15,12 +15,20 @@ interface RouteDiagramProps {
   routes: ReadonlyArray<Route>
   /** The legs a reader has just stepped along: they light up one after another. */
   trail?: ReadonlyArray<Leg>
+  /** Laps a reader has set off so far: each new one sends a light once round the routes, in order. */
+  lap?: number
   /** Layout classes for the stations. */
   className: string
   children: ReactNode
 }
 
-export function RouteDiagram({ routes, trail = [], className, children }: RouteDiagramProps) {
+export function RouteDiagram({
+  routes,
+  trail = [],
+  lap = 0,
+  className,
+  children,
+}: RouteDiagramProps) {
   const frameRef = useRef<HTMLDivElement>(null)
   const [paths, setPaths] = useState<ReadonlyArray<string>>([])
   const markerId = useId()
@@ -102,6 +110,13 @@ export function RouteDiagram({ routes, trail = [], className, children }: RouteD
             style={{ '--leg': i } as CSSProperties}
           />
         ))}
+        {lap > 0 && (
+          <g key={lap} fill="none" strokeWidth="2.6" className="lap stroke-gold">
+            {paths.map((d, i) => (
+              <path key={i} d={d} pathLength={1} style={{ '--leg': i } as CSSProperties} />
+            ))}
+          </g>
+        )}
       </svg>
       {children}
     </div>

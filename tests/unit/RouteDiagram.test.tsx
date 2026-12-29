@@ -13,9 +13,9 @@ let layout: Record<string, [left: number, top: number, width: number, height: nu
 let resize: () => void
 let disconnect: ReturnType<typeof vi.fn>
 
-function Diagram({ trail }: { trail?: Leg[] }) {
+function Diagram(props: { trail?: Leg[]; lap?: number }) {
   return (
-    <RouteDiagram routes={ROUTES} {...(trail && { trail })} className="grid">
+    <RouteDiagram routes={ROUTES} {...props} className="grid">
       <div data-station="a">A</div>
       <div data-station="b">B</div>
     </RouteDiagram>
@@ -86,6 +86,23 @@ describe('RouteDiagram', () => {
       '0',
       '1',
     ])
+  })
+
+  it('starts the light again for each new lap, and has none before the first', () => {
+    const { container, rerender } = render(<Diagram lap={0} />)
+    const light = () => container.querySelector('.lap')
+    expect(light()).toBeNull()
+
+    rerender(<Diagram lap={1} />)
+    const first = light()
+    expect(Array.from(first?.children ?? []).map((el) => el.getAttribute('d'))).toEqual(
+      drawn(container),
+    )
+
+    rerender(<Diagram lap={1} />)
+    expect(light()).toBe(first)
+    rerender(<Diagram lap={2} />)
+    expect(light()).not.toBe(first)
   })
 
   it('gives every diagram on the page its own arrowheads', () => {
