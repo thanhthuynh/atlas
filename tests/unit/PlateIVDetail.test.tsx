@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { PlateIVDetail } from '@/plates/PlateIVDetail'
 
@@ -11,6 +11,8 @@ function topPSlider(): HTMLInputElement {
 }
 
 describe('PlateIVDetail — The Passage, Sounded', () => {
+  afterEach(() => vi.restoreAllMocks())
+
   it('renders the canonical title row, lede, and worked-example footer', () => {
     render(<PlateIVDetail />)
     expect(screen.getByText('PLATE IV · DETAIL')).toBeInTheDocument()
@@ -127,6 +129,19 @@ describe('PlateIVDetail — The Passage, Sounded', () => {
     expect(screen.getAllByText('1 tokens in nucleus (top-p)')).toHaveLength(2)
     fireEvent.change(topPSlider(), { target: { value: '0.65' } })
     expect(screen.getAllByText('2 tokens in nucleus (top-p)')).toHaveLength(2)
+  })
+
+  it('draws a real token and lets the output follow it', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.8)
+    render(<PlateIVDetail />)
+    fireEvent.click(screen.getByRole('button', { name: 'DRAW TOKEN' }))
+    expect(screen.getByText('→ drawn: "The"')).toBeInTheDocument()
+    expect(screen.getByText(/The token is the basic unit of text/)).toBeInTheDocument()
+    expect(screen.getByText('last draws · "The"')).toBeInTheDocument()
+    // Greedy ignores the draw and clears the history.
+    fireEvent.click(screen.getByRole('button', { name: 'GREEDY' }))
+    expect(screen.getByText('→ drawn: "A"')).toBeInTheDocument()
+    expect(screen.queryByText(/last draws/)).not.toBeInTheDocument()
   })
 
   it('switches to greedy decode and back to sampling', () => {

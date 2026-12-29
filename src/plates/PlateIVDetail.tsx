@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
 import { PlateSheet, PlateTitleRow, PlateFooter } from '@/components/PlateSheet'
-import { computeNextToken } from '@/plates/nextToken'
+import { computeNextToken, drawToken } from '@/plates/nextToken'
 import type { Decoding, NextTokenResult } from '@/plates/nextToken'
 
 /**
@@ -9,7 +9,8 @@ import type { Decoding, NextTokenResult } from '@/plates/nextToken'
  *
  * The inference passage run with a real prompt ("What is a token?") across
  * seven positioned cards on a 1088×586 canvas, joined by one dashed gold
- * polyline. The temperature / top-p / decode controls live-recompute the
+ * polyline (cards are opaque so the route never runs through their text). The
+ * temperature / top-p / decode controls live-recompute the
  * Prediction and Sampling cards via the pure `computeNextToken` math.
  * Recreated 1:1 from the design reference.
  */
@@ -70,6 +71,19 @@ const ATTENTION_ROWS: ReadonlyArray<{ label: string; cells: ReadonlyArray<string
   { label: '?', cells: ['bg-gold/23', 'bg-gold/23', 'bg-gold/23', 'bg-gold/36', 'bg-gold/45'] },
 ]
 
+// How the answer might continue from each first token — illustrative, not model output
+const CONTINUATIONS: Readonly<Record<string, string>> = {
+  '"A"': 'A token is the smallest unit of text a model reads — about four characters of English.',
+  '"The"': 'The token is the basic unit of text a model reads — often a word, or part of one.',
+  '"In"': 'In a language model, a token is a small chunk of text — a word, or a piece of one.',
+  '"Each"': 'Each token is a small chunk of text — a whole word, or part of a longer one.',
+  '"Tokens"': 'Tokens are the small chunks of text a model reads — words, or pieces of words.',
+  '"Think"': 'Think of a token as a small chunk of text — a whole word, or part of one.',
+}
+
+/** How many recent draws the Sampling card lists. */
+const DRAW_HISTORY = 6
+
 interface DetailCardProps {
   station: string
   name: string
@@ -83,7 +97,7 @@ interface DetailCardProps {
 function DetailCard({ station, name, placement, terminus = false, children }: DetailCardProps) {
   return (
     <div
-      className={`absolute z-[1] overflow-hidden rounded-[3px] border border-gold/22 bg-panel/40 px-[16px] py-[14px] ${placement}`}
+      className={`absolute z-[1] overflow-hidden rounded-[3px] border border-gold/22 bg-[color-mix(in_srgb,var(--color-panel)_40%,var(--color-sheet))] px-[16px] py-[14px] ${placement}`}
     >
       <div className="mb-[9px] flex items-center gap-[9px]">
         <span
@@ -164,15 +178,35 @@ export function PlateIVDetail() {
   const [topP, setTopP] = useState(0.95)
   const [decoding, setDecoding] = useState<Decoding>('Sampling')
 
+  // Uniform draw in [0, 1). Starts at 0 — the likeliest token — so first paint
+  // is deterministic; DRAW replaces it.
+  const [draw, setDraw] = useState(0)
+  const [history, setHistory] = useState<ReadonlyArray<string>>([])
+
   const result = computeNextToken(temperature, topP, decoding)
+  const drawnTok = drawToken(result.rows, draw)
+
+  const handleDraw = () => {
+    const next = Math.random()
+    setDraw(next)
+    setHistory((prev) => [...prev, drawToken(result.rows, next)].slice(-DRAW_HISTORY))
+  }
+  const handleDecoding = (mode: Decoding) => {
+    setDecoding(mode)
+    setHistory([])
+  }
 
   const handleTemperature = (event: ChangeEvent<HTMLInputElement>) => {
     const next = Number(event.target.value)
-    if (Number.isFinite(next)) setTemperature(next)
+    if (!Number.isFinite(next)) return
+    setTemperature(next)
+    setHistory([])
   }
   const handleTopP = (event: ChangeEvent<HTMLInputElement>) => {
     const next = Number(event.target.value)
-    if (Number.isFinite(next)) setTopP(next)
+    if (!Number.isFinite(next)) return
+    setTopP(next)
+    setHistory([])
   }
 
   return (
@@ -188,7 +222,7 @@ export function PlateIVDetail() {
         One prompt — <span className="text-ink-bright italic">“What is a token?”</span> — charted
         across all seven stations at once. Tune <span className="text-ink-bright">temperature</span>
         , <span className="text-ink-bright">top-p</span>, and{' '}
-        <span className="text-ink-bright">decoding</span> to watch stations 05–06 respond.
+        <span className="text-ink-bright">decoding</span> to watch stations 05–07 respond.
       </p>
 
       <div className="mb-[12px] flex items-center justify-center gap-[30px]">
@@ -232,8 +266,8 @@ export function PlateIVDetail() {
           <span className="font-mono text-[10px] font-medium tracking-[.14em] text-ink-muted">
             DECODE
           </span>
-          <DecodeChip mode="Sampling" current={decoding} onSelect={setDecoding} />
-          <DecodeChip mode="Greedy" current={decoding} onSelect={setDecoding} />
+          <DecodeChip mode="Sampling" current={decoding} onSelect={handleDecoding} />
+          <DecodeChip mode="Greedy" current={decoding} onSelect={handleDecoding} />
         </div>
       </div>
 
@@ -345,11 +379,23 @@ export function PlateIVDetail() {
           name="Sampling"
           placement="left-0 top-[470px] h-[116px] w-[430px]"
         >
+          <button
+            type="button"
+            onClick={handleDraw}
+            className="absolute top-[12px] right-[14px] cursor-pointer rounded-[2px] border border-gold px-[11px] py-[5px] font-mono text-[10px] font-medium tracking-[.1em] text-gold"
+          >
+            DRAW TOKEN
+          </button>
           <div className="font-mono text-[13px] font-medium text-ink-bright">
             {`T = ${result.tempStr} \u00A0 top-p = ${result.topPStr} \u00A0 `}
-            <span className="text-gold">{`→ drawn: ${result.drawnTok}`}</span>
+            <span className="text-gold" role="status">{`→ drawn: ${drawnTok}`}</span>
           </div>
           <div className="mt-[6px] font-mono text-[10px] text-ink-muted">{result.nucleusNote}</div>
+          {history.length > 0 && (
+            <div className="mt-[4px] font-mono text-[10px] text-ink-soft">
+              {`last draws · ${history.join(' ')}`}
+            </div>
+          )}
         </DetailCard>
 
         <DetailCard
@@ -360,12 +406,10 @@ export function PlateIVDetail() {
         >
           <div className="flex items-center gap-[16px]">
             <div className="flex-1 border-l-2 border-gold pl-[13px] font-body text-[14px] leading-[1.45] text-ink-bright">
-              {
-                '"A token is the smallest unit of text a model reads — about four characters of English."'
-              }
+              {`"${CONTINUATIONS[drawnTok] ?? ''}"`}
             </div>
             <div className="flex-none text-right">
-              <div className="font-mono text-[12px] font-medium text-gold">{result.drawnTok}</div>
+              <div className="font-mono text-[12px] font-medium text-gold">{drawnTok}</div>
               <div className="font-mono text-[9px] text-ink-muted">first token · 84 t/s</div>
             </div>
           </div>

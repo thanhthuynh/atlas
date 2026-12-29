@@ -26,6 +26,18 @@ describe('PlateIII', () => {
     expect(svg?.querySelectorAll('circle')).toHaveLength(9)
   })
 
+  it('draws documents farther from the query as similarity falls', () => {
+    const { container } = render(<PlateIII />)
+    const docs = Array.from(container.querySelectorAll('circle[data-score]')).map((el) => ({
+      score: Number(el.getAttribute('data-score')),
+      distance: Math.hypot(Number(el.getAttribute('cx')) - 90, Number(el.getAttribute('cy')) - 180),
+    }))
+    expect(docs).toHaveLength(7)
+    const byScore = [...docs].sort((a, b) => b.score - a.score)
+    const distances = byScore.map((doc) => doc.distance)
+    expect(distances).toEqual([...distances].sort((a, b) => a - b))
+  })
+
   it('labels the query, near docs, and far docs verbatim', () => {
     render(<PlateIII />)
     expect(screen.getByText('QUERY')).toBeInTheDocument()

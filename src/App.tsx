@@ -116,7 +116,7 @@ export function Site() {
 
   return (
     <AtlasNavProvider value={nav}>
-      <div className="flex min-h-screen items-start justify-center px-[24px] pb-[140px]">
+      <div className="flex min-h-screen items-start justify-center px-[8px] pb-[140px] min-[640px]:px-[24px]">
         <a className="skip-link" href="#/home">
           Skip to content
         </a>

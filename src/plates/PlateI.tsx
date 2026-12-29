@@ -10,8 +10,10 @@ const reservedHatch = {
 interface WindowSegment {
   name: string
   tokens: string
-  /** Flex basis utility — segment width as a share of the 128K window. */
-  basis: string
+  /** Segment size in thousands of tokens; the bar is drawn to this scale. */
+  size: number
+  /** Label centre, % of bar width — nudged apart where segments are slivers. */
+  labelX: number
   /** Bar fill utility classes; empty for the hatched Reserved segment. */
   fill: string
   hatch?: boolean
@@ -25,59 +27,78 @@ const SEGMENTS: WindowSegment[] = [
   {
     name: 'System',
     tokens: '0.4K',
-    basis: 'flex-[0_0_10%]',
+    size: 0.4,
+    labelX: 4,
     fill: 'bg-gold',
     countClass: 'text-gold',
     nameClass: 'text-ink-bright',
-    leaderClass: 'bg-gold/45',
+    leaderClass: 'stroke-gold/45',
   },
   {
     name: 'Retrieved',
     tokens: '1.2K',
-    basis: 'flex-[0_0_13%]',
+    size: 1.2,
+    labelX: 15,
     fill: 'bg-blue',
     countClass: 'text-blue',
     nameClass: 'text-ink-bright',
-    leaderClass: 'bg-gold/45',
+    leaderClass: 'stroke-gold/45',
   },
   {
     name: 'Conversation',
     tokens: '73K',
-    basis: 'flex-[0_0_39%]',
+    size: 73,
+    labelX: 29.8,
     fill: 'bg-gold/50',
     countClass: 'text-gold',
     nameClass: 'text-ink-bright',
-    leaderClass: 'bg-gold/45',
+    leaderClass: 'stroke-gold/45',
   },
   {
     name: 'Input',
     tokens: '0.2K',
-    basis: 'flex-[0_0_8%]',
+    size: 0.2,
+    labelX: 53,
     fill: 'bg-ink-bright',
     countClass: 'text-ink-bright',
     nameClass: 'text-ink-bright',
-    leaderClass: 'bg-gold/45',
+    leaderClass: 'stroke-gold/45',
   },
   {
     name: 'Reserved',
     tokens: '4K',
-    basis: 'flex-[0_0_12%]',
+    size: 4,
+    labelX: 65,
     fill: '',
     hatch: true,
     countClass: 'text-gold',
     nameClass: 'text-ink-bright',
-    leaderClass: 'bg-gold/45',
+    leaderClass: 'stroke-gold/45',
   },
   {
     name: 'Open',
     tokens: '49K',
-    basis: 'flex-[0_0_18%]',
+    size: 49.2,
+    labelX: 80.8,
     fill: 'bg-gold/6',
     countClass: 'text-ink-faint',
     nameClass: 'text-ink-muted',
-    leaderClass: 'bg-gold/25',
+    leaderClass: 'stroke-gold/25',
   },
 ]
+
+/** Window size in thousands of tokens; the segments above sum to it. */
+const WINDOW_SIZE = 128
+
+/** Segment width and centre as percentages of the bar, true to the axis. */
+const SCALED_SEGMENTS = SEGMENTS.map((seg, i) => {
+  const start = SEGMENTS.slice(0, i).reduce((sum, s) => sum + s.size, 0)
+  return {
+    ...seg,
+    width: (seg.size / WINDOW_SIZE) * 100,
+    centre: ((start + seg.size / 2) / WINDOW_SIZE) * 100,
+  }
+})
 
 interface Note {
   heading: string
@@ -126,21 +147,36 @@ export function PlateI() {
           aria-hidden="true"
           className="flex h-[78px] overflow-hidden rounded-[2px] border border-gold/45"
         >
-          {SEGMENTS.map((seg, i) => (
+          {SCALED_SEGMENTS.map((seg) => (
             <div
               key={seg.name}
-              className={`${seg.basis} ${seg.fill} ${
-                i < SEGMENTS.length - 1 ? 'border-r border-sheet' : ''
-              }`}
-              style={seg.hatch ? reservedHatch : undefined}
+              className={`flex-none ${seg.fill}`}
+              style={{ width: `${seg.width}%`, ...(seg.hatch ? reservedHatch : {}) }}
             />
           ))}
         </div>
 
-        <div className="flex">
-          {SEGMENTS.map((seg) => (
-            <div key={seg.name} className={`${seg.basis} px-[4px] text-center`}>
-              <div className={`mx-auto mb-[8px] h-[12px] w-px ${seg.leaderClass}`} />
+        {/* Leaders fan out from each true-scale segment to a readable label. */}
+        <svg aria-hidden="true" className="h-[34px] w-full overflow-visible">
+          {SCALED_SEGMENTS.map((seg) => (
+            <line
+              key={seg.name}
+              x1={`${seg.centre}%`}
+              y1="0"
+              x2={`${seg.labelX}%`}
+              y2="30"
+              strokeWidth="1"
+              className={seg.leaderClass}
+            />
+          ))}
+        </svg>
+        <div className="relative h-[40px]">
+          {SCALED_SEGMENTS.map((seg) => (
+            <div
+              key={seg.name}
+              className="absolute top-0 -translate-x-1/2 text-center"
+              style={{ left: `${seg.labelX}%` }}
+            >
               <div className={`font-mono text-[11px] font-medium ${seg.countClass}`}>
                 {seg.tokens}
               </div>
@@ -149,10 +185,6 @@ export function PlateI() {
               </div>
             </div>
           ))}
-        </div>
-
-        <div className="mt-[26px] flex items-center gap-[10px] pl-[82%]">
-          <div className="flex-1 border-t border-dashed border-gold/40" />
         </div>
       </div>
 
@@ -169,7 +201,7 @@ export function PlateI() {
 
       <PlateFooter
         left="SURVEYED MMXXVI · THE ATLAS"
-        right="1 SQUARE = 1,024 TOKENS"
+        right="BAR DRAWN TO SCALE · 128K TOKENS"
         className="mt-[20px]"
       />
     </PlateSheet>

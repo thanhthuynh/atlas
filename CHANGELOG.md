@@ -6,6 +6,15 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-29] — Revamp phase 1: repairs
+
+- **Fixed** phones and tablets: the left side of every plate was cut off and unreachable (198px at a 390px viewport). `useScaleToFit` read `window.innerWidth`, which mobile browsers inflate to cover the overflowing unscaled stage; it now reads the layout viewport's `clientWidth`, before first paint. Phones also get a narrower page gutter. An e2e test asserts all 11 sections fit at 390px and 768px.
+- **Fixed** Plate I: the context bar is drawn true to its 128K axis (System was 0.4K but filled 10% of the bar), with leader lines out to the labels. The footer's false `1 SQUARE = 1,024 TOKENS` scale is replaced.
+- **Fixed** Plate III: distance from the query now rises as similarity falls for every document, as the caption says (doc-07 at 0.87 was drawn farther out than doc-22 at 0.84). Unit-tested.
+- **Changed** Plate IV·Detail: sampling is real. DRAW TOKEN picks from the renormalized nucleus and the output sentence follows the pick; before, the "drawn" token was always the likeliest one. Station cards are opaque so the route line no longer crosses their text.
+- **Added** a 1200×630 social preview image (`public/og.png`) and its Open Graph / Twitter tags.
+- **Security** non-breaking `npm audit fix` plus React 19.3. The remaining advisories are all in dev tooling and need the Vitest and jsdom major upgrades planned for phase 5.
+
 ## [2026-07-08] — Design-handoff visual fixes (Plates VI · VII · Colophon) + README showcase
 
 Four-point correction pass against the updated design reference (screens 08/09/11), one commit per fix, followed by a public-facing README overhaul.

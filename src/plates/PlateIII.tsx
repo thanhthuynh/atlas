@@ -23,9 +23,33 @@ const RETRIEVED: RetrievedDoc[] = [
 // Steps 01–04 of the retrieval pipeline; 05 is the gold terminus rendered apart.
 const PIPELINE_STEPS = ['EMBED QUERY', 'SEARCH STORE', 'RANK BY DISTANCE', 'TAKE TOP-3']
 
+/** The query's position on the 760×360 survey. */
+const QUERY = { x: 90, y: 180 } as const
+
+interface SurveyedDoc {
+  /** Set for the retrieved top-3 only. */
+  id?: string
+  score: string
+  x: number
+  y: number
+  labelAt: string
+}
+
+// The plate says nearness is similarity, so distance from QUERY must rise as
+// the score falls (unit-tested).
+// illustrative — design-reference values, not measured
+const SURVEYED_DOCS: SurveyedDoc[] = [
+  { id: 'doc-14', score: '0.91', x: 150, y: 80, labelAt: 'top-[54px] left-[165px]' },
+  { id: 'doc-07', score: '0.87', x: 225, y: 150, labelAt: 'top-[132px] left-[240px]' },
+  { id: 'doc-22', score: '0.84', x: 240, y: 290, labelAt: 'top-[296px] left-[255px]' },
+  { score: '0.52', x: 430, y: 70, labelAt: 'top-[50px] left-[444px]' },
+  { score: '0.47', x: 540, y: 250, labelAt: 'top-[230px] left-[554px]' },
+  { score: '0.41', x: 650, y: 130, labelAt: 'top-[110px] left-[664px]' },
+  { score: '0.33', x: 700, y: 305, labelAt: 'top-[318px] left-[648px]' },
+]
+
 /**
- * The 760×360 vector-space survey. Geometry is copied 1:1 from the design
- * reference; colors reference theme tokens via CSS variables.
+ * The 760×360 vector-space survey. Colors reference theme tokens via CSS variables.
  */
 function VectorSpacePanel() {
   return (
@@ -39,49 +63,23 @@ function VectorSpacePanel() {
         aria-hidden="true"
         className="absolute inset-0 h-full w-full"
       >
-        <line x1="90" y1="180" x2="150" y2="80" stroke="var(--color-gold)" strokeWidth="1.5" />
-        <line x1="90" y1="180" x2="240" y2="290" stroke="var(--color-gold)" strokeWidth="1.5" />
-        <line x1="90" y1="180" x2="200" y2="150" stroke="var(--color-gold)" strokeWidth="1.5" />
-        <line
-          x1="90"
-          y1="180"
-          x2="430"
-          y2="70"
-          stroke="var(--color-ink-dim)"
-          strokeWidth="1"
-          strokeDasharray="2 6"
-          opacity="0.6"
-        />
-        <line
-          x1="90"
-          y1="180"
-          x2="540"
-          y2="250"
-          stroke="var(--color-ink-dim)"
-          strokeWidth="1"
-          strokeDasharray="2 6"
-          opacity="0.6"
-        />
-        <line
-          x1="90"
-          y1="180"
-          x2="650"
-          y2="130"
-          stroke="var(--color-ink-dim)"
-          strokeWidth="1"
-          strokeDasharray="2 6"
-          opacity="0.6"
-        />
-        <line
-          x1="90"
-          y1="180"
-          x2="700"
-          y2="305"
-          stroke="var(--color-ink-dim)"
-          strokeWidth="1"
-          strokeDasharray="2 6"
-          opacity="0.6"
-        />
+        {SURVEYED_DOCS.map((doc) => (
+          <line
+            key={doc.score}
+            x1={QUERY.x}
+            y1={QUERY.y}
+            x2={doc.x}
+            y2={doc.y}
+            {...(doc.id
+              ? { stroke: 'var(--color-gold)', strokeWidth: '1.5' }
+              : {
+                  stroke: 'var(--color-ink-dim)',
+                  strokeWidth: '1',
+                  strokeDasharray: '2 6',
+                  opacity: '0.6',
+                })}
+          />
+        ))}
         <circle
           cx="90"
           cy="180"
@@ -99,66 +97,36 @@ function VectorSpacePanel() {
           strokeWidth="1"
           opacity="0.4"
         />
-        <circle cx="150" cy="80" r="7" fill="var(--color-gold)" />
-        <circle cx="240" cy="290" r="7" fill="var(--color-gold)" />
-        <circle cx="200" cy="150" r="7" fill="var(--color-gold)" />
-        <circle
-          cx="430"
-          cy="70"
-          r="6"
-          fill="var(--color-sheet)"
-          stroke="var(--color-ink-dim)"
-          strokeWidth="1.5"
-        />
-        <circle
-          cx="540"
-          cy="250"
-          r="6"
-          fill="var(--color-sheet)"
-          stroke="var(--color-ink-dim)"
-          strokeWidth="1.5"
-        />
-        <circle
-          cx="650"
-          cy="130"
-          r="6"
-          fill="var(--color-sheet)"
-          stroke="var(--color-ink-dim)"
-          strokeWidth="1.5"
-        />
-        <circle
-          cx="700"
-          cy="305"
-          r="6"
-          fill="var(--color-sheet)"
-          stroke="var(--color-ink-dim)"
-          strokeWidth="1.5"
-        />
+        {SURVEYED_DOCS.map((doc) => (
+          <circle
+            key={doc.score}
+            data-score={doc.score}
+            cx={doc.x}
+            cy={doc.y}
+            {...(doc.id
+              ? { r: '7', fill: 'var(--color-gold)' }
+              : {
+                  r: '6',
+                  fill: 'var(--color-sheet)',
+                  stroke: 'var(--color-ink-dim)',
+                  strokeWidth: '1.5',
+                })}
+          />
+        ))}
       </svg>
       <div className="absolute top-[198px] left-[40px] font-mono text-[10px] font-medium tracking-[.1em] text-gold">
         QUERY
       </div>
-      <div className="absolute top-[54px] left-[165px] font-mono text-[11px] font-medium text-gold">
-        doc-14 · 0.91
-      </div>
-      <div className="absolute top-[132px] left-[215px] font-mono text-[11px] font-medium text-gold">
-        doc-22 · 0.84
-      </div>
-      <div className="absolute top-[296px] left-[255px] font-mono text-[11px] font-medium text-gold">
-        doc-07 · 0.87
-      </div>
-      <div className="absolute top-[50px] left-[444px] font-mono text-[11px] text-ink-faint">
-        0.52
-      </div>
-      <div className="absolute top-[230px] left-[554px] font-mono text-[11px] text-ink-faint">
-        0.47
-      </div>
-      <div className="absolute top-[110px] left-[664px] font-mono text-[11px] text-ink-faint">
-        0.41
-      </div>
-      <div className="absolute top-[318px] left-[648px] font-mono text-[11px] text-ink-faint">
-        0.33
-      </div>
+      {SURVEYED_DOCS.map((doc) => (
+        <div
+          key={doc.score}
+          className={`absolute font-mono text-[11px] ${doc.labelAt} ${
+            doc.id ? 'font-medium text-gold' : 'text-ink-faint'
+          }`}
+        >
+          {doc.id ? `${doc.id} · ${doc.score}` : doc.score}
+        </div>
+      ))}
       <div className="absolute bottom-[10px] left-[14px] font-mono text-[10px] tracking-[.1em] text-ink-dim">
         VECTOR STORE · 12,400 DOCS
       </div>
