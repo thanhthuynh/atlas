@@ -40,8 +40,8 @@ export function StationList({ rowClassName, onNavigate }: StationListProps) {
               onClick={onNavigate}
               aria-current={on ? 'true' : undefined}
               className={`flex items-center gap-[10px] px-[2px] ${rowClassName}`}
-              data-umami-event="cta-rail-jump"
-              data-umami-event-scene={section.id}
+              data-track="cta-rail-jump"
+              data-track-scene={section.id}
             >
               <span
                 aria-hidden="true"

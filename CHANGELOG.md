@@ -6,6 +6,13 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-30] — Analytics move to PostHog
+
+- **Changed** analytics moves from Umami to PostHog, still without cookies or anything else kept in the browser. The seven named events keep their names and details. PostHog adds page views, clicks, heatmaps and page speed, and can run experiments.
+- **Changed** the code loads after the page has rendered, in a file of its own (89 KB compressed), and events from before then are sent with their own time. If it is blocked, the site works as before.
+- **Changed** click events are marked with `data-track` attributes, which don't name a vendor.
+- **Changed** the build reads `VITE_POSTHOG_PROJECT_TOKEN` in place of `VITE_UMAMI_WEBSITE_ID`. Without it, nothing loads and nothing is sent.
+
 ## [2026-12-30] — Revamp phase 5, part 4: every plate answers the reader
 
 - **Added** to Plate II: pick one of four moments in a session and read what the model has in front of it then. The chart of when each layer loads points to the same moment.

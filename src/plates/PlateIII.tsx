@@ -419,8 +419,8 @@ function LooksPanel({ step, onPick }: { step: number; onPick: (step: number) => 
               checked={i === step}
               onChange={() => onPick(i)}
               className="peer sr-only"
-              data-umami-event={CONTROL_EVENT}
-              data-umami-event-mode={`look ${i + 1}`}
+              data-track={CONTROL_EVENT}
+              data-track-mode={`look ${i + 1}`}
             />
             <span
               aria-hidden="true"

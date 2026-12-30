@@ -461,8 +461,8 @@ function Log() {
               aria-label={stop}
               aria-describedby={`${name}${stop}`}
               className="sr-only"
-              data-umami-event={CONTROL_EVENT}
-              data-umami-event-mode={stop.toLowerCase()}
+              data-track={CONTROL_EVENT}
+              data-track-mode={stop.toLowerCase()}
             />
             <span
               aria-hidden="true"

@@ -391,8 +391,8 @@ function CallLog({ release, step, onPick }: CallLogProps) {
               aria-label={`${i + 1}. ${name}`}
               aria-describedby={`${id}${i}`}
               className="sr-only"
-              data-umami-event={CONTROL_EVENT}
-              data-umami-event-mode={`step ${i + 1}`}
+              data-track={CONTROL_EVENT}
+              data-track-mode={`step ${i + 1}`}
             />
             <span
               aria-hidden="true"

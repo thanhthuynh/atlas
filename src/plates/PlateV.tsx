@@ -217,8 +217,8 @@ function RunLog({ step, onPick }: RunLogProps) {
                     checked={value === step}
                     onChange={() => onPick(value)}
                     className="peer sr-only"
-                    data-umami-event={CONTROL_EVENT}
-                    data-umami-event-mode={`step ${value + 1}`}
+                    data-track={CONTROL_EVENT}
+                    data-track-mode={`step ${value + 1}`}
                   />
                   <span
                     aria-hidden="true"

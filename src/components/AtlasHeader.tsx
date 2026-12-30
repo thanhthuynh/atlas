@@ -46,8 +46,8 @@ export function AtlasHeader() {
               to={to}
               aria-current={activeKey === key ? 'true' : undefined}
               className={activeKey === key ? 'text-gold' : 'text-ink-nav'}
-              data-umami-event="cta-nav"
-              data-umami-event-target={key}
+              data-track="cta-nav"
+              data-track-target={key}
             >
               {label}
             </RouteLink>

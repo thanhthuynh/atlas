@@ -205,8 +205,8 @@ function FittingSwitch({ fitting: { id, name, gloss }, on, onSwitch }: FittingSw
         aria-label={name}
         aria-describedby={glossId}
         className="peer sr-only"
-        data-umami-event={CONTROL_EVENT}
-        data-umami-event-mode={name}
+        data-track={CONTROL_EVENT}
+        data-track-mode={name}
       />
       <span
         aria-hidden="true"

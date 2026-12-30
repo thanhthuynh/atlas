@@ -26,8 +26,8 @@ describe('Sounding', () => {
     const summary = details.querySelector('summary')
     expect(summary).toHaveTextContent('Read the sounding')
     expect(summary).toHaveTextContent('What it costs.')
-    expect(summary).toHaveAttribute('data-umami-event', 'cta-sounding')
-    expect(summary).toHaveAttribute('data-umami-event-plate', 'plate-iii')
+    expect(summary).toHaveAttribute('data-track', 'cta-sounding')
+    expect(summary).toHaveAttribute('data-track-plate', 'plate-iii')
   })
 
   it('drops through the four depths in order', () => {

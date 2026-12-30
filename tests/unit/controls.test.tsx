@@ -55,8 +55,8 @@ describe('ChipGroup', () => {
     const high = screen.getByRole('radio', { name: 'HIGH' })
     fireEvent.click(high)
     expect(onChange).toHaveBeenCalledWith('high')
-    expect(high).toHaveAttribute('data-umami-event', 'cta-plate-control')
-    expect(high).toHaveAttribute('data-umami-event-mode', 'high')
+    expect(high).toHaveAttribute('data-track', 'cta-plate-control')
+    expect(high).toHaveAttribute('data-track-mode', 'high')
   })
 })
 

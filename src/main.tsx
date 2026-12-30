@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { startAnalytics } from '@/analytics/track'
 import { Site } from './App'
 import './index.css'
 
@@ -20,4 +21,5 @@ if (!import.meta.env.VITEST) {
       <Site />
     </StrictMode>,
   )
+  void startAnalytics()
 }
