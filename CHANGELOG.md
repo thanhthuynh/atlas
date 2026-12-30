@@ -6,9 +6,10 @@ PR numbers are canonical.
 
 ---
 
-## [2026-12-30] — The repository is called atlas
+## [2026-12-30] — The repository is called atlas, and the site has a new address
 
 - **Changed** the GitHub repository moves from `llm-visualization` to `atlas`, and every link to it follows: the README, Plate XII and its sources, this changelog and `package.json`. GitHub forwards the old links.
+- **Changed** the site's address moves from `llm-visualization.pages.dev` to `the-llm-atlas.pages.dev`, in the README, `package.json` and the page's sharing tags.
 
 ## [2026-12-30] — Revamp phase 5, part 4: every plate answers the reader
 

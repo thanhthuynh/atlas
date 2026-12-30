@@ -3,7 +3,7 @@
 <p align="center"><em>From the boundaries of a context window to agents that ship real work:<br>the whole territory of a modern LLM, charted as one map.</em></p>
 
 <p align="center">
-  <a href="https://llm-visualization.pages.dev"><strong>Explore the live site →</strong></a>
+  <a href="https://the-llm-atlas.pages.dev"><strong>Explore the live site →</strong></a>
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
   <img alt="Tested with Playwright and axe" src="https://img.shields.io/badge/tested-Playwright%20%2B%20axe-d8a657">
 </p>
 
-[![The Atlas home chart — three stretches of coast, one for each volume, with the twelve plates as ports and a suggested route lit in gold](docs/screens/home.png)](https://llm-visualization.pages.dev)
+[![The Atlas home chart — three stretches of coast, one for each volume, with the twelve plates as ports and a suggested route lit in gold](docs/screens/home.png)](https://the-llm-atlas.pages.dev)
 
 **The Atlas** is a single-page, nautical-chart-themed explainer of LLM internals. It treats a language model as territory to be surveyed: every concept is a numbered chart plate, every process a route, every budget a sounding taken in tokens. One continuously scrolling page that restacks from desktop to phone, with a station rail (a menu on small screens), hash deep-links (`#/plate-iv`), keyboard paging (`←`/`k`, `→`/`j`), and per-plate entrance animations that fully stand down under `prefers-reduced-motion`. Dark only — dark is the design.
 

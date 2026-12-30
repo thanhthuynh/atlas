@@ -16,7 +16,7 @@
     "attention",
     "gpt"
   ],
-  "homepage": "https://llm-visualization.pages.dev",
+  "homepage": "https://the-llm-atlas.pages.dev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/thanhthuynh/atlas.git"
