@@ -44,7 +44,8 @@ The math is real too: Plate IV·Detail runs an exact softmax with temperature sc
 | VIII | *The Five Crossings* | Workflow patterns — one job crossing by chain, routing, parallel lanes, a lead with workers, or a review loop, and when each one fits |
 | IX | *The Harbor* | Protocols — one tool call out to a server and back over MCP, before and after its July 2026 release, with A2A beside it |
 | X | *The Chandlery* | Add-ons — project file, MCP server, subagent, hook and skill, what each puts in the window and when, and four of them packed as one plugin |
-| App. | *Gazetteer of Terms* | 49 terms in five groups, with search; each links to its plate, or to a source when no plate draws it |
+| XI | *The Fleet* | Orchestration — a script that sends out 48 agents, has others check what they find, and hands back one report |
+| App. | *Gazetteer of Terms* | 51 terms in five groups, with search; each links to its plate, or to a source when no plate draws it |
 | 00 | *About the Atlas* | Colophon and how to read these charts |
 
 ### Plate I — two windows, one scale

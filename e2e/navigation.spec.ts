@@ -55,9 +55,14 @@ test.describe('navigation shell', () => {
   test('the station rail hides below 1100px viewports', async ({ page }) => {
     await page.setViewportSize({ width: 900, height: 800 })
     await page.goto('/')
-    await expect(page.locator('nav[aria-label="Stations"]')).toBeHidden()
+    const rail = page.locator('nav[aria-label="Stations"]')
+    await expect(rail).toBeHidden()
     await page.setViewportSize({ width: 1280, height: 800 })
-    await expect(page.locator('nav[aria-label="Stations"]')).toBeVisible()
+    await expect(rail).toBeVisible()
+
+    // It has room for every name.
+    await page.evaluate(() => document.fonts.ready)
+    expect(await rail.evaluate((nav) => nav.scrollWidth - nav.clientWidth)).toBe(0)
   })
 
   test('deep link lands in the same place when the web fonts arrive late', async ({ page }) => {

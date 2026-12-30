@@ -7,14 +7,17 @@ import { expect, type Locator, type Page } from '@playwright/test'
  */
 type Walk = (plate: Locator, look: () => Promise<void>) => Promise<void>
 
+/** One set of radio buttons, each with a drawing of its own. */
+const pickEach: Walk = async (plate, look) => {
+  for (const option of await plate.locator('label').all()) {
+    await option.click()
+    await expect(option.getByRole('radio')).toBeChecked()
+    await look()
+  }
+}
+
 const WALKS = {
-  'plate-viii': async (plate, look) => {
-    for (const crossing of await plate.locator('label').all()) {
-      await crossing.click()
-      await expect(crossing.getByRole('radio')).toBeChecked()
-      await look()
-    }
-  },
+  'plate-viii': pickEach,
 
   'plate-ix': async (plate, look) => {
     for (const release of ['NOV 2025', 'JULY 2026']) {
@@ -39,6 +42,8 @@ const WALKS = {
       await addOn.click()
     }
   },
+
+  'plate-xi': pickEach,
 } satisfies Record<string, Walk>
 
 export type SwappingPlate = keyof typeof WALKS

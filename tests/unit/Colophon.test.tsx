@@ -27,6 +27,7 @@ const EDITION_LINKS: ReadonlyArray<[string, string]> = [
   ['PL. VIII The Five Crossings', '#/plate-viii'],
   ['PL. IX The Harbor', '#/plate-ix'],
   ['PL. X The Chandlery', '#/plate-x'],
+  ['PL. XI The Fleet', '#/plate-xi'],
   ['APP. Gazetteer of Terms', '#/gazetteer'],
 ]
 

@@ -6,6 +6,14 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-30] — Revamp phase 4, part 4: The Fleet
+
+- **Added** Plate XI, *The Fleet*. One question goes to 48 pages of an app. The model writes a script, the script sends an agent to each page, sends more to try to prove each finding wrong, and hands back one report. A control picks how many check each finding: none, one or three. The drawing then shows which findings are struck out, what gets through, and what the run costs beside what reaches the model's window.
+- **Added** below it: three things one long run gets wrong and what a script does about each, and who holds the plan in four ways of working: subagents, a skill, an agent team and a script.
+- **Added** its sounding: how Bun moved a million lines from Zig to Rust in eleven days and what still got through, when a script is the wrong tool, and seven sources. Dynamic workflow in the Gazetteer now points at the plate, with two new terms beside it: Fan-out and Orchestration.
+- **Changed** the Volume III band on Home into even columns.
+- **Tests** the control is worked by keyboard, by touch and with reduced motion, and the station rail must have room for every name.
+
 ## [2026-12-30] — Revamp phase 4, part 3: The Chandlery
 
 - **Added** Plate X, *The Chandlery*. One session makes five stops, and at each one a different add-on goes to work: a project file, an MCP server, a subagent, a hook and a skill. A gauge under them shows what each stop puts in the context window. Every add-on has a switch, and turning it off shows the session without it: with no subagent, the search happens in the main window and the total more than triples.

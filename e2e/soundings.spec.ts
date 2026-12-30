@@ -147,13 +147,37 @@ for (const motion of ['no-preference', 'reduce'] as const) {
   })
 }
 
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`arrow keys change how many check, with motion set to ${motion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion })
+    const plate = await openAt(page, 'plate-xi')
+    const height = (await plate.boundingBox())?.height
+    await plate.getByRole('radio', { name: 'THREE' }).focus()
+    await expect(plate.getByText('LINE 3 SENDS 42 MORE')).toBeVisible()
+
+    await page.keyboard.press('ArrowLeft')
+    await expect(plate.getByRole('radio', { name: 'ONE', exact: true })).toBeChecked()
+    await expect(plate.getByRole('status')).toContainText('so is a real hole: /exports')
+    await expect(plate.getByText('LINE 3 SENDS 14 MORE')).toBeVisible()
+    await expect(plate.getByText('7 pages to fix')).toBeVisible()
+    await expect(page).toHaveURL(/#\/plate-xi$/)
+    expect((await plate.boundingBox())?.height).toBe(height)
+
+    // A light runs out and home, unless the reader has asked for no motion.
+    const running = await plate
+      .locator('.lap path')
+      .evaluateAll((legs) => legs.flatMap((leg) => leg.getAnimations()).length)
+    expect(running).toBe(motion === 'reduce' ? 0 : 6)
+  })
+}
+
 test('typing in the gazetteer narrows it, and never pages the atlas', async ({ page }) => {
   const plate = await openAt(page, 'gazetteer')
   await plate.getByRole('searchbox').focus()
   // K and the arrows page the atlas anywhere else.
   await page.keyboard.type('hooks')
   await page.keyboard.press('ArrowRight')
-  await expect(plate.getByRole('status')).toHaveText('2 OF 49 TERMS')
+  await expect(plate.getByRole('status')).toHaveText('2 OF 51 TERMS')
   await expect(plate.getByRole('listitem')).toHaveCount(2)
   await expect(page).toHaveURL(/#\/gazetteer$/)
 })
@@ -227,10 +251,19 @@ test.describe('on a phone', () => {
     await expect(elsewhere).toBeHidden()
   })
 
+  test('a tap sends the findings through unchecked', async ({ page }) => {
+    const plate = await openAt(page, 'plate-xi')
+    await expect(plate.getByText('6 pages to fix')).toBeVisible()
+    await plate.getByText('NONE', { exact: true }).tap()
+    await expect(plate.getByText('LINE 3 SENDS NOBODY')).toBeVisible()
+    await expect(plate.getByText('14 pages to fix')).toBeVisible()
+    await expect(plate.getByText('5 are real. 9 are false alarms.')).toBeVisible()
+  })
+
   test('a tap picks one group of the gazetteer, and a search can leave it', async ({ page }) => {
     const plate = await openAt(page, 'gazetteer')
     await plate.getByRole('radiogroup').getByText('AGENTS').tap()
-    await expect(plate.getByRole('status')).toHaveText('12 OF 49 TERMS')
+    await expect(plate.getByRole('status')).toHaveText('12 OF 51 TERMS')
 
     await plate.getByRole('searchbox').fill('mcp')
     await plate.getByRole('button', { name: 'Search all the terms' }).tap()

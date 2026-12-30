@@ -296,7 +296,7 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
     entries: [
       {
         term: 'Dynamic workflow',
-        source: 'dynamicWorkflows',
+        plate: 'plate-xi',
         definition:
           'A script the model writes to run many subagents. The plan lives in the code, not in the model’s window.',
       },
@@ -310,6 +310,18 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
         plate: 'plate-viii',
         definition:
           'One model writes, another gives feedback, and they go round until it is good enough.',
+      },
+      {
+        term: 'Fan-out',
+        plate: 'plate-xi',
+        definition:
+          'Sending out many agents at once, one for each item, then gathering what they bring back.',
+      },
+      {
+        term: 'Orchestration',
+        plate: 'plate-xi',
+        definition:
+          'Deciding which agent runs next, and on what. A model can decide as it goes, or a script can settle it in advance.',
       },
       {
         term: 'Orchestrator-workers',

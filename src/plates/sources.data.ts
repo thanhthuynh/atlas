@@ -47,12 +47,6 @@ export const GLOSSARY_SOURCES = {
     url: 'https://www.anthropic.com/research/contextual-retrieval',
     backs: 'What reranking does, and what it adds',
   },
-  dynamicWorkflows: {
-    title: 'Orchestrate subagents at scale with dynamic workflows',
-    from: CLAUDE_CODE_DOCS,
-    url: 'https://code.claude.com/docs/en/workflows',
-    backs: 'The script that holds the plan',
-  },
   evals: {
     title: 'Demystifying evals for AI agents',
     from: 'Anthropic, 2026',
@@ -500,6 +494,53 @@ export const PLATE_RECORDS = {
         from: 'Agent Plugins docs',
         url: 'https://agent-plugins.org/compatible-clients',
         backs: 'The apps that read the open format',
+      },
+    ],
+  },
+  'plate-xi': {
+    reviewed: '2026-12-30',
+    sources: [
+      {
+        title: 'Orchestrate subagents at scale with dynamic workflows',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/workflows',
+        backs: 'What the script holds, its limits, and who holds the plan in all four',
+      },
+      {
+        title: 'A harness for every task: dynamic workflows in Claude Code',
+        from: 'Anthropic, 2026',
+        url: 'https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code',
+        backs: 'The three ways a long run goes wrong, and when a fleet is too much',
+      },
+      {
+        title: 'LLM Evaluators Recognize and Favor Their Own Generations',
+        from: 'Panickssery et al., 2024',
+        url: 'https://arxiv.org/abs/2404.13076',
+        backs: 'Models scoring their own answers higher',
+      },
+      {
+        title: 'Agent orchestration',
+        from: 'OpenAI Agents SDK docs',
+        url: 'https://openai.github.io/openai-agents-python/multi_agent/',
+        backs: 'Letting a model decide the next step, or letting code',
+      },
+      {
+        title: 'Rewriting Bun in Rust',
+        from: 'Bun, 2026',
+        url: 'https://bun.com/blog/bun-in-rust',
+        backs: 'The files, the agents, the cost, and the bugs that got through',
+      },
+      {
+        title: 'Bun v1.4',
+        from: 'Bun, 2026',
+        url: 'https://bun.com/blog/bun-v1.4',
+        backs: 'The first release written in Rust',
+      },
+      {
+        title: 'Refute-or-Promote',
+        from: 'Agarwal, 2026',
+        url: 'https://arxiv.org/abs/2604.19049',
+        backs: 'Ten reviewers agreeing on a hole that wasn’t there',
       },
     ],
   },

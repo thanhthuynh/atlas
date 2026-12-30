@@ -20,6 +20,7 @@ export const SECTION_IDS = [
   'plate-viii',
   'plate-ix',
   'plate-x',
+  'plate-xi',
   'gazetteer',
   'about',
 ] as const
@@ -123,6 +124,13 @@ export const SECTIONS: ReadonlyArray<SectionConfig> = [
     navKey: 'charts',
   },
   {
+    id: 'plate-xi',
+    title: 'Plate XI — The Fleet',
+    railLabel: 'XI · FLEET',
+    railGroup: 'volume-iii',
+    navKey: 'charts',
+  },
+  {
     id: 'gazetteer',
     title: 'Gazetteer of Terms',
     railLabel: 'GAZETTEER',
@@ -160,7 +168,7 @@ export const VOLUME_DIVIDERS: ReadonlyArray<{ before: SectionId; label: string }
  * How far the atlas runs, in its own numerals, for the plates that say so. Adding
  * a plate means moving these on; a unit test holds them to the list above.
  */
-export const EXTENT = { plates: 'X', volumes: 'III' } as const
+export const EXTENT = { plates: 'XI', volumes: 'III' } as const
 
 export function isSectionId(value: string): value is SectionId {
   return (SECTION_IDS as readonly string[]).includes(value)
