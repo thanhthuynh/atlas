@@ -14,7 +14,7 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
 | UI | React 19 | Function components only |
 | Types | TypeScript 7 **strict** | `tsc` is 7. ESLint's plugins still need the version 6 API, so `package.json` installs 6 under the name `typescript` and 7 as `@typescript/native`; once typescript-eslint takes 7 directly, go back to one. `exactOptionalPropertyTypes` on; `noUncheckedIndexedAccess` NOT enabled — narrow indexed access by convention; no `any` in app code |
 | Styles | Tailwind v4 with `@theme` tokens | Atlas tokens in `src/index.css`; canonical theme classes first, arbitrary-value utilities for one-off geometry |
-| Motion | `motion` (entrances) + Web Animations API (ambient loops) | **No GSAP, no Three.js, no anime.js** |
+| Motion | `motion/mini` (entrances) + Web Animations API (ambient loops) | **No GSAP, no Three.js, no anime.js.** `motion/mini` runs on the browser's own animations; the full `animate()` is nine times the size |
 | Fonts | Self-hosted Fraunces · Hanken Grotesk · Spline Sans Mono | Latin variable woff2 in `public/fonts/`; no third-party font requests |
 | Analytics | Umami Cloud | Cookieless; wrapper no-ops without `window.umami` |
 | Unit + a11y-unit | Vitest + jsdom + `vitest-axe` | `npm test`, `npm run a11y` |

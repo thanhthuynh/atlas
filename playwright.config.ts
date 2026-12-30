@@ -11,13 +11,9 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:5173', trace: 'on-first-retry' },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    // Phase-0 spike note: webkit + firefox were installed best-effort
-    // (`npx playwright install webkit firefox`, both succeeded) and the spike spec
-    // was run on all three engines once — results are recorded in
-    // `.superpowers/sdd/task-0-report.md`. The webkit/firefox projects are NOT
-    // left enabled here because the spike spec (and some existing app specs) fail
-    // on them, which would break the default chromium-only `npm run e2e`. To
-    // re-measure manually:
+    // Chromium only: some specs failed on WebKit and Firefox when they were last
+    // tried, so `npm run e2e` leaves them out. To try again, run
+    // `npx playwright install webkit firefox` and add:
     //   { name: 'webkit',  use: { ...devices['Desktop Safari'] } },
     //   { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
   ],

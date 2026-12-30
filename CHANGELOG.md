@@ -6,6 +6,13 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-30] — Revamp phase 5, part 3: lines that draw themselves
+
+- **Fixed** the routes on every plate now draw themselves as the plate arrives, the way they were designed to. Until now each one stayed hidden and appeared all at once.
+- **Changed** Motion moves from 12 to 15, and to its small version, `motion/mini`. Every first visit downloads 18 KB less.
+- **Changed** an entrance now leaves no inline styles behind, so a line or circle that changes later isn't held to its old look.
+- **Tests** a line is checked halfway through drawing itself, and with reduced motion nothing on the page moves.
+
 ## [2026-12-30] — Revamp phase 5, part 2: the toolchain
 
 - **Changed** the build moves to Vite 8, the unit tests to Vitest 5, the linter to ESLint 10 and the type checker to TypeScript 7. Node 20 stopped getting fixes this spring, so the project now builds on Node 24. Every section renders the same as before at four widths.

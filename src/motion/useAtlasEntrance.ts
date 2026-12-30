@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { animate } from 'motion'
+import { animate } from 'motion/mini'
 import { SECTION_IDS } from '@/plates/plates.config'
 
 /**
@@ -29,8 +29,9 @@ export function useAtlasEntrance(): void {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (typeof window.IntersectionObserver === 'undefined') return
 
-    // Ambient loops run on the Web Animations API (motion's animate() does not
-    // reliably loop stroke-dashoffset); entrances use motion's animate().
+    // Everything runs on the browser's own animations: the ambient loops directly,
+    // the entrances through motion/mini, a small layer over the same thing. The full
+    // animate() is nine times the size, and nothing here needs it.
     const loops: Animation[] = []
     const animated = new Set<string>()
 
@@ -67,7 +68,11 @@ export function useAtlasEntrance(): void {
       const sheet = section.querySelector<HTMLElement>('[data-screen-label]')
       if (!sheet) return
 
-      animate(sheet, { opacity: [0, 1], y: [14, 0] }, { duration: 0.62, ease: 'easeOut' })
+      animate(
+        sheet,
+        { opacity: [0, 1], transform: ['translateY(14px)', 'none'] },
+        { duration: 0.62, ease: 'easeOut' },
+      )
 
       const strokes = sheet.querySelectorAll<SVGGeometryElement>(
         'svg path:not(.trail-leg), svg polyline, svg line',
@@ -80,21 +85,16 @@ export function useAtlasEntrance(): void {
           return // detached/non-rendered geometry — leave it static
         }
         if (!length) return
-        const originalDash = stroke.getAttribute('stroke-dasharray')
         stroke.style.strokeDasharray = `${length} ${length}`
-        stroke.style.strokeDashoffset = String(length)
         const draw = animate(
           stroke,
           { strokeDashoffset: [length, 0] },
           { duration: 0.76, delay: 0.2 + idx * 0.04, ease: EASE_IN_OUT_SINE },
         )
+        // Inline styles would beat whatever React draws next, so none are left behind.
         void draw.then(() => {
-          stroke.style.strokeDashoffset = '0'
-          if (originalDash) {
-            stroke.style.strokeDasharray = originalDash
-          } else {
-            stroke.style.removeProperty('stroke-dasharray')
-          }
+          stroke.style.removeProperty('stroke-dasharray')
+          stroke.style.removeProperty('stroke-dashoffset')
           startAmbientFlow(stroke)
         })
       })
@@ -103,11 +103,15 @@ export function useAtlasEntrance(): void {
       circles.forEach((circle, idx) => {
         const radius = Number.parseFloat(circle.getAttribute('r') ?? '0')
         if (!radius) return
-        animate(
+        const pop = animate(
           circle,
-          { r: [0, radius], opacity: [0, 1] },
+          { r: ['0px', `${radius}px`], opacity: [0, 1] },
           { duration: 0.52, delay: 0.32 + idx * 0.026, ease: EASE_OUT_BACK },
         )
+        void pop.then(() => {
+          circle.style.removeProperty('r')
+          circle.style.removeProperty('opacity')
+        })
       })
       for (const circle of circles) {
         if (circle.getAttribute('fill') !== 'none') continue
