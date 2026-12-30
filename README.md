@@ -67,6 +67,12 @@ A lead agent sends three subagents down separate trails. Their bars show how muc
 
 ![Plate VI — a lead agent sends dashed gold orders to three subagents and gets blue findings back, above a cost comparison and two drawings of who holds the plan](docs/screens/plate-vi.png)
 
+### Plate VIII — the five crossings
+
+One job, putting a harbor guide into French, makes the crossing five ways: a chain, a routed call, parallel lanes, a lead with workers, and a review loop. Pick one and its calls light up in order, with what happens, what to watch for and how Claude Code does it underneath.
+
+![Plate VIII — five workflow patterns to pick from, with the picked one, prompt chaining, drawn as a crossing from an English shore to a French one](docs/screens/plate-viii.png)
+
 ---
 
 ## Under the hood
