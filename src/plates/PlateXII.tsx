@@ -30,7 +30,7 @@ import { getSectionById, plateNumeral, type SectionId } from '@/plates/plates.co
  * were measured on builds of the site from just before and just after it.
  */
 
-const PULL_REQUEST = 'https://github.com/thanhthuynh/llm-visualization/pull/25'
+const PULL_REQUEST = 'https://github.com/thanhthuynh/atlas/pull/25'
 
 const LANES = ['PERSON', 'AGENT', 'CODE'] as const
 

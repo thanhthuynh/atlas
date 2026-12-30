@@ -6,6 +6,10 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-30] — The repository is called atlas
+
+- **Changed** the GitHub repository moves from `llm-visualization` to `atlas`, and every link to it follows: the README, Plate XII and its sources, this changelog and `package.json`. GitHub forwards the old links.
+
 ## [2026-12-30] — Revamp phase 5, part 4: every plate answers the reader
 
 - **Added** to Plate II: pick one of four moments in a session and read what the model has in front of it then. The chart of when each layer loads points to the same moment.
@@ -201,7 +205,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-06-23] — One-scroll cutover (Sub-Plan E)
 
-**PR [#20](https://github.com/thanhthuynh/llm-visualization/pull/20) · `feat(cutover): Sub-Plan E — test canonicalization, OG/meta, CLAUDE.md corrections, docs/provenance sweep`**
+**PR [#20](https://github.com/thanhthuynh/atlas/pull/20) · `feat(cutover): Sub-Plan E — test canonicalization, OG/meta, CLAUDE.md corrections, docs/provenance sweep`**
 
 ### Added
 - E2E `/#`-entry canonical test: all 14 implemented stations reachable from root hash.
@@ -218,7 +222,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-06-22] — Act 2: Around the model (Sub-Plan D)
 
-**PR [#19](https://github.com/thanhthuynh/llm-visualization/pull/19) · `feat: Act 2 — Around the model (data layer + 5 Part-1 scenes; one-scroll Sub-Plan D)`**
+**PR [#19](https://github.com/thanhthuynh/atlas/pull/19) · `feat: Act 2 — Around the model (data layer + 5 Part-1 scenes; one-scroll Sub-Plan D)`**
 
 ### Added
 - Three illustrative datasets + Zod schemas + loaders (all `status:'illustrative'`):
@@ -236,7 +240,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-06-21] — Unified chrome (Sub-Plan C)
 
-**PR [#18](https://github.com/thanhthuynh/llm-visualization/pull/18) · `feat: unified chrome — grouped rail, scene-aware top bar, entrance grammar (one-scroll Sub-Plan C)`**
+**PR [#18](https://github.com/thanhthuynh/atlas/pull/18) · `feat: unified chrome — grouped rail, scene-aware top bar, entrance grammar (one-scroll Sub-Plan C)`**
 
 ### Added
 - `railModel.ts` — typed `RailItem[]` builder; `ProgressRail` now renders grouped Part 1 / Part 2 / Compare / About sections with implementation-aware ticks.
@@ -254,7 +258,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-06-20] — Cinematic prologue (Sub-Plan B)
 
-**PR [#17](https://github.com/thanhthuynh/llm-visualization/pull/17) · `feat: cinematic prologue as site entry (one-scroll Sub-Plan B)`**
+**PR [#17](https://github.com/thanhthuynh/atlas/pull/17) · `feat: cinematic prologue as site entry (one-scroll Sub-Plan B)`**
 
 ### Added
 - `src/prologue/` — cinematic 7-beat scroll-scrubbed intro (`PrologueAnimated`), reduced-motion static variant (`PrologueStatic`), mode selector (`PrologueMode`), beat config (`beats.config.ts`), per-beat components, snap geometry (`snap.ts`), `useBeatProgress`, `usePrologueGate`.
@@ -272,7 +276,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-06-19] — One-scroll foundation (Sub-Plan A)
 
-**PR [#16](https://github.com/thanhthuynh/llm-visualization/pull/16) · `feat: one-scroll foundation — /explorer→/ route collapse, body scroll model, registry-driven scene mount (Sub-Plan A)`**
+**PR [#16](https://github.com/thanhthuynh/atlas/pull/16) · `feat: one-scroll foundation — /explorer→/ route collapse, body scroll model, registry-driven scene mount (Sub-Plan A)`**
 
 ### Added
 - Registry-driven scene mount: `App.tsx` maps `SCENES` entries to `<SceneStation>` components; new scenes require only a `scenes.config.ts` entry + component file.
@@ -286,7 +290,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-06-02] — Analytics + Public Launch
 
-**PR [#13](https://github.com/thanhthuynh/llm-visualization/pull/13) · `feat(analytics): Umami Cloud tracking + CF Pages deploy spec`**
+**PR [#13](https://github.com/thanhthuynh/atlas/pull/13) · `feat(analytics): Umami Cloud tracking + CF Pages deploy spec`**
 
 ### Added
 - Umami Cloud tracking via vendor script in `index.html` with `%VITE_UMAMI_WEBSITE_ID%` placeholder Vite substitutes at build time.
@@ -304,7 +308,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ---
 
-**PR [#12](https://github.com/thanhthuynh/llm-visualization/pull/12) · `fix(explorer): honor URL hash on initial mount so scene-card deep-links work`**
+**PR [#12](https://github.com/thanhthuynh/atlas/pull/12) · `fix(explorer): honor URL hash on initial mount so scene-card deep-links work`**
 
 ### Fixed
 - Initial-mount hash sync — scene-card deep links from the landing page now scroll directly to the target scene.
@@ -316,7 +320,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-06-01] — Landing page
 
-**PR [#11](https://github.com/thanhthuynh/llm-visualization/pull/11) · `Plan 10 — Landing page (full implementation)`**
+**PR [#11](https://github.com/thanhthuynh/atlas/pull/11) · `Plan 10 — Landing page (full implementation)`**
 
 ### Added
 - Six landing sections per `docs/landing-page-design-direction.md`:
@@ -333,7 +337,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-06-01] — Bug fixes + landing design
 
-**PR [#10](https://github.com/thanhthuynh/llm-visualization/pull/10) · `Plan 9 — Decode-loop / nav-sync / Prev-style bug fixes + landing-page design`**
+**PR [#10](https://github.com/thanhthuynh/atlas/pull/10) · `Plan 9 — Decode-loop / nav-sync / Prev-style bug fixes + landing-page design`**
 
 ### Added
 - `useScrollSpy` hook — wheel/trackpad scroll updates the progress rail.
@@ -349,7 +353,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-06-01] — Canonical Tailwind classes
 
-**PR [#9](https://github.com/thanhthuynh/llm-visualization/pull/9) · `refactor: canonical Tailwind classes + drop deprecated tsconfig baseUrl`**
+**PR [#9](https://github.com/thanhthuynh/atlas/pull/9) · `refactor: canonical Tailwind classes + drop deprecated tsconfig baseUrl`**
 
 ### Changed
 - `bg-(--color-X)` → `bg-X` and similar across the codebase where Tailwind v4's `@theme {}` auto-generates utilities.
@@ -364,7 +368,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-06-01] — Tailwind migration
 
-**PR [#8](https://github.com/thanhthuynh/llm-visualization/pull/8) · `refactor: migrate inline styles to Tailwind utilities + CSS-var passthrough`**
+**PR [#8](https://github.com/thanhthuynh/atlas/pull/8) · `refactor: migrate inline styles to Tailwind utilities + CSS-var passthrough`**
 
 ### Changed
 - Five-wave migration of inline `style={{...}}` to Tailwind utilities:
@@ -382,7 +386,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-06-01] — Accessibility audit
 
-**PR [#7](https://github.com/thanhthuynh/llm-visualization/pull/7) · `test(a11y): axe-core unit + E2E + audit doc; fix landmark-unique; defer color-contrast`**
+**PR [#7](https://github.com/thanhthuynh/atlas/pull/7) · `test(a11y): axe-core unit + E2E + audit doc; fix landmark-unique; defer color-contrast`**
 
 ### Added
 - `vitest-axe` per-scene axe smoke tests (9 scenes + app shell = 10 unit tests).
@@ -403,7 +407,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-06-01] — ESLint hygiene
 
-**PR [#6](https://github.com/thanhthuynh/llm-visualization/pull/6) · `chore(eslint): config hygiene — globals.node + .vite ignore + drop disable-no-undef`**
+**PR [#6](https://github.com/thanhthuynh/atlas/pull/6) · `chore(eslint): config hygiene — globals.node + .vite ignore + drop disable-no-undef`**
 
 ### Changed
 - Added the `globals` package; split browser vs node globals per config file.
@@ -414,7 +418,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-06-01] — Compare section
 
-**PR [#5](https://github.com/thanhthuynh/llm-visualization/pull/5) · `feat: Compare section (Claude vs ChatGPT scale-up)`**
+**PR [#5](https://github.com/thanhthuynh/atlas/pull/5) · `feat: Compare section (Claude vs ChatGPT scale-up)`**
 
 ### Added
 - `CompareScene` with the "convergence, not bigger-is-smarter" framing.
@@ -433,7 +437,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-05-31] — Honesty-critical scenes
 
-**PR [#4](https://github.com/thanhthuynh/llm-visualization/pull/4) · `feat: honesty-critical scenes (Embeddings + Attention)`**
+**PR [#4](https://github.com/thanhthuynh/atlas/pull/4) · `feat: honesty-critical scenes (Embeddings + Attention)`**
 
 ### Added
 - `EmbedScene` (cyan accent) with 2D meaning-space, axes, cluster ellipse, and contextual-shift dot.
@@ -454,7 +458,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-05-31] — Figma fidelity polish
 
-**PR [#3](https://github.com/thanhthuynh/llm-visualization/pull/3) · `feat: Figma-fidelity scene polish + desktop-responsive layout`**
+**PR [#3](https://github.com/thanhthuynh/atlas/pull/3) · `feat: Figma-fidelity scene polish + desktop-responsive layout`**
 
 ### Changed
 - Aligned all scenes to the Figma design-system tokens.
@@ -464,7 +468,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-05-31] — MVP scenes
 
-**PR [#2](https://github.com/thanhthuynh/llm-visualization/pull/2) · `phase 2`**
+**PR [#2](https://github.com/thanhthuynh/atlas/pull/2) · `phase 2`**
 
 ### Added
 - `PromptScene` with prompt field + example chips.
@@ -483,7 +487,7 @@ Full product replacement: "Inside an LLM" → **The Atlas**, a nautical-chart-th
 
 ## [2026-05-31] — Foundation + reference scene
 
-**PR [#1](https://github.com/thanhthuynh/llm-visualization/pull/1) · `Feat/llm explainer foundation`**
+**PR [#1](https://github.com/thanhthuynh/atlas/pull/1) · `Feat/llm explainer foundation`**
 
 ### Added
 - **Design tokens** (Tailwind v4 `@theme {}` block): seven accent hex values, dark surface palette, typography (Space Grotesk / Inter / Space Mono), radii, spacing.

@@ -1,5 +1,5 @@
 {
-  "name": "llm-visualization",
+  "name": "atlas",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -19,10 +19,10 @@
   "homepage": "https://llm-visualization.pages.dev",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/thanhthuynh/llm-visualization.git"
+    "url": "git+https://github.com/thanhthuynh/atlas.git"
   },
   "bugs": {
-    "url": "https://github.com/thanhthuynh/llm-visualization/issues"
+    "url": "https://github.com/thanhthuynh/atlas/issues"
   },
   "author": "Thanh Thuynh",
   "license": "MIT",

@@ -22,7 +22,7 @@
 
 ## Honesty — read this first
 
-**Numbers on this site are illustrative unless a plate says where they were published.** Token counts, similarity scores, attention weights, and the candidate logits behind the interactive decode controls are fixed design values, not measurements of any real model. Each plate's "Read the sounding" panel says which of its figures are made up and which are published, and links to the sources. [`sources.data.ts`](src/plates/sources.data.ts) keeps those links in one file, with the date each plate was last checked against them. Plate XII is the exception, with nothing made up: it follows [a real pull request](https://github.com/thanhthuynh/llm-visualization/pull/25) in this repo.
+**Numbers on this site are illustrative unless a plate says where they were published.** Token counts, similarity scores, attention weights, and the candidate logits behind the interactive decode controls are fixed design values, not measurements of any real model. Each plate's "Read the sounding" panel says which of its figures are made up and which are published, and links to the sources. [`sources.data.ts`](src/plates/sources.data.ts) keeps those links in one file, with the date each plate was last checked against them. Plate XII is the exception, with nothing made up: it follows [a real pull request](https://github.com/thanhthuynh/atlas/pull/25) in this repo.
 
 The math is real too: Plate IV·Detail runs an exact softmax with temperature scaling and top-p nucleus truncation over its illustrative logits, live, as you move the sliders. The site never claims to visualize a frontier model's internals — providers do not expose them.
 
