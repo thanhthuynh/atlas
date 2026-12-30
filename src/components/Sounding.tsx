@@ -26,10 +26,9 @@ export function Sounding({ plate, teaser, example, tradeOff, figures }: Sounding
   return (
     <details className="sounding group rounded-[3px] border border-gold/30">
       <summary
-        data-umami-event="cta-sounding"
-        data-umami-event-plate={plate}
-        // Clicks must land on the summary itself for the analytics attribute.
-        className="flex cursor-pointer list-none items-center gap-[14px] rounded-[3px] px-[14px] py-[14px] *:pointer-events-none hover:bg-gold/5 @2xl:px-[20px] [&::-webkit-details-marker]:hidden"
+        data-track="cta-sounding"
+        data-track-plate={plate}
+        className="flex cursor-pointer list-none items-center gap-[14px] rounded-[3px] px-[14px] py-[14px] hover:bg-gold/5 @2xl:px-[20px] [&::-webkit-details-marker]:hidden"
       >
         <span
           aria-hidden="true"

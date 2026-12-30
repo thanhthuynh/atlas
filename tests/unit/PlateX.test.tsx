@@ -153,8 +153,8 @@ describe('PlateX — The Chandlery', () => {
 
   it('marks every switch for analytics', () => {
     for (const name of ADD_ONS) {
-      expect(theSwitch(name)).toHaveAttribute('data-umami-event', 'cta-plate-control')
-      expect(theSwitch(name)).toHaveAttribute('data-umami-event-mode', name)
+      expect(theSwitch(name)).toHaveAttribute('data-track', 'cta-plate-control')
+      expect(theSwitch(name)).toHaveAttribute('data-track-mode', name)
     }
   })
 })

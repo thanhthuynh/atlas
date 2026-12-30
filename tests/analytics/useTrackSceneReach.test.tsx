@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import type { SectionId } from '@/plates/plates.config'
 
-vi.mock('@/analytics/umami', () => ({
+vi.mock('@/analytics/track', () => ({
   track: vi.fn(),
 }))
 
-import { track } from '@/analytics/umami'
+import { track } from '@/analytics/track'
 import { useTrackSceneReach } from '@/analytics/useTrackSceneReach'
 
 interface HookProps {

@@ -146,8 +146,8 @@ export function ChipGroup<T extends string>({
             checked={option.value === value}
             onChange={() => onChange(option.value)}
             className="sr-only"
-            data-umami-event={event}
-            data-umami-event-mode={option.value}
+            data-track={event}
+            data-track-mode={option.value}
           />
           {option.label}
         </label>

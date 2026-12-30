@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { SectionId } from '@/plates/plates.config'
-import { track } from './umami'
+import { track } from './track'
 
 /** Fire `scene-reached` once per section per session as it becomes active. */
 export function useTrackSceneReach(sectionId: SectionId | null): void {

@@ -85,7 +85,7 @@ One job, putting a harbor guide into French, makes the crossing five ways: a cha
 - **A fixed motion grammar.** Each plate enters once — sheet rises, routes dash-draw, stations pop — then gold routes flow and hollow halos pulse quietly, for as long as the plate is on screen. Entrances run on the `motion` library, ambient loops on the Web Animations API, and *all of it* is skipped under `prefers-reduced-motion` with content fully visible.
 - **Self-hosted typography.** Fraunces, Hanken Grotesk, and Spline Sans Mono ship as latin variable woff2 from [`public/fonts/`](public/fonts) — no third-party font requests.
 - **Accessibility as a release gate.** Every section is a uniquely labelled landmark; every control on a plate is a native slider, radio button or checkbox, which keyboard paging leaves alone. axe runs twice — per plate in jsdom (`vitest-axe`) and across every live section in Chromium at phone and desktop widths, colour contrast included (`@axe-core/playwright`).
-- **Cookieless analytics with a hard ceiling.** Umami, capped at ≤ 15 named events (currently 7); click events are declarative `data-umami-event` attributes, and the site's own `track()` wrapper no-ops when the script hasn't loaded.
+- **Cookieless analytics with a hard ceiling.** PostHog in its cookieless mode, which keeps nothing in the browser, with ≤ 15 named events of the site's own (currently 7). It loads after the page has rendered; click events are declarative `data-track` attributes, and without a project token nothing loads or is sent.
 
 ## Develop
 
@@ -109,7 +109,7 @@ src/
 ├── components/   # chart-sheet frame primitives, route diagram, controls, soundings, header, station rail
 ├── plates/       # one screen per section + plates.config.ts (single source of truth) + sources + pure math
 ├── motion/       # entrance + ambient animation grammar
-└── analytics/    # Umami wrapper, event taxonomy, scene-reach hook
+└── analytics/    # PostHog loader, event taxonomy, scene-reach hook
 ```
 
 Deployed on Cloudflare Pages from `main`; every PR gets a preview URL. Per-release notes live in [CHANGELOG.md](CHANGELOG.md).

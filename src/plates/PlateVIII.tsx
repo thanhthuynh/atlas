@@ -280,8 +280,8 @@ function Picker({ picked, onPick }: PickerProps) {
               checked={i === picked}
               onChange={() => onPick(i)}
               className="peer sr-only"
-              data-umami-event={CONTROL_EVENT}
-              data-umami-event-mode={crossing.name}
+              data-track={CONTROL_EVENT}
+              data-track-mode={crossing.name}
             />
             <span
               aria-hidden="true"

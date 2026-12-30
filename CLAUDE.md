@@ -16,7 +16,7 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
 | Styles | Tailwind v4 with `@theme` tokens | Atlas tokens in `src/index.css`; canonical theme classes first, arbitrary-value utilities for one-off geometry |
 | Motion | `motion/mini` (entrances) + Web Animations API (ambient loops) | **No GSAP, no Three.js, no anime.js.** `motion/mini` runs on the browser's own animations; the full `animate()` is nine times the size |
 | Fonts | Self-hosted Fraunces · Hanken Grotesk · Spline Sans Mono | Latin variable woff2 in `public/fonts/`; no third-party font requests |
-| Analytics | Umami Cloud | Cookieless; wrapper no-ops without `window.umami` |
+| Analytics | PostHog (`posthog-js`, slim build) | Cookieless; loads after the page has rendered, and only when `VITE_POSTHOG_PROJECT_TOKEN` is set |
 | Unit + a11y-unit | Vitest + jsdom + `vitest-axe` | `npm test`, `npm run a11y` |
 | E2E + a11y-e2e | Playwright + `@axe-core/playwright` | `npm run e2e`, `npm run a11y:e2e` |
 | Hosting | Cloudflare Pages | Auto-deploys from `main`; PR previews |
@@ -48,7 +48,7 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
   - `components/` — shell + frame primitives (PlateSheet/TitleRow/Lede/Caption/Panel/Footer, AtlasHeader with its station menu, StationRail, RouteLink, AtlasSection, VolumeDivider, and `NextStop`, the way on under each plate of a picked route), `RouteDiagram` and its pure geometry `plotRoutes.ts`, `controls.tsx` (ControlStrip, Dial, ChipGroup, Gist, SearchField), `Sounding` and `ScaleBars`
   - `plates/` — one screen component per section + `plates.config.ts` + `sources.data.ts` + pure math (`nextToken.ts`, `contextWindow.ts`, `homeChart.ts`) + `courses.ts` (the suggested routes) + `gazetteer.data.ts`
   - `motion/` — `useAtlasEntrance` (entrance + ambient grammar)
-  - `analytics/` — Umami wrapper, event taxonomy, scene-reach hook
+  - `analytics/` — `track.ts` (events and clicks), `loadPostHog.ts` (the PostHog settings, in a chunk of its own), event taxonomy, scene-reach hook
 
 ## Conventions that bite if you ignore them
 
@@ -67,7 +67,8 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
 - **Adding a plate:** list it in `plates.config.ts` (its `railLabel` has room for 15 characters) and move `EXTENT` on, map it in `App.tsx`, give it a port on Home (`homeChart.ts` and `HomePlate.tsx`), a suggested route that calls there and a row in the Colophon, a `PLATE_RECORDS` entry in `sources.data.ts`, its glossary terms, and a row in the README table. The unit tests fail until the first five agree.
 - **Per-section unique landmark labels.** `<AtlasSection>` gives every section a unique `aria-label`; duplicates fail the vitest-axe landmark-unique rule.
 - **Motion grammar is fixed.** Entrance per section (once, as its top clears the bottom 15% of the screen): sheet 620ms rise, SVG dash-draw 760ms/40ms stagger, circle pop 520ms/26ms stagger. Ambient loops: gold dashed routes flow at ~14px/s (WAAPI), hollow halo circles pulse 2.4s, both only while their section is on screen. ALL of it is skipped under `prefers-reduced-motion` — content fully visible statically. A sounding unrolls in 320ms. Don't add scroll-tied animation, and let the reader start anything else that moves.
-- **Analytics hard ceiling: ≤15 named events.** Currently 7 (see `src/analytics/events.ts`). `scene-reached` fires from `useTrackSceneReach` (once per section per session); all click events use Umami's `data-umami-event` attributes, not JS calls.
+- **Analytics hard ceiling: ≤15 named events.** Currently 7 (see `src/analytics/events.ts`). `scene-reached` fires from `useTrackSceneReach` (once per section per session); all click events use `data-track` attributes (`data-track-mode="high"` sends `mode: high`), which one listener in `track.ts` reads, not JS calls. PostHog's own page view, autocapture, heatmap and web vitals events come on top.
+- **Analytics stays cookieless.** `cookieless_mode: 'always'` keeps nothing in the browser, so no banner is needed. Session recordings can't work in this mode, and visitor counts restart each day. Changing it means adding a consent banner first.
 - **Keyboard nav must not eat form controls.** ←/k →/j paging ignores INPUT/TEXTAREA/SELECT — the Plate IV·Detail sliders depend on this.
 
 ## Honesty discipline (primary success criterion)
@@ -86,7 +87,7 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
 - **The design handoff package** (`design_handoff_atlas_website/`, root-level prototype files). It stays untracked; reference it as "the design handoff (kept in maintainer notes)".
 - **Internal planning artifacts.** No `.claude/plans/*` paths, no operator notes.
 - **Absolute paths under `/Users/...`** — use repo-relative paths in docs and code.
-- **Vendor account UUIDs.** The Umami site ID lives only in `.env.example` as a contract.
+- **Vendor account UUIDs.** `.env.example` names the PostHog project token and leaves it empty; its value is set in Cloudflare Pages.
 
 ## Where to go next
 

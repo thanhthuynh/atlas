@@ -18,8 +18,8 @@ export function RouteLink({ to, children, onClick, ...rest }: RouteLinkProps) {
   return (
     <a
       data-route={to}
-      data-umami-event="cta-route-link"
-      data-umami-event-to={to}
+      data-track="cta-route-link"
+      data-track-to={to}
       href={`#/${to}`}
       onClick={(event) => {
         onClick?.(event)
