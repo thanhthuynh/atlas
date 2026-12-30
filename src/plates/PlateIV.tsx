@@ -253,7 +253,7 @@ function EffortPanel() {
 
   return (
     <PlatePanel caption="WHAT THE LAPS WRITE">
-      <div className="grid gap-x-[44px] gap-y-[18px] @3xl:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="grid gap-x-[44px] gap-y-[18px] @5xl:grid-cols-[auto_minmax(0,1fr)]">
         <div className="flex flex-col gap-[18px]">
           <ChipGroup
             label="EFFORT"
@@ -280,7 +280,7 @@ function EffortPanel() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-[14px]">
+        <div className="grid content-start gap-x-[44px] gap-y-[14px] @2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] @5xl:grid-cols-1">
           <div role="status">
             <dl className="divide-y divide-ink-nav/18">
               <div className={row}>

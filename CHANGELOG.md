@@ -6,6 +6,47 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-30] — Revamp phase 4, part 5: The Ship's Log
+
+- **Added** Plate XII, *The Ship's Log*, which closes Volume III. It follows one real change to this site, the phone repair in PR #25, through seven stops: brief, plan, build, test, review, approve and release. The stops run down three lanes, by who had a hand in each: a person, an agent, or plain code. Two phones drawn to scale show the branch and the live site at the picked stop, and a page of the log says what the agent knew there, what it could use, what a person decided and why the stop exists.
+- **Added** below it: the same seven stops for any project, each with how Claude Code does it and the plate that explains more.
+- **Added** its sounding: the one wrong width behind the bug, measured before and after, what the repair made worse, when seven stops are too many, and twelve sources. Four new terms in the Gazetteer: Plan mode, Pull request, Spec-driven development and Worktree.
+- **Changed** the Volume III band on Home to three columns on a desktop. `<Swap>` now holds text and blocks that change with a pick, for Plates XI and XII.
+- **Tests** the log is worked by keyboard, by touch and with reduced motion, and what the two phones show is checked at every stop.
+
+## [2026-12-30] — Revamp phase 4, part 4: The Fleet
+
+- **Added** Plate XI, *The Fleet*. One question goes to 48 pages of an app. The model writes a script, the script sends an agent to each page, sends more to try to prove each finding wrong, and hands back one report. A control picks how many check each finding: none, one or three. The drawing then shows which findings are struck out, what gets through, and what the run costs beside what reaches the model's window.
+- **Added** below it: three things one long run gets wrong and what a script does about each, and who holds the plan in four ways of working: subagents, a skill, an agent team and a script.
+- **Added** its sounding: how Bun moved a million lines from Zig to Rust in eleven days and what still got through, when a script is the wrong tool, and seven sources. Dynamic workflow in the Gazetteer now points at the plate, with two new terms beside it: Fan-out and Orchestration.
+- **Changed** the Volume III band on Home into even columns.
+- **Tests** the control is worked by keyboard, by touch and with reduced motion, and the station rail must have room for every name.
+
+## [2026-12-30] — Revamp phase 4, part 3: The Chandlery
+
+- **Added** Plate X, *The Chandlery*. One session makes five stops, and at each one a different add-on goes to work: a project file, an MCP server, a subagent, a hook and a skill. A gauge under them shows what each stop puts in the context window. Every add-on has a switch, and turning it off shows the session without it: with no subagent, the search happens in the main window and the total more than triples.
+- **Added** below the gauge: four of the five packed into one plugin, from a project to a marketplace to the next project, and why the project file stays behind. Under that, what a plugin costs while it is on, why to read one before installing it, and the open Agent Plugins format beside the one Claude Code uses.
+- **Added** its sounding: what five MCP servers cost before anyone asks for anything, when a skill beats a subagent, and twelve sources. Skill, Hook, Plugin, Marketplace and Tool search in the Gazetteer now point at the plate.
+- **Tests** each swapping plate has a walk of its own in `e2e/drawings.ts`, so axe checks them side by side. The switches are worked by keyboard, by touch and with reduced motion.
+
+## [2026-12-29] — Revamp phase 4, part 2: The Harbor
+
+- **Added** Plate IX, *The Harbor*. One tool call leaves an app, goes in at a gateway, reaches one of three copies of an MCP server, and comes home. A switch redraws the trip for the release of November 2025 and for the one of July 2026, which took sessions out, and six steps light each leg of it. Beside the steps: what the call carries, what the server has to remember, and the three papers that moved from one to the other.
+- **Added** below the chart: why the protocol changed, what to do when a server must remember, why results need care, how Claude Code connects, and MCP next to A2A, a tool on shore next to another agent's ship.
+- **Added** its sounding: a server that has a question in the middle of a call, when a plain command beats a server, and ten sources. MCP and A2A in the Gazetteer now point at the plate.
+- **Changed** the Volume III band on Home, which now has room for more stations.
+- **Tests** the layout and axe checks look at the harbor in both releases, at every step. The switch and the steps are worked by keyboard, by touch and with reduced motion.
+
+## [2026-12-29] — Revamp phase 4, part 1: Volume III opens with The Five Crossings
+
+- **Added** Volume III · Workflows and its first plate, *The Five Crossings*. One job, a harbor guide going from English into French, is drawn as each of the five workflow patterns: prompt chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer. Picking a pattern swaps the drawing, sends a light over it in the order the calls run, and says when it fits, what to watch for and where Claude Code uses it.
+- **Added** its sounding: a check between two calls that catches a dropped figure, what extra calls have to buy, and six sources.
+- **Added** to `RouteDiagram`: `idle` routes, drawn dim and still for a road not taken, and `beats`, which say when a lap's light runs along a route. Parallel lanes light together, and a review loop is walked twice.
+- **Added** Volume III to the station rail, the menu, the home map (a band under the chart), the Colophon and the Gazetteer, where the five patterns now point at the plate.
+- **Changed** where the counts come from: Home and the Gazetteer read `EXTENT` in `plates.config.ts`, and the tests count sections from `SECTION_IDS`.
+- **Fixed** layouts that ran out of room between the widths the checks used: Plate IV's effort panel in windows from 800 to 1250px, two labels at the edge of the home map near 720px, and Plate VII's "CHECK IT", which broke over two lines at 1280px.
+- **Tests** the layout check now runs at ten window widths, four of them just past a step in the layout. It picks every crossing, holds text inside its station's box, and fails when two stations stand too close for the route between them or when picking a crossing changes the plate's height. axe runs on each crossing, and the picker is worked by keyboard, by touch and with reduced motion.
+
 ## [2026-12-29] — Revamp phase 3, part 3: the Gazetteer
 
 - **Changed** the glossary from 17 terms to 49, in five groups: model, context, agents, extensions and workflows. Every definition is rewritten in plain words. New ones cover thinking, effort, prompt caching, compaction, harnesses, permission modes, MCP, A2A, skills, hooks, plugins, the five workflow patterns and more.

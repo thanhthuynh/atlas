@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { PlateSheet } from '@/components/PlateSheet'
 import { RouteLink } from '@/components/RouteLink'
-import type { SectionId } from '@/plates/plates.config'
+import { EXTENT, type SectionId } from '@/plates/plates.config'
 
 /**
  * Home hero — "An atlas of language models" over the clickable route map. The
@@ -20,12 +20,15 @@ const LABEL_AT = {
   below: '@2xl:top-[32px] @2xl:left-1/2 @2xl:-translate-x-1/2 @2xl:text-center',
 } as const
 
-interface MapStation {
+interface Station {
   to: SectionId
   plate: string
   title: string
   /** The Pipeline and Agents titles render gold in the reference. */
   goldTitle?: boolean
+}
+
+interface MapStation extends Station {
   /** ring = plate station · gateway = rotated square (Plate IV) · bullseye = three rings (Plate V) */
   marker: 'ring' | 'gateway' | 'bullseye'
   left: string
@@ -123,6 +126,20 @@ const MAP_VOLUMES: ReadonlyArray<MapVolume> = [
   },
 ]
 
+/**
+ * Volume III sits on a band under the map: its stations are laid out by CSS, so
+ * plates can join as they are drawn.
+ */
+const WORKFLOWS: ReadonlyArray<Station> = [
+  { to: 'plate-viii', plate: 'PLATE VIII', title: 'Workflow Patterns' },
+  { to: 'plate-ix', plate: 'PLATE IX', title: 'Protocols' },
+  { to: 'plate-x', plate: 'PLATE X', title: 'Skills and Plugins' },
+  { to: 'plate-xi', plate: 'PLATE XI', title: 'Orchestration' },
+  { to: 'plate-xii', plate: 'PLATE XII', title: 'Shipping a Change' },
+]
+
+const STATION_LINK = 'flex items-center gap-[16px] py-[7px]'
+
 /** Station marker glyph in a 26px box, so every kind centers on its coordinate. */
 function StationMarker({ kind }: { kind: MapStation['marker'] }) {
   const bullseye = kind === 'bullseye'
@@ -149,6 +166,40 @@ function StationMarker({ kind }: { kind: MapStation['marker'] }) {
         </span>
       )}
     </span>
+  )
+}
+
+function StationLabel({ station, className = '' }: { station: Station; className?: string }) {
+  return (
+    <span className={className}>
+      <span className="block font-mono text-label font-medium tracking-[.12em] text-gold">
+        {station.plate}
+      </span>{' '}
+      <span
+        className={`block font-display text-[20px] leading-[1.3] font-medium @2xl:text-[18px] @3xl:text-[20px] ${
+          station.goldTitle ? 'text-gold' : 'text-ink-bright'
+        }`}
+      >
+        {station.title}
+      </span>
+    </span>
+  )
+}
+
+interface VolumeCaptionProps {
+  name: string
+  volume: string
+  className: string
+}
+
+function VolumeCaption({ name, volume, className }: VolumeCaptionProps) {
+  return (
+    <div
+      className={`flex gap-[14px] pb-[6px] pl-[42px] font-mono text-label font-medium ${className}`}
+    >
+      <span className="tracking-[.14em] text-gold">{name}</span>
+      <span className="tracking-[.1em] text-ink-muted">{volume}</span>
+    </div>
   )
 }
 
@@ -227,15 +278,15 @@ export function HomePlate() {
     <PlateSheet label="Home" variant="hero">
       <div>
         <div className="mb-[14px] font-mono text-label font-medium tracking-[.05em] text-gold @2xl:tracking-[.24em]">
-          CHART NO. 01 — THE TERRITORY · VOL. I–II
+          CHART NO. 01 — THE TERRITORY · VOL. I–{EXTENT.volumes}
         </div>
         <div className="flex flex-col gap-[14px] @3xl:flex-row @3xl:items-end @3xl:justify-between">
           <h1 className="font-display text-[40px] leading-[1.05] font-semibold tracking-[-.015em] text-ink-display @2xl:text-[50px] @5xl:text-[60px]">
             An atlas of <span className="font-normal text-gold italic">language models</span>
           </h1>
           <div className="flex flex-wrap gap-x-[18px] font-mono text-label font-medium tracking-[.12em] whitespace-nowrap text-ink-muted @3xl:flex-col @3xl:items-end">
-            <span>VII&nbsp;PLATES</span>
-            <span>II&nbsp;VOLUMES</span>
+            <span>{EXTENT.plates}&nbsp;PLATES</span>
+            <span>{EXTENT.volumes}&nbsp;VOLUMES</span>
             <span>SCALE&nbsp;1:24,000</span>
           </div>
         </div>
@@ -245,53 +296,58 @@ export function HomePlate() {
         </p>
       </div>
 
-      <div className="relative isolate rounded-[3px] border border-ink-nav/22 bg-linear-to-b from-panel/50 to-sheet/15 px-[18px] py-[20px] @2xl:aspect-[1088/600] @2xl:p-0">
-        <RouteNetwork />
+      <div className="relative isolate rounded-[3px] border border-ink-nav/22 bg-linear-to-b from-panel/50 to-sheet/15 px-[18px] py-[20px] @2xl:p-0">
         <div
           aria-hidden="true"
           className="absolute top-[70px] bottom-[52px] left-[30px] -z-10 border-l border-dashed border-gold/55 @2xl:hidden"
         />
-        <div
-          aria-hidden="true"
-          className="absolute top-[14px] right-[16px] hidden font-mono text-label text-ink-faint @2xl:block"
-        >
-          N↑
+        <div className="@2xl:relative @2xl:aspect-[1088/600]">
+          <RouteNetwork />
+          <div
+            aria-hidden="true"
+            className="absolute top-[14px] right-[16px] hidden font-mono text-label text-ink-faint @2xl:block"
+          >
+            N↑
+          </div>
+          {MAP_VOLUMES.map(({ name, volume, captionAt, stations }, index) => (
+            <Fragment key={name}>
+              <VolumeCaption
+                name={name}
+                volume={volume}
+                className={`@2xl:absolute @2xl:top-[12px] @2xl:p-0 ${captionAt} ${index > 0 ? 'pt-[18px]' : ''}`}
+              />
+              {stations.map((station) => (
+                <RouteLink
+                  key={station.to}
+                  to={station.to}
+                  className={`${STATION_LINK} @2xl:absolute @2xl:h-[26px] @2xl:w-[26px] @2xl:-translate-1/2 @2xl:py-0`}
+                  // %-positions are transcribed constants from the reference;
+                  // ignored while the stations are a list on a phone.
+                  style={{ left: station.left, top: station.top }}
+                >
+                  <StationMarker kind={station.marker} />
+                  <StationLabel
+                    station={station}
+                    className={`@2xl:absolute @2xl:w-max ${LABEL_AT[station.labelAt]}`}
+                  />
+                </RouteLink>
+              ))}
+            </Fragment>
+          ))}
         </div>
-
-        {MAP_VOLUMES.map(({ name, volume, captionAt, stations }, index) => (
-          <Fragment key={name}>
-            <div
-              className={`flex gap-[14px] pb-[6px] pl-[42px] font-mono text-label font-medium @2xl:absolute @2xl:top-[12px] @2xl:p-0 ${captionAt} ${index > 0 ? 'pt-[18px]' : ''}`}
-            >
-              <span className="tracking-[.14em] text-gold">{name}</span>
-              <span className="tracking-[.1em] text-ink-muted">{volume}</span>
-            </div>
-            {stations.map((station) => (
-              <RouteLink
-                key={station.to}
-                to={station.to}
-                className="flex items-center gap-[16px] py-[7px] @2xl:absolute @2xl:h-[26px] @2xl:w-[26px] @2xl:-translate-1/2 @2xl:py-0"
-                // %-positions are transcribed constants from the reference;
-                // ignored while the stations are a list on a phone.
-                style={{ left: station.left, top: station.top }}
-              >
-                <StationMarker kind={station.marker} />
-                <span className={`@2xl:absolute @2xl:w-max ${LABEL_AT[station.labelAt]}`}>
-                  <span className="block font-mono text-label font-medium tracking-[.12em] text-gold">
-                    {station.plate}
-                  </span>{' '}
-                  <span
-                    className={`block font-display text-[20px] leading-[1.3] font-medium ${
-                      station.goldTitle ? 'text-gold' : 'text-ink-bright'
-                    }`}
-                  >
-                    {station.title}
-                  </span>
-                </span>
-              </RouteLink>
-            ))}
-          </Fragment>
-        ))}
+        <div className="@2xl:grid @2xl:grid-cols-[repeat(2,max-content)] @2xl:gap-x-[52px] @2xl:border-t @2xl:border-ink-nav/22 @2xl:px-[22px] @2xl:py-[12px] @5xl:grid-cols-[repeat(3,max-content)]">
+          <VolumeCaption
+            name="WORKFLOWS"
+            volume={'VOLUME\u00A0III'}
+            className="pt-[18px] @2xl:col-span-full @2xl:p-0"
+          />
+          {WORKFLOWS.map((station) => (
+            <RouteLink key={station.to} to={station.to} className={STATION_LINK}>
+              <StationMarker kind="ring" />
+              <StationLabel station={station} />
+            </RouteLink>
+          ))}
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-x-[20px] gap-y-[4px] font-mono text-label tracking-[.06em] text-ink-faint @3xl:justify-between">

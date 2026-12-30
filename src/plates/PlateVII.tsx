@@ -120,8 +120,8 @@ function StepCard({ step, session }: { step: (typeof STEPS)[number]; session: nu
       data-station={step.id}
       className="rounded-[3px] border border-gold/35 bg-card px-[12px] py-[10px] @5xl:py-[14px]"
     >
-      <div className="flex items-baseline justify-between gap-x-[8px]">
-        <h3 className="font-mono text-label font-medium tracking-[.06em] text-gold">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-[8px]">
+        <h3 className="font-mono text-label font-medium tracking-[.06em] whitespace-nowrap text-gold">
           {step.heading}
         </h3>
         {step.id === 'check' && (

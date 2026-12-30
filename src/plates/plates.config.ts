@@ -1,7 +1,7 @@
 /**
  * The Atlas — single source of truth for section order and metadata.
  *
- * Every station of the site is a "section" here: the home chart, the seven
+ * Every station of the site is a "section" here: the home chart, the
  * numbered plates (plus Plate IV·Detail), the gazetteer, and the colophon.
  * Section ids double as the hash slugs (`#/{id}`); the station rail, header
  * nav, scroll-spy, and keyboard paging all derive from this list.
@@ -17,6 +17,11 @@ export const SECTION_IDS = [
   'plate-v',
   'plate-vi',
   'plate-vii',
+  'plate-viii',
+  'plate-ix',
+  'plate-x',
+  'plate-xi',
+  'plate-xii',
   'gazetteer',
   'about',
 ] as const
@@ -27,7 +32,7 @@ export type SectionId = (typeof SECTION_IDS)[number]
 export type NavKey = 'charts' | 'glossary' | 'about'
 
 /** Station-rail groups; captions render between groups. `null` = ungrouped (HOME). */
-export type RailGroup = 'volume-i' | 'volume-ii' | 'reference' | null
+export type RailGroup = 'volume-i' | 'volume-ii' | 'volume-iii' | 'reference' | null
 
 export interface SectionConfig {
   id: SectionId
@@ -99,6 +104,41 @@ export const SECTIONS: ReadonlyArray<SectionConfig> = [
     navKey: 'charts',
   },
   {
+    id: 'plate-viii',
+    title: 'Plate VIII — The Five Crossings',
+    railLabel: 'VIII · PATTERNS',
+    railGroup: 'volume-iii',
+    navKey: 'charts',
+  },
+  {
+    id: 'plate-ix',
+    title: 'Plate IX — The Harbor',
+    railLabel: 'IX · PROTOCOLS',
+    railGroup: 'volume-iii',
+    navKey: 'charts',
+  },
+  {
+    id: 'plate-x',
+    title: 'Plate X — The Chandlery',
+    railLabel: 'X · EXTENSIONS',
+    railGroup: 'volume-iii',
+    navKey: 'charts',
+  },
+  {
+    id: 'plate-xi',
+    title: 'Plate XI — The Fleet',
+    railLabel: 'XI · FLEET',
+    railGroup: 'volume-iii',
+    navKey: 'charts',
+  },
+  {
+    id: 'plate-xii',
+    title: 'Plate XII — The Ship’s Log',
+    railLabel: 'XII · SHIPPING',
+    railGroup: 'volume-iii',
+    navKey: 'charts',
+  },
+  {
     id: 'gazetteer',
     title: 'Gazetteer of Terms',
     railLabel: 'GAZETTEER',
@@ -118,6 +158,7 @@ export const SECTIONS: ReadonlyArray<SectionConfig> = [
 export const RAIL_GROUP_CAPTIONS: Readonly<Record<Exclude<RailGroup, null>, string>> = {
   'volume-i': 'VOLUME I',
   'volume-ii': 'VOLUME II',
+  'volume-iii': 'VOLUME III',
   reference: 'REFERENCE',
 }
 
@@ -127,8 +168,15 @@ export const RAIL_GROUP_CAPTIONS: Readonly<Record<Exclude<RailGroup, null>, stri
 export const VOLUME_DIVIDERS: ReadonlyArray<{ before: SectionId; label: string }> = [
   { before: 'plate-i', label: 'VOLUME I · FOUNDATIONS' },
   { before: 'plate-v', label: 'VOLUME II · AGENTS' },
+  { before: 'plate-viii', label: 'VOLUME III · WORKFLOWS' },
   { before: 'gazetteer', label: 'APPENDIX · REFERENCE' },
 ]
+
+/**
+ * How far the atlas runs, in its own numerals, for the plates that say so. Adding
+ * a plate means moving these on; a unit test holds them to the list above.
+ */
+export const EXTENT = { plates: 'XII', volumes: 'III' } as const
 
 export function isSectionId(value: string): value is SectionId {
   return (SECTION_IDS as readonly string[]).includes(value)
@@ -138,4 +186,9 @@ export function getSectionById(id: SectionId): SectionConfig {
   const section = SECTIONS.find((s) => s.id === id)
   if (!section) throw new Error(`Unknown section id: ${id}`)
   return section
+}
+
+/** A plate's numeral as the rail writes it, such as "IV" or "IV·D". */
+export function plateNumeral(id: SectionId): string {
+  return getSectionById(id).railLabel.split(' · ')[0]
 }

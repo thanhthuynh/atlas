@@ -14,7 +14,7 @@
   <img alt="Tested with Playwright and axe" src="https://img.shields.io/badge/tested-Playwright%20%2B%20axe-d8a657">
 </p>
 
-[![The Atlas home chart — a clickable route map of seven plates across two volumes, drawn as a nautical survey](docs/screens/home.png)](https://llm-visualization.pages.dev)
+[![The Atlas home chart — a clickable route map of the numbered plates, volume by volume, drawn as a nautical survey](docs/screens/home.png)](https://llm-visualization.pages.dev)
 
 **The Atlas** is a single-page, nautical-chart-themed explainer of LLM internals. It treats a language model as territory to be surveyed: every concept is a numbered chart plate, every process a route, every budget a sounding taken in tokens. One continuously scrolling page that restacks from desktop to phone, with a station rail (a menu on small screens), hash deep-links (`#/plate-iv`), keyboard paging (`←`/`k`, `→`/`j`), and per-plate entrance animations that fully stand down under `prefers-reduced-motion`. Dark only — dark is the design.
 
@@ -22,7 +22,7 @@
 
 ## Honesty — read this first
 
-**Numbers on this site are illustrative unless a plate says where they were published.** Token counts, similarity scores, attention weights, and the candidate logits behind the interactive decode controls are fixed design values, not measurements of any real model. Each plate's "Read the sounding" panel says which of its figures are made up and which are published, and links to the sources. [`sources.data.ts`](src/plates/sources.data.ts) keeps those links in one file, with the date each plate was last checked against them.
+**Numbers on this site are illustrative unless a plate says where they were published.** Token counts, similarity scores, attention weights, and the candidate logits behind the interactive decode controls are fixed design values, not measurements of any real model. Each plate's "Read the sounding" panel says which of its figures are made up and which are published, and links to the sources. [`sources.data.ts`](src/plates/sources.data.ts) keeps those links in one file, with the date each plate was last checked against them. Plate XII is the exception, with nothing made up: it follows [a real pull request](https://github.com/thanhthuynh/llm-visualization/pull/25) in this repo.
 
 The math is real too: Plate IV·Detail runs an exact softmax with temperature scaling and top-p nucleus truncation over its illustrative logits, live, as you move the sliders. The site never claims to visualize a frontier model's internals — providers do not expose them.
 
@@ -41,7 +41,12 @@ The math is real too: Plate IV·Detail runs an exact softmax with temperature sc
 | V | *The Self-Directed Survey* | Agents — the model picks each step, the harness around it does the rest, one run step by step |
 | VI | *The Scouting Party* | Subagents — what each reads and returns, what that costs, and who holds the plan |
 | VII | *The Circuit* | Long-running loops — five sessions, each starting from the notes the last one left |
-| App. | *Gazetteer of Terms* | 49 terms in five groups, with search; each links to its plate, or to a source when no plate draws it |
+| VIII | *The Five Crossings* | Workflow patterns — one job crossing by chain, routing, parallel lanes, a lead with workers, or a review loop, and when each one fits |
+| IX | *The Harbor* | Protocols — one tool call out to a server and back over MCP, before and after its July 2026 release, with A2A beside it |
+| X | *The Chandlery* | Add-ons — project file, MCP server, subagent, hook and skill, what each puts in the window and when, and four of them packed as one plugin |
+| XI | *The Fleet* | Orchestration — a script that sends out 48 agents, has others check what they find, and hands back one report |
+| XII | *The Ship's Log* | Shipping — one real change to this site, from brief to release, with what a person, an agent and plain code each did |
+| App. | *Gazetteer of Terms* | 55 terms in five groups, with search; each links to its plate, or to a source when no plate draws it |
 | 00 | *About the Atlas* | Colophon and how to read these charts |
 
 ### Plate I — two windows, one scale
@@ -72,7 +77,7 @@ A lead agent sends three subagents down separate trails. Their bars show how muc
 - **Real math over illustrative inputs.** [`src/plates/nextToken.ts`](src/plates/nextToken.ts) implements the decode pipeline exactly — softmax with temperature clamped to ≥ 0.05, descending sort, `cum < top-p` nucleus rule, greedy ⇒ rank 1 — with unit tests proving the distribution.
 - **A fixed motion grammar.** Each plate enters once — sheet rises, routes dash-draw, stations pop — then gold routes flow and hollow halos pulse quietly. Entrances run on the `motion` library, ambient loops on the Web Animations API, and *all of it* is skipped under `prefers-reduced-motion` with content fully visible.
 - **Self-hosted typography.** Fraunces, Hanken Grotesk, and Spline Sans Mono ship as latin variable woff2 from [`public/fonts/`](public/fonts) — no third-party font requests.
-- **Accessibility as a release gate.** Every section is a uniquely labelled landmark; every control on a plate is a native slider or radio button, which keyboard paging leaves alone. axe runs twice — per plate in jsdom (`vitest-axe`) and across all 11 live sections in Chromium at phone and desktop widths, colour contrast included (`@axe-core/playwright`).
+- **Accessibility as a release gate.** Every section is a uniquely labelled landmark; every control on a plate is a native slider, radio button or checkbox, which keyboard paging leaves alone. axe runs twice — per plate in jsdom (`vitest-axe`) and across every live section in Chromium at phone and desktop widths, colour contrast included (`@axe-core/playwright`).
 - **Cookieless analytics with a hard ceiling.** Umami, capped at ≤ 15 named events (currently 7); click events are declarative `data-umami-event` attributes, and the site's own `track()` wrapper no-ops when the script hasn't loaded.
 
 ## Develop
@@ -88,14 +93,14 @@ npm run dev        # localhost:5173
 | `npm run build` | Typecheck + production build to `dist/` |
 | `npm test` | Vitest unit + a11y-unit suites |
 | `npm run e2e` | Playwright E2E (Chromium) |
-| `npm run a11y` / `npm run a11y:e2e` | axe scans — per plate (jsdom) and across all 11 live sections |
+| `npm run a11y` / `npm run a11y:e2e` | axe scans — per plate (jsdom) and across every live section |
 | `npm run lint` / `npm run format` | ESLint (zero-warning policy) / Prettier |
 
 ```
 src/
 ├── app/          # nav context + cross-cutting hooks (scroll-spy, hash sync, keyboard)
 ├── components/   # chart-sheet frame primitives, route diagram, controls, soundings, header, station rail
-├── plates/       # the eleven screens + plates.config.ts (single source of truth) + sources + pure math
+├── plates/       # one screen per section + plates.config.ts (single source of truth) + sources + pure math
 ├── motion/       # entrance + ambient animation grammar
 └── analytics/    # Umami wrapper, event taxonomy, scene-reach hook
 ```

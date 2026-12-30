@@ -17,8 +17,17 @@ export interface Leg {
 }
 
 export interface Route extends Leg {
-  /** `return` draws a solid blue line home; the default is a dashed gold route. */
-  kind?: 'return'
+  /**
+   * `return` draws a solid blue line home, `idle` a faint one that nobody takes
+   * this time; the default is a dashed gold route.
+   */
+  kind?: 'return' | 'idle'
+  /**
+   * When the light of a lap runs along it, counted in legs. Left out, that is its
+   * place in the list. Routes that share a beat light together, and a route with
+   * several beats lights each time.
+   */
+  beats?: ReadonlyArray<number>
 }
 
 /** Half the space between the two lanes when a pair of stations trade routes. */

@@ -70,7 +70,8 @@ describe('GazetteerPlate — appendix of terms', () => {
     expect(place('Subagent')).toBe('PL. VI')
     expect(place('Top-p')).toBe('PL. IV·D')
     expect(place('Reranking')).toBe('ANTHROPIC, 2024')
-    expect(place('MCP')).toBe('MCP DOCS')
+    expect(place('MCP')).toBe('PL. IX')
+    expect(place('Checkpoint')).toBe('CLAUDE CODE DOCS')
   })
 
   it('goes to a term’s plate through the shared action', () => {

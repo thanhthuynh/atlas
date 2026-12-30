@@ -15,11 +15,29 @@ interface RouteDiagramProps {
   routes: ReadonlyArray<Route>
   /** The legs a reader has just stepped along: they light up one after another. */
   trail?: ReadonlyArray<Leg>
-  /** Laps a reader has set off so far: each new one sends a light once round the routes, in order. */
+  /** Laps a reader has set off so far: each new one sends a light once round the routes, beat by beat. */
   lap?: number
   /** Layout classes for the stations. */
   className: string
   children: ReactNode
+}
+
+/** How each kind of route is drawn, line and arrowhead. */
+const KINDS = {
+  route: {
+    line: { className: 'stroke-gold', strokeWidth: '1.6', strokeDasharray: '2 7' },
+    head: 'fill-gold',
+  },
+  return: { line: { className: 'stroke-blue', strokeWidth: '1.25' }, head: 'fill-blue' },
+  idle: {
+    line: { className: 'stroke-ink-dim', strokeWidth: '1.25', strokeDasharray: '2 7' },
+    head: 'fill-ink-dim',
+  },
+}
+
+/** The beats of a lap at which a route lights up. */
+function beatsOf({ kind, beats }: Route, index: number): ReadonlyArray<number> {
+  return beats ?? (kind === 'idle' ? [] : [index])
 }
 
 export function RouteDiagram({
@@ -67,7 +85,7 @@ export function RouteDiagram({
         className="pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible"
       >
         <defs>
-          {(['route', 'return'] as const).map((kind) => (
+          {Object.entries(KINDS).map(([kind, { head }]) => (
             <marker
               key={kind}
               id={`${markerId}${kind}`}
@@ -78,24 +96,19 @@ export function RouteDiagram({
               refY="5.5"
               orient="auto"
             >
-              <path
-                d="M0,0 L11,5.5 L0,11 z"
-                className={kind === 'return' ? 'fill-blue' : 'fill-gold'}
-              />
+              <path d="M0,0 L11,5.5 L0,11 z" className={head} />
             </marker>
           ))}
         </defs>
-        {routes.map(({ from, to, kind = 'route' }, i) => (
+        {routes.map(({ from, to, kind }, i) => (
           <path
             key={`${from}-${to}`}
             data-from={from}
             data-to={to}
             d={paths[i]}
             fill="none"
-            markerEnd={`url(#${markerId}${kind})`}
-            {...(kind === 'return'
-              ? { className: 'stroke-blue', strokeWidth: '1.25' }
-              : { className: 'stroke-gold', strokeWidth: '1.6', strokeDasharray: '2 7' })}
+            markerEnd={`url(#${markerId}${kind ?? 'route'})`}
+            {...KINDS[kind ?? 'route'].line}
           />
         ))}
         {trail.map(({ from, to }, i) => (
@@ -112,9 +125,16 @@ export function RouteDiagram({
         ))}
         {lap > 0 && (
           <g key={lap} fill="none" strokeWidth="2.6" className="lap stroke-gold">
-            {paths.map((d, i) => (
-              <path key={i} d={d} pathLength={1} style={{ '--leg': i } as CSSProperties} />
-            ))}
+            {routes.flatMap((route, i) =>
+              beatsOf(route, i).map((beat) => (
+                <path
+                  key={`${i}-${beat}`}
+                  d={paths[i]}
+                  pathLength={1}
+                  style={{ '--leg': beat } as CSSProperties}
+                />
+              )),
+            )}
           </g>
         )}
       </svg>

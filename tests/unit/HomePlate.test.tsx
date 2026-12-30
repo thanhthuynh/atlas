@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { AtlasNavProvider } from '@/app/AtlasNav'
 import { HomePlate } from '@/plates/HomePlate'
+import { SECTION_IDS } from '@/plates/plates.config'
 
 function renderHome(go = vi.fn()) {
   return {
@@ -23,16 +24,21 @@ const STATION_LINKS: ReadonlyArray<[string, string]> = [
   ['PLATE V Agents', '#/plate-v'],
   ['PLATE VI Subagents', '#/plate-vi'],
   ['PLATE VII Loops', '#/plate-vii'],
+  ['PLATE VIII Workflow Patterns', '#/plate-viii'],
+  ['PLATE IX Protocols', '#/plate-ix'],
+  ['PLATE X Skills and Plugins', '#/plate-x'],
+  ['PLATE XI Orchestration', '#/plate-xi'],
+  ['PLATE XII Shipping a Change', '#/plate-xii'],
 ]
 
 describe('HomePlate — hero route map', () => {
   it('renders the kicker, title, stat block, and sub verbatim', () => {
     renderHome()
-    expect(screen.getByText('CHART NO. 01 — THE TERRITORY · VOL. I–II')).toBeInTheDocument()
+    expect(screen.getByText('CHART NO. 01 — THE TERRITORY · VOL. I–III')).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { level: 1, name: 'An atlas of language models' }),
     ).toBeInTheDocument()
-    for (const stat of ['VII PLATES', 'II VOLUMES', 'SCALE 1:24,000']) {
+    for (const stat of ['XII PLATES', 'III VOLUMES', 'SCALE 1:24,000']) {
       expect(screen.getByText(stat)).toBeInTheDocument()
     }
     expect(
@@ -42,9 +48,12 @@ describe('HomePlate — hero route map', () => {
     ).toBeInTheDocument()
   })
 
-  it('charts exactly seven station labels linking to their plates', () => {
+  it('charts one station for every plate, linking to it', () => {
     renderHome()
-    expect(screen.getAllByRole('link')).toHaveLength(STATION_LINKS.length)
+    const plates = SECTION_IDS.filter((id) => id.startsWith('plate-') && id !== 'plate-iv-detail')
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
+      plates.map((id) => `#/${id}`),
+    )
     for (const [name, href] of STATION_LINKS) {
       expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
     }
@@ -69,6 +78,7 @@ describe('HomePlate — hero route map', () => {
     renderHome()
     expect(screen.getByText('FOUNDATIONS')).toBeInTheDocument()
     expect(screen.getByText('AGENTS')).toBeInTheDocument()
+    expect(screen.getByText('WORKFLOWS')).toBeInTheDocument()
     expect(screen.getByText('N↑')).toBeInTheDocument()
     for (const item of [
       '◦ PLATE STATION',

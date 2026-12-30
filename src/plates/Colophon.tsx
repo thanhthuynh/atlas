@@ -5,9 +5,9 @@ import type { SectionId } from '@/plates/plates.config'
 
 /**
  * Chart No. 00 — the Colophon (About). Hero-variant sheet: premise + chart
- * legend, beside or above the colophon card + edition index. All copy
- * transcribed verbatim from the design reference
- * (the design handoff (kept in maintainer notes), `#about`).
+ * legend, beside or above the colophon card + edition index. Copy from the design
+ * reference (the design handoff (kept in maintainer notes), `#about`), kept up
+ * with the plates.
  */
 
 const CHART_LEGEND: ReadonlyArray<{ symbol: string; gloss: string }> = [
@@ -21,7 +21,7 @@ const CHART_LEGEND: ReadonlyArray<{ symbol: string; gloss: string }> = [
 const COLOPHON_ROWS: ReadonlyArray<{ label: string; lines: ReadonlyArray<string> }> = [
   { label: 'TYPEFACES', lines: ['Fraunces · Hanken', 'Spline Sans Mono'] },
   { label: 'PROJECTION', lines: ['Transformer'] },
-  { label: 'VOLUMES', lines: ['I Foundations', 'II Agents'] },
+  { label: 'VOLUMES', lines: ['I Foundations', 'II Agents', 'III Workflows'] },
   { label: 'SOUNDINGS', lines: ['Tokens'] },
   { label: 'EDITION', lines: ['First · MMXXVI'] },
   { label: 'CARTOGRAPHY', lines: ['The Atlas'] },
@@ -51,19 +51,29 @@ const EDITION_GROUPS: ReadonlyArray<{ caption: string; rows: ReadonlyArray<Editi
       { to: 'plate-vii', plateRef: 'PL. VII', title: 'The Circuit' },
     ],
   },
+  {
+    caption: 'VOLUME III · WORKFLOWS',
+    rows: [
+      { to: 'plate-viii', plateRef: 'PL. VIII', title: 'The Five Crossings' },
+      { to: 'plate-ix', plateRef: 'PL. IX', title: 'The Harbor' },
+      { to: 'plate-x', plateRef: 'PL. X', title: 'The Chandlery' },
+      { to: 'plate-xi', plateRef: 'PL. XI', title: 'The Fleet' },
+      { to: 'plate-xii', plateRef: 'PL. XII', title: 'The Ship’s Log' },
+    ],
+  },
+  {
+    caption: 'APPENDIX · REFERENCE',
+    rows: [{ to: 'gazetteer', plateRef: 'APP.', title: 'Gazetteer of Terms' }],
+  },
 ]
 
-const GAZETTEER_ROW: EditionRow = { to: 'gazetteer', plateRef: 'APP.', title: 'Gazetteer of Terms' }
-
-function EditionIndexRow({ row, last = false }: { row: EditionRow; last?: boolean }) {
+function EditionIndexRow({ row }: { row: EditionRow }) {
   return (
     <RouteLink
       to={row.to}
-      className={`flex items-baseline gap-[14px] border-t border-ink-nav/18 py-[9px] ${
-        last ? 'border-b' : ''
-      }`}
+      className="flex items-baseline gap-[14px] border-t border-ink-nav/18 py-[9px]"
     >
-      <span className="w-[54px] flex-none font-mono text-label font-medium text-gold">
+      <span className="w-[62px] flex-none font-mono text-label font-medium text-gold">
         {row.plateRef}
       </span>
       <span className="font-display text-base text-ink-bright">{row.title}</span>
@@ -88,9 +98,9 @@ export function ColophonPlate() {
           <p className="mb-[28px] font-body text-[17px] leading-[1.6] text-ink-body">
             The Atlas treats a language model as territory — a place that can be surveyed, charted,
             and walked. Each concept becomes a plate; each process, a route. The aim is simple: to
-            make the unseen machinery of an LLM legible to anyone willing to read a map. Two volumes
-            chart the territory — the foundations of a single response, and the agents built upon
-            them.
+            make the unseen machinery of an LLM legible to anyone willing to read a map. Three
+            volumes chart the territory: the foundations of a single response, the agents built upon
+            them, and the workflows that put both to work.
           </p>
           <PlateCaption className="mb-[10px]">THE PREMISE</PlateCaption>
           <p className="mb-[28px] font-body text-base leading-[1.6] text-ink-body">
@@ -139,7 +149,7 @@ export function ColophonPlate() {
 
           <div>
             <PlateCaption>IN THIS EDITION</PlateCaption>
-            <div className="flex flex-col">
+            <div className="flex flex-col border-b border-ink-nav/18">
               {EDITION_GROUPS.map((group) => (
                 <Fragment key={group.caption}>
                   <div className="mt-[12px] mb-[4px] font-mono text-label font-medium tracking-[.1em] text-ink-muted">
@@ -150,7 +160,6 @@ export function ColophonPlate() {
                   ))}
                 </Fragment>
               ))}
-              <EditionIndexRow row={GAZETTEER_ROW} last />
             </div>
           </div>
         </div>

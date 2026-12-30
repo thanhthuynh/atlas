@@ -217,6 +217,12 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
           'A setting for what an agent may do without asking: plan only, accept edits, or ask each time.',
       },
       {
+        term: 'Plan mode',
+        plate: 'plate-xii',
+        definition:
+          'A setting that lets an agent look around and propose a plan, then holds it there until you say yes.',
+      },
+      {
         term: 'Session',
         plate: 'plate-vii',
         definition: 'One conversation with an agent, with a context window of its own.',
@@ -239,6 +245,12 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
         definition:
           'One lap of the agent’s loop: the model picks a step, the harness carries it out, and the result comes back.',
       },
+      {
+        term: 'Worktree',
+        plate: 'plate-xii',
+        definition:
+          'A second set of a project’s files, on a branch of its own, so an agent can work without touching yours.',
+      },
     ],
   },
   {
@@ -248,42 +260,42 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
     entries: [
       {
         term: 'A2A',
-        source: 'a2a',
+        plate: 'plate-ix',
         definition:
           'Agent2Agent, an open standard that lets agents from different makers find each other, talk and hand over tasks.',
       },
       {
         term: 'Hook',
-        source: 'hooks',
+        plate: 'plate-x',
         definition:
           'Your own code, run at a fixed point in an agent’s work, such as before a command or after an edit. It runs every time, whatever the model decides.',
       },
       {
         term: 'Marketplace',
-        source: 'plugins',
+        plate: 'plate-x',
         definition: 'A catalog of plugins. Add it once, then install from it by name.',
       },
       {
         term: 'MCP',
-        source: 'mcp',
+        plate: 'plate-ix',
         definition:
           'Model Context Protocol, an open standard for connecting AI apps to outside tools and data.',
       },
       {
         term: 'Plugin',
-        source: 'agentPlugins',
+        plate: 'plate-x',
         definition:
-          'Skills, hooks and MCP servers packed together, so you can install them as one. Agent Plugins is an open format for it.',
+          'Skills, hooks, MCP servers and more, packed together so you can install them as one. Agent Plugins is an open format for it.',
       },
       {
         term: 'Skill',
-        plate: 'plate-ii',
+        plate: 'plate-x',
         definition:
           'A folder of instructions for one kind of task. An agent sees its name and description first, and loads the rest only when it fits.',
       },
       {
         term: 'Tool search',
-        source: 'toolSearch',
+        plate: 'plate-x',
         definition:
           'Loading a tool’s full description only when the agent looks for it, so hundreds of tools don’t crowd the window.',
       },
@@ -296,7 +308,7 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
     entries: [
       {
         term: 'Dynamic workflow',
-        source: 'dynamicWorkflows',
+        plate: 'plate-xi',
         definition:
           'A script the model writes to run many subagents. The plan lives in the code, not in the model’s window.',
       },
@@ -307,33 +319,57 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
       },
       {
         term: 'Evaluator-optimizer',
-        source: 'effectiveAgents',
+        plate: 'plate-viii',
         definition:
           'One model writes, another gives feedback, and they go round until it is good enough.',
       },
       {
+        term: 'Fan-out',
+        plate: 'plate-xi',
+        definition:
+          'Sending out many agents at once, one for each item, then gathering what they bring back.',
+      },
+      {
+        term: 'Orchestration',
+        plate: 'plate-xi',
+        definition:
+          'Deciding which agent runs next, and on what. A model can decide as it goes, or a script can settle it in advance.',
+      },
+      {
         term: 'Orchestrator-workers',
-        source: 'effectiveAgents',
+        plate: 'plate-viii',
         definition:
           'A lead model breaks the job into parts as it goes, hands them to workers and puts the results together.',
       },
       {
         term: 'Parallelization',
-        source: 'effectiveAgents',
+        plate: 'plate-viii',
         definition:
           'Doing parts of a job at the same time, or the same job several times over, then combining the results.',
       },
       {
         term: 'Prompt chaining',
-        source: 'effectiveAgents',
+        plate: 'plate-viii',
         definition:
           'Splitting a job into fixed steps, each working on the output of the one before.',
       },
       {
+        term: 'Pull request',
+        plate: 'plate-xii',
+        definition:
+          'A change put forward for others to read and test before it joins the main code.',
+      },
+      {
         term: 'Routing',
-        source: 'effectiveAgents',
+        plate: 'plate-viii',
         definition:
           'Sorting each request by kind and sending it to the prompt or model made for it.',
+      },
+      {
+        term: 'Spec-driven development',
+        plate: 'plate-xii',
+        definition:
+          'Writing out in detail what to build, then having agents build from that document.',
       },
     ],
   },

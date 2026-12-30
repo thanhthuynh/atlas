@@ -22,24 +22,13 @@ export interface PlateRecord {
 
 const CLAUDE_CODE_DOCS = 'Claude Code docs'
 const CLAUDE_PLATFORM_DOCS = 'Claude Platform docs'
+const MCP_SPEC = 'MCP specification'
 
 /**
  * Where the gazetteer sends a reader for a term that no plate draws. Several
  * terms can share one page.
  */
 export const GLOSSARY_SOURCES = {
-  a2a: {
-    title: 'What is A2A?',
-    from: 'A2A docs',
-    url: 'https://a2a-protocol.org/latest/topics/what-is-a2a/',
-    backs: 'What the standard is for, and how agents find each other',
-  },
-  agentPlugins: {
-    title: 'Agent Plugins',
-    from: 'Agent Plugins docs',
-    url: 'https://agent-plugins.org/',
-    backs: 'The open format, and what a plugin can hold',
-  },
   checkpointing: {
     title: 'Checkpointing',
     from: CLAUDE_CODE_DOCS,
@@ -58,47 +47,11 @@ export const GLOSSARY_SOURCES = {
     url: 'https://www.anthropic.com/research/contextual-retrieval',
     backs: 'What reranking does, and what it adds',
   },
-  dynamicWorkflows: {
-    title: 'Orchestrate subagents at scale with dynamic workflows',
-    from: CLAUDE_CODE_DOCS,
-    url: 'https://code.claude.com/docs/en/workflows',
-    backs: 'The script that holds the plan',
-  },
-  effectiveAgents: {
-    title: 'Building effective agents',
-    from: 'Anthropic, 2024',
-    url: 'https://www.anthropic.com/research/building-effective-agents',
-    backs: 'The five workflow patterns and their names',
-  },
   evals: {
     title: 'Demystifying evals for AI agents',
     from: 'Anthropic, 2026',
     url: 'https://www.anthropic.com/research/demystifying-evals-for-ai-agents',
     backs: 'What an eval is',
-  },
-  hooks: {
-    title: 'Automate actions with hooks',
-    from: CLAUDE_CODE_DOCS,
-    url: 'https://code.claude.com/docs/en/hooks-guide',
-    backs: 'What hooks are, and why they always run',
-  },
-  mcp: {
-    title: 'What is the Model Context Protocol (MCP)?',
-    from: 'MCP docs',
-    url: 'https://modelcontextprotocol.io/docs/getting-started/intro',
-    backs: 'What MCP connects',
-  },
-  plugins: {
-    title: 'Plugins overview',
-    from: CLAUDE_CODE_DOCS,
-    url: 'https://code.claude.com/docs/en/plugins/overview',
-    backs: 'What a marketplace is',
-  },
-  toolSearch: {
-    title: 'Tool search tool',
-    from: CLAUDE_PLATFORM_DOCS,
-    url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool',
-    backs: 'Loading a tool only when it is needed',
   },
 } satisfies Record<string, Source>
 
@@ -358,6 +311,314 @@ export const PLATE_RECORDS = {
         from: CLAUDE_CODE_DOCS,
         url: 'https://code.claude.com/docs/en/goal',
         backs: 'The parts of a goal, and the model that judges it',
+      },
+    ],
+  },
+  'plate-viii': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'Building effective agents',
+        from: 'Anthropic, 2024',
+        url: 'https://www.anthropic.com/research/building-effective-agents',
+        backs: 'The five patterns, when each fits, and starting with one call',
+      },
+      {
+        title: 'Common agentic design patterns for AI agent workflows',
+        from: 'Anthropic, 2026',
+        url: 'https://claude.com/resources/articles/common-workflow-patterns-for-ai-agents-and-when-to-use-them',
+        backs: 'What each pattern costs, and mixing them',
+      },
+      {
+        title: 'Choose a design pattern for your agentic AI system',
+        from: 'Google Cloud docs',
+        url: 'https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system',
+        backs: 'The other names for the same shapes',
+      },
+      {
+        title: 'Best practices for Claude Code',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/best-practices',
+        backs: 'Scripts, sessions side by side, and a second one as reviewer',
+      },
+      {
+        title: 'Create custom subagents',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/sub-agents',
+        backs: 'Choosing a subagent by its description',
+      },
+      {
+        title: 'Commands',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/commands',
+        backs: 'What /batch does, and its 5 to 30 units',
+      },
+    ],
+  },
+  'plate-ix': {
+    reviewed: '2026-12-29',
+    sources: [
+      {
+        title: 'The 2026-07-28 Specification',
+        from: 'MCP blog, 2026',
+        url: 'https://blog.modelcontextprotocol.io/posts/2026-07-28/',
+        backs: 'What the July 2026 release took out, and why any copy can answer now',
+      },
+      {
+        title: 'Key Changes, 2026-07-28',
+        from: MCP_SPEC,
+        url: 'https://modelcontextprotocol.io/specification/2026-07-28/changelog',
+        backs: 'What every call carries now, and tickets in place of sessions',
+      },
+      {
+        title: 'Transports, 2025-11-25',
+        from: MCP_SPEC,
+        url: 'https://modelcontextprotocol.io/specification/2025-11-25/basic/transports',
+        backs: 'How a session worked, and what happened when one was lost',
+      },
+      {
+        title: 'Multi Round-Trip Requests, 2026-07-28',
+        from: MCP_SPEC,
+        url: 'https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr',
+        backs: 'A server’s question in the middle of a call',
+      },
+      {
+        title: 'Tools, 2026-07-28',
+        from: MCP_SPEC,
+        url: 'https://modelcontextprotocol.io/specification/2026-07-28/server/tools',
+        backs: 'What a tool call holds, and a person able to refuse it',
+      },
+      {
+        title: 'Architecture overview',
+        from: 'MCP docs',
+        url: 'https://modelcontextprotocol.io/docs/learn/architecture',
+        backs: 'Apps, clients and servers, on your computer or far away',
+      },
+      {
+        title: 'A2A and MCP',
+        from: 'A2A docs',
+        url: 'https://a2a-protocol.org/latest/topics/a2a-and-mcp/',
+        backs: 'Which one joins an agent to a tool, and which to another agent',
+      },
+      {
+        title: 'What is A2A?',
+        from: 'A2A docs',
+        url: 'https://a2a-protocol.org/latest/topics/what-is-a2a/',
+        backs: 'Agent cards, tasks, and what stays out of sight',
+      },
+      {
+        title: 'Connect Claude Code to tools via MCP',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/mcp',
+        backs: 'Adding a server, which releases it speaks, and trusting servers',
+      },
+      {
+        title: 'Best practices for Claude Code',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/best-practices',
+        backs: 'When a command is the easier way in',
+      },
+    ],
+  },
+  'plate-x': {
+    reviewed: '2026-12-30',
+    sources: [
+      {
+        title: 'Extend Claude Code',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/features-overview',
+        backs: 'What each add-on is for, when it loads, and the sign that you need it',
+      },
+      {
+        title: 'Explore the context window',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/context-window',
+        backs: 'The example session that the gauge’s sizes are close to',
+      },
+      {
+        title: 'Steering Claude Code',
+        from: 'Anthropic, 2026',
+        url: 'https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more',
+        backs: 'When to use a skill, and when a subagent',
+      },
+      {
+        title: 'Create custom subagents',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/sub-agents',
+        backs: 'A subagent’s own window, and why its tokens still count',
+      },
+      {
+        title: 'Automate actions with hooks',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/hooks-guide',
+        backs: 'What hooks are, and why they always run',
+      },
+      {
+        title: 'Tool search tool',
+        from: CLAUDE_PLATFORM_DOCS,
+        url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool',
+        backs: 'The size of five servers, and what looking tools up saves',
+      },
+      {
+        title: 'Plugins overview',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/plugins/overview',
+        backs: 'What a plugin holds and adds to each session, and what a marketplace is',
+      },
+      {
+        title: 'Create a Claude Code plugin',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/plugins/create',
+        backs: 'Where each file goes, and trying a plugin out',
+      },
+      {
+        title: 'Plugin security and trust',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/plugins/security',
+        backs: 'What a plugin can run on your computer',
+      },
+      {
+        title: 'Agent Skills Overview',
+        from: 'Agent Skills docs',
+        url: 'https://agentskills.io/',
+        backs: 'The open format for a skill, and how one loads',
+      },
+      {
+        title: 'Agent Plugins',
+        from: 'Agent Plugins docs',
+        url: 'https://agent-plugins.org/',
+        backs: 'The open format, and what a plugin can hold',
+      },
+      {
+        title: 'Compatible Clients',
+        from: 'Agent Plugins docs',
+        url: 'https://agent-plugins.org/compatible-clients',
+        backs: 'The apps that read the open format',
+      },
+    ],
+  },
+  'plate-xi': {
+    reviewed: '2026-12-30',
+    sources: [
+      {
+        title: 'Orchestrate subagents at scale with dynamic workflows',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/workflows',
+        backs: 'What the script holds, its limits, and who holds the plan in all four',
+      },
+      {
+        title: 'A harness for every task: dynamic workflows in Claude Code',
+        from: 'Anthropic, 2026',
+        url: 'https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code',
+        backs: 'The three ways a long run goes wrong, and when a fleet is too much',
+      },
+      {
+        title: 'LLM Evaluators Recognize and Favor Their Own Generations',
+        from: 'Panickssery et al., 2024',
+        url: 'https://arxiv.org/abs/2404.13076',
+        backs: 'Models scoring their own answers higher',
+      },
+      {
+        title: 'Agent orchestration',
+        from: 'OpenAI Agents SDK docs',
+        url: 'https://openai.github.io/openai-agents-python/multi_agent/',
+        backs: 'Letting a model decide the next step, or letting code',
+      },
+      {
+        title: 'Rewriting Bun in Rust',
+        from: 'Bun, 2026',
+        url: 'https://bun.com/blog/bun-in-rust',
+        backs: 'The files, the agents, the cost, and the bugs that got through',
+      },
+      {
+        title: 'Bun v1.4',
+        from: 'Bun, 2026',
+        url: 'https://bun.com/blog/bun-v1.4',
+        backs: 'The first release written in Rust',
+      },
+      {
+        title: 'Refute-or-Promote',
+        from: 'Agarwal, 2026',
+        url: 'https://arxiv.org/abs/2604.19049',
+        backs: 'Ten reviewers agreeing on a hole that wasn’t there',
+      },
+    ],
+  },
+  'plate-xii': {
+    reviewed: '2026-12-30',
+    sources: [
+      {
+        title: 'Revamp phase 1: phone layout, truthful drawings, real sampling',
+        from: 'pull request 25 on this site',
+        url: 'https://github.com/thanhthuynh/llm-visualization/pull/25',
+        backs: 'The repair, its test, its times, and what it left undone',
+      },
+      {
+        title: 'feat: revamp phase 2 — responsive foundation',
+        from: 'pull request 26 on this site',
+        url: 'https://github.com/thanhthuynh/llm-visualization/pull/26',
+        backs: 'The rebuild that came 41 minutes later',
+      },
+      {
+        title: 'A tale of two viewports, part two',
+        from: 'QuirksMode',
+        url: 'https://quirksmode.org/mobile/viewports2.html',
+        backs: 'The two widths that a phone’s browser can report',
+      },
+      {
+        title: 'Best practices for Claude Code',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/best-practices',
+        backs:
+          'Being interviewed for a spec, checks that pass or fail, a fresh reviewer, and who has the last word',
+      },
+      {
+        title: 'Choose a permission mode',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/permission-modes',
+        backs: 'What plan mode does',
+      },
+      {
+        title: 'Run parallel sessions with worktrees',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/worktrees',
+        backs: 'What a worktree is',
+      },
+      {
+        title: 'Automate work with scheduled tasks',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/routines',
+        backs: 'Tasks that start on a release',
+      },
+      {
+        title: 'About protected branches',
+        from: 'GitHub docs',
+        url: 'https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches',
+        backs: 'Holding a merge until someone approves it',
+      },
+      {
+        title: 'Preview deployments',
+        from: 'Cloudflare Pages docs',
+        url: 'https://developers.cloudflare.com/pages/configuration/preview-deployments/',
+        backs: 'A copy of the site for each pull request',
+      },
+      {
+        title: 'Rollbacks',
+        from: 'Cloudflare Pages docs',
+        url: 'https://developers.cloudflare.com/pages/configuration/rollbacks/',
+        backs: 'Putting the last version back',
+      },
+      {
+        title: 'Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl',
+        from: 'Birgitta Böckeler, 2025',
+        url: 'https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html',
+        backs: 'What the term covers, and when it is too much',
+      },
+      {
+        title: 'Balancing AI tensions',
+        from: 'DORA, 2026',
+        url: 'https://dora.dev/insights/balancing-ai-tensions/',
+        backs: 'More shipped and more going wrong, and the case for small batches',
       },
     ],
   },
