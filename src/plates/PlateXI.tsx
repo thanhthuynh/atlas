@@ -12,6 +12,7 @@ import { RouteDiagram } from '@/components/RouteDiagram'
 import { RouteLink } from '@/components/RouteLink'
 import { ScaleBars } from '@/components/ScaleBars'
 import { Reviewed, Sounding } from '@/components/Sounding'
+import { Swap } from '@/components/Swap'
 import type { AnalyticsEvent } from '@/analytics/events'
 import { commas } from '@/plates/format'
 import type { SectionId } from '@/plates/plates.config'
@@ -143,19 +144,6 @@ const UNCHECKED: ReadonlyArray<Route> = [
 
 const CONTROL_EVENT: AnalyticsEvent = 'cta-plate-control'
 
-/** The picked text. All of them share a cell, so picking never moves the page. */
-function Swap({ texts, picked }: { texts: ReadonlyArray<string>; picked: number }) {
-  return (
-    <span className="grid *:col-start-1 *:row-start-1">
-      {texts.map((text, i) => (
-        <span key={text} className={i === picked ? '' : 'invisible'}>
-          {text}
-        </span>
-      ))}
-    </span>
-  )
-}
-
 /** One ship is one agent. Gold says there is a hole, blue says all clear. */
 function Ship({ alarm }: { alarm: boolean }) {
   return (
@@ -201,7 +189,7 @@ function Window({ picked, result: { kept, window } }: { picked: number; result: 
           {kept} pages to fix
         </p>
         <p className="mt-[4px] font-body text-note text-ink-body">
-          <Swap texts={CHOICES.map(({ checkers }) => tally(run(checkers)))} picked={picked} />
+          <Swap items={CHOICES.map(({ checkers }) => tally(run(checkers)))} picked={picked} />
         </p>
       </div>
     </div>
@@ -221,8 +209,8 @@ function Script({ picked, result }: { picked: number; result: Run }) {
       holds: `${FINDINGS.length} FINDINGS`,
     },
     {
-      code: <Swap texts={CHOICES.map(({ code }) => code)} picked={picked} />,
-      says: <Swap texts={CHOICES.map(({ says }) => says)} picked={picked} />,
+      code: <Swap items={CHOICES.map(({ code }) => code)} picked={picked} />,
+      says: <Swap items={CHOICES.map(({ says }) => says)} picked={picked} />,
       holds: `${result.kept} KEPT`,
     },
     {

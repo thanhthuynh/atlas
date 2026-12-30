@@ -30,6 +30,7 @@ import { PlateVIII } from '@/plates/PlateVIII'
 import { PlateIX } from '@/plates/PlateIX'
 import { PlateX } from '@/plates/PlateX'
 import { PlateXI } from '@/plates/PlateXI'
+import { PlateXII } from '@/plates/PlateXII'
 import { GazetteerPlate } from '@/plates/Gazetteer'
 import { ColophonPlate } from '@/plates/Colophon'
 
@@ -47,6 +48,7 @@ const SECTION_COMPONENTS: Record<SectionId, ComponentType> = {
   'plate-ix': PlateIX,
   'plate-x': PlateX,
   'plate-xi': PlateXI,
+  'plate-xii': PlateXII,
   gazetteer: GazetteerPlate,
   about: ColophonPlate,
 }

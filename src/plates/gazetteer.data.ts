@@ -217,6 +217,12 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
           'A setting for what an agent may do without asking: plan only, accept edits, or ask each time.',
       },
       {
+        term: 'Plan mode',
+        plate: 'plate-xii',
+        definition:
+          'A setting that lets an agent look around and propose a plan, then holds it there until you say yes.',
+      },
+      {
         term: 'Session',
         plate: 'plate-vii',
         definition: 'One conversation with an agent, with a context window of its own.',
@@ -238,6 +244,12 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
         plate: 'plate-v',
         definition:
           'One lap of the agent’s loop: the model picks a step, the harness carries it out, and the result comes back.',
+      },
+      {
+        term: 'Worktree',
+        plate: 'plate-xii',
+        definition:
+          'A second set of a project’s files, on a branch of its own, so an agent can work without touching yours.',
       },
     ],
   },
@@ -342,10 +354,22 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
           'Splitting a job into fixed steps, each working on the output of the one before.',
       },
       {
+        term: 'Pull request',
+        plate: 'plate-xii',
+        definition:
+          'A change put forward for others to read and test before it joins the main code.',
+      },
+      {
         term: 'Routing',
         plate: 'plate-viii',
         definition:
           'Sorting each request by kind and sending it to the prompt or model made for it.',
+      },
+      {
+        term: 'Spec-driven development',
+        plate: 'plate-xii',
+        definition:
+          'Writing out in detail what to build, then having agents build from that document.',
       },
     ],
   },

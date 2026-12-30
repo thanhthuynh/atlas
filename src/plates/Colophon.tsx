@@ -58,6 +58,7 @@ const EDITION_GROUPS: ReadonlyArray<{ caption: string; rows: ReadonlyArray<Editi
       { to: 'plate-ix', plateRef: 'PL. IX', title: 'The Harbor' },
       { to: 'plate-x', plateRef: 'PL. X', title: 'The Chandlery' },
       { to: 'plate-xi', plateRef: 'PL. XI', title: 'The Fleet' },
+      { to: 'plate-xii', plateRef: 'PL. XII', title: 'The Ship’s Log' },
     ],
   },
   {

@@ -44,6 +44,8 @@ const WALKS = {
   },
 
   'plate-xi': pickEach,
+
+  'plate-xii': pickEach,
 } satisfies Record<string, Walk>
 
 export type SwappingPlate = keyof typeof WALKS

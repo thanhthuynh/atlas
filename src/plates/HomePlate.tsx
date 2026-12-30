@@ -135,6 +135,7 @@ const WORKFLOWS: ReadonlyArray<Station> = [
   { to: 'plate-ix', plate: 'PLATE IX', title: 'Protocols' },
   { to: 'plate-x', plate: 'PLATE X', title: 'Skills and Plugins' },
   { to: 'plate-xi', plate: 'PLATE XI', title: 'Orchestration' },
+  { to: 'plate-xii', plate: 'PLATE XII', title: 'Shipping a Change' },
 ]
 
 const STATION_LINK = 'flex items-center gap-[16px] py-[7px]'
@@ -334,7 +335,7 @@ export function HomePlate() {
             </Fragment>
           ))}
         </div>
-        <div className="@2xl:grid @2xl:grid-cols-[repeat(2,max-content)] @2xl:gap-x-[52px] @2xl:border-t @2xl:border-ink-nav/22 @2xl:px-[22px] @2xl:py-[12px] @6xl:grid-cols-[repeat(4,max-content)]">
+        <div className="@2xl:grid @2xl:grid-cols-[repeat(2,max-content)] @2xl:gap-x-[52px] @2xl:border-t @2xl:border-ink-nav/22 @2xl:px-[22px] @2xl:py-[12px] @5xl:grid-cols-[repeat(3,max-content)]">
           <VolumeCaption
             name="WORKFLOWS"
             volume={'VOLUME\u00A0III'}

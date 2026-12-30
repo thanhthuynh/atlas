@@ -544,6 +544,84 @@ export const PLATE_RECORDS = {
       },
     ],
   },
+  'plate-xii': {
+    reviewed: '2026-12-30',
+    sources: [
+      {
+        title: 'Revamp phase 1: phone layout, truthful drawings, real sampling',
+        from: 'pull request 25 on this site',
+        url: 'https://github.com/thanhthuynh/llm-visualization/pull/25',
+        backs: 'The repair, its test, its times, and what it left undone',
+      },
+      {
+        title: 'feat: revamp phase 2 — responsive foundation',
+        from: 'pull request 26 on this site',
+        url: 'https://github.com/thanhthuynh/llm-visualization/pull/26',
+        backs: 'The rebuild that came 41 minutes later',
+      },
+      {
+        title: 'A tale of two viewports, part two',
+        from: 'QuirksMode',
+        url: 'https://quirksmode.org/mobile/viewports2.html',
+        backs: 'The two widths that a phone’s browser can report',
+      },
+      {
+        title: 'Best practices for Claude Code',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/best-practices',
+        backs:
+          'Being interviewed for a spec, checks that pass or fail, a fresh reviewer, and who has the last word',
+      },
+      {
+        title: 'Choose a permission mode',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/permission-modes',
+        backs: 'What plan mode does',
+      },
+      {
+        title: 'Run parallel sessions with worktrees',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/worktrees',
+        backs: 'What a worktree is',
+      },
+      {
+        title: 'Automate work with scheduled tasks',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/routines',
+        backs: 'Tasks that start on a release',
+      },
+      {
+        title: 'About protected branches',
+        from: 'GitHub docs',
+        url: 'https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches',
+        backs: 'Holding a merge until someone approves it',
+      },
+      {
+        title: 'Preview deployments',
+        from: 'Cloudflare Pages docs',
+        url: 'https://developers.cloudflare.com/pages/configuration/preview-deployments/',
+        backs: 'A copy of the site for each pull request',
+      },
+      {
+        title: 'Rollbacks',
+        from: 'Cloudflare Pages docs',
+        url: 'https://developers.cloudflare.com/pages/configuration/rollbacks/',
+        backs: 'Putting the last version back',
+      },
+      {
+        title: 'Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl',
+        from: 'Birgitta Böckeler, 2025',
+        url: 'https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html',
+        backs: 'What the term covers, and when it is too much',
+      },
+      {
+        title: 'Balancing AI tensions',
+        from: 'DORA, 2026',
+        url: 'https://dora.dev/insights/balancing-ai-tensions/',
+        backs: 'More shipped and more going wrong, and the case for small batches',
+      },
+    ],
+  },
   gazetteer: { reviewed: '2026-12-29', sources: Object.values(GLOSSARY_SOURCES) },
 } satisfies Partial<Record<SectionId, PlateRecord>>
 

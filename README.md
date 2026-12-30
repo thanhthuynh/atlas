@@ -22,7 +22,7 @@
 
 ## Honesty — read this first
 
-**Numbers on this site are illustrative unless a plate says where they were published.** Token counts, similarity scores, attention weights, and the candidate logits behind the interactive decode controls are fixed design values, not measurements of any real model. Each plate's "Read the sounding" panel says which of its figures are made up and which are published, and links to the sources. [`sources.data.ts`](src/plates/sources.data.ts) keeps those links in one file, with the date each plate was last checked against them.
+**Numbers on this site are illustrative unless a plate says where they were published.** Token counts, similarity scores, attention weights, and the candidate logits behind the interactive decode controls are fixed design values, not measurements of any real model. Each plate's "Read the sounding" panel says which of its figures are made up and which are published, and links to the sources. [`sources.data.ts`](src/plates/sources.data.ts) keeps those links in one file, with the date each plate was last checked against them. Plate XII is the exception, with nothing made up: it follows [a real pull request](https://github.com/thanhthuynh/llm-visualization/pull/25) in this repo.
 
 The math is real too: Plate IV·Detail runs an exact softmax with temperature scaling and top-p nucleus truncation over its illustrative logits, live, as you move the sliders. The site never claims to visualize a frontier model's internals — providers do not expose them.
 
@@ -45,7 +45,8 @@ The math is real too: Plate IV·Detail runs an exact softmax with temperature sc
 | IX | *The Harbor* | Protocols — one tool call out to a server and back over MCP, before and after its July 2026 release, with A2A beside it |
 | X | *The Chandlery* | Add-ons — project file, MCP server, subagent, hook and skill, what each puts in the window and when, and four of them packed as one plugin |
 | XI | *The Fleet* | Orchestration — a script that sends out 48 agents, has others check what they find, and hands back one report |
-| App. | *Gazetteer of Terms* | 51 terms in five groups, with search; each links to its plate, or to a source when no plate draws it |
+| XII | *The Ship's Log* | Shipping — one real change to this site, from brief to release, with what a person, an agent and plain code each did |
+| App. | *Gazetteer of Terms* | 55 terms in five groups, with search; each links to its plate, or to a source when no plate draws it |
 | 00 | *About the Atlas* | Colophon and how to read these charts |
 
 ### Plate I — two windows, one scale

@@ -6,6 +6,14 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-30] — Revamp phase 4, part 5: The Ship's Log
+
+- **Added** Plate XII, *The Ship's Log*, which closes Volume III. It follows one real change to this site, the phone repair in PR #25, through seven stops: brief, plan, build, test, review, approve and release. The stops run down three lanes, by who had a hand in each: a person, an agent, or plain code. Two phones drawn to scale show the branch and the live site at the picked stop, and a page of the log says what the agent knew there, what it could use, what a person decided and why the stop exists.
+- **Added** below it: the same seven stops for any project, each with how Claude Code does it and the plate that explains more.
+- **Added** its sounding: the one wrong width behind the bug, measured before and after, what the repair made worse, when seven stops are too many, and twelve sources. Four new terms in the Gazetteer: Plan mode, Pull request, Spec-driven development and Worktree.
+- **Changed** the Volume III band on Home to three columns on a desktop. `<Swap>` now holds text and blocks that change with a pick, for Plates XI and XII.
+- **Tests** the log is worked by keyboard, by touch and with reduced motion, and what the two phones show is checked at every stop.
+
 ## [2026-12-30] — Revamp phase 4, part 4: The Fleet
 
 - **Added** Plate XI, *The Fleet*. One question goes to 48 pages of an app. The model writes a script, the script sends an agent to each page, sends more to try to prove each finding wrong, and hands back one report. A control picks how many check each finding: none, one or three. The drawing then shows which findings are struck out, what gets through, and what the run costs beside what reaches the model's window.

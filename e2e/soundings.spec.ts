@@ -171,13 +171,52 @@ for (const motion of ['no-preference', 'reduce'] as const) {
   })
 }
 
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`arrow keys walk the log to the release, with motion set to ${motion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion })
+    const plate = await openAt(page, 'plate-xii')
+    const phonesSay = async (branch: string, live: string) => {
+      for (const [name, says] of [
+        ['THE BRANCH', branch],
+        ['THE LIVE SITE', live],
+      ]) {
+        const phone = plate.getByRole('heading', { name }).locator('..')
+        await expect(phone).toHaveText(`${name} ${says}`, { useInnerText: true })
+      }
+    }
+    const height = (await plate.boundingBox())?.height
+    await plate.getByRole('radio', { name: 'BRIEF' }).focus()
+    await phonesSay('No copy yet', 'Runs off both sides')
+
+    for (const stop of ['PLAN', 'BUILD', 'TEST', 'REVIEW', 'APPROVE']) {
+      await page.keyboard.press('ArrowDown')
+      await expect(plate.getByRole('radio', { name: stop })).toBeChecked()
+    }
+    await phonesSay('Fits', '52 seconds to go')
+
+    await page.keyboard.press('ArrowDown')
+    await phonesSay('Merged', 'Fits')
+    await expect(plate.getByText('LIVE · 20:49 UTC')).toBeVisible()
+    await expect(page).toHaveURL(/#\/plate-xii$/)
+    expect((await plate.boundingBox())?.height).toBe(height)
+
+    // The sheets slide into the screen, and a light runs in to the stop, unless the reader has asked for no motion.
+    await page.keyboard.press('ArrowUp')
+    const running = await plate
+      .locator('.trail-leg, g[style]')
+      .evaluateAll((shapes) => shapes.flatMap((shape) => shape.getAnimations()).length)
+    if (motion === 'reduce') expect(running).toBe(0)
+    else expect(running).toBeGreaterThan(0)
+  })
+}
+
 test('typing in the gazetteer narrows it, and never pages the atlas', async ({ page }) => {
   const plate = await openAt(page, 'gazetteer')
   await plate.getByRole('searchbox').focus()
   // K and the arrows page the atlas anywhere else.
   await page.keyboard.type('hooks')
   await page.keyboard.press('ArrowRight')
-  await expect(plate.getByRole('status')).toHaveText('2 OF 51 TERMS')
+  await expect(plate.getByRole('status')).toHaveText('2 OF 55 TERMS')
   await expect(plate.getByRole('listitem')).toHaveCount(2)
   await expect(page).toHaveURL(/#\/gazetteer$/)
 })
@@ -260,10 +299,20 @@ test.describe('on a phone', () => {
     await expect(plate.getByText('5 are real. 9 are false alarms.')).toBeVisible()
   })
 
+  test('a tap on a stop opens its page of the log, under the two phones', async ({ page }) => {
+    const plate = await openAt(page, 'plate-xii')
+    await plate.locator('[data-station="TEST"]').tap()
+    await expect(plate.getByRole('radio', { name: 'TEST' })).toBeChecked()
+    await expect(plate.getByText('DOES EVERY SHEET FIT?')).toBeVisible()
+    await expect(plate.getByText('THE ASK, IN SHORT')).toBeHidden()
+    // On a phone the page tells the stop's story too, which a wide sheet prints beside it.
+    await expect(plate.getByText(/A new test opens all 11 sheets/).last()).toBeVisible()
+  })
+
   test('a tap picks one group of the gazetteer, and a search can leave it', async ({ page }) => {
     const plate = await openAt(page, 'gazetteer')
     await plate.getByRole('radiogroup').getByText('AGENTS').tap()
-    await expect(plate.getByRole('status')).toHaveText('12 OF 51 TERMS')
+    await expect(plate.getByRole('status')).toHaveText('14 OF 55 TERMS')
 
     await plate.getByRole('searchbox').fill('mcp')
     await plate.getByRole('button', { name: 'Search all the terms' }).tap()
