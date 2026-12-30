@@ -19,6 +19,19 @@ const pickEach: Walk = async (plate, look) => {
 const WALKS = {
   home: pickEach,
 
+  'plate-ii': pickEach,
+
+  'plate-iii': async (plate, look) => {
+    for (const count of ['1', '2', '3', '4', '5']) {
+      await plate.getByRole('slider').fill(count)
+      await expect(plate.getByText(`${count} FETCHED`)).toBeVisible()
+      await look()
+    }
+    await pickEach(plate, look)
+  },
+
+  'plate-vi': pickEach,
+
   'plate-viii': pickEach,
 
   'plate-ix': async (plate, look) => {

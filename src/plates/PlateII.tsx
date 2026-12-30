@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   PlateSheet,
   PlateTitleRow,
@@ -6,19 +7,94 @@ import {
   PlateFooter,
   PlatePanel,
 } from '@/components/PlateSheet'
+import { ChipGroup, ControlStrip, Gist } from '@/components/controls'
 import { ScaleBars } from '@/components/ScaleBars'
 import { Reviewed, Sounding } from '@/components/Sounding'
+import { Swap } from '@/components/Swap'
+import type { AnalyticsEvent } from '@/analytics/events'
 import { commas } from '@/plates/format'
 
 /**
  * Plate II — Standing Orders (Instructions).
  *
- * Five layers of instruction against four moments of a session. Each layer's
- * track shows when it enters the window, in outline or in full, and what is
- * left of it once the session is compacted.
+ * One session at four moments. The reader picks a moment and reads what the
+ * model has in front of it then. Under that, the five layers of instruction
+ * against the same four moments: each track shows when its layer enters the
+ * window, in outline or in full, and what compaction leaves of it.
  */
 
-const MOMENTS = ['SESSION STARTS', 'YOU ASK', 'A SKILL FITS', 'WINDOW COMPACTS'] as const
+/** Something in the window: which layer it is, and what it says. */
+interface Passage {
+  layer: string
+  says: string
+  /** An outline stands in for the full text. */
+  outline?: true
+  /** It arrived at this moment, or was read again. */
+  arrives?: true
+}
+
+// illustrative — one made-up session, not a transcript
+const SAYS = {
+  system: 'You are a coding agent. Be careful, and say what you changed.',
+  project: 'Run npm test before every commit.',
+  memory: 'Release notes go out on Thursdays.',
+  outline: 'release-notes: turns merged changes into a changelog.',
+  message: 'Write this week’s release notes.',
+  skill: 'List what merged since the last release. Say what each change means for a reader.',
+  summary: 'You asked for this week’s release notes. Nine changes are listed; two are left.',
+}
+
+/** The session, moment by moment, and what the window holds at each. */
+const SESSION: ReadonlyArray<{ moment: string; gist: string; window: ReadonlyArray<Passage> }> = [
+  {
+    moment: 'SESSION STARTS',
+    gist: 'Four layers are loaded before you type a word. One, the skill, is only an outline.',
+    window: [
+      { layer: 'SYSTEM PROMPT', says: SAYS.system, arrives: true },
+      { layer: 'PROJECT FILE', says: SAYS.project, arrives: true },
+      { layer: 'MEMORY', says: SAYS.memory, arrives: true },
+      { layer: 'SKILL, IN OUTLINE', says: SAYS.outline, outline: true, arrives: true },
+    ],
+  },
+  {
+    moment: 'YOU ASK',
+    gist: 'Your message joins what was there. The model reads all of it, every time.',
+    window: [
+      { layer: 'SYSTEM PROMPT', says: SAYS.system },
+      { layer: 'PROJECT FILE', says: SAYS.project },
+      { layer: 'MEMORY', says: SAYS.memory },
+      { layer: 'SKILL, IN OUTLINE', says: SAYS.outline, outline: true },
+      { layer: 'YOUR MESSAGE', says: SAYS.message, arrives: true },
+    ],
+  },
+  {
+    moment: 'A SKILL FITS',
+    gist: 'The task matches the skill’s outline, so the model loads the rest of the skill.',
+    window: [
+      { layer: 'SYSTEM PROMPT', says: SAYS.system },
+      { layer: 'PROJECT FILE', says: SAYS.project },
+      { layer: 'MEMORY', says: SAYS.memory },
+      { layer: 'SKILL, IN OUTLINE', says: SAYS.outline, outline: true },
+      { layer: 'YOUR MESSAGE', says: SAYS.message },
+      { layer: 'SKILL, IN FULL', says: SAYS.skill, arrives: true },
+    ],
+  },
+  {
+    moment: 'WINDOW COMPACTS',
+    gist: 'The window filled up. Files are read again. Your message is now only a summary.',
+    window: [
+      { layer: 'SYSTEM PROMPT', says: SAYS.system },
+      { layer: 'PROJECT FILE', says: SAYS.project, arrives: true },
+      { layer: 'MEMORY', says: SAYS.memory, arrives: true },
+      { layer: 'SKILL, IN OUTLINE', says: SAYS.outline, outline: true, arrives: true },
+      { layer: 'SUMMARY', says: SAYS.summary, outline: true, arrives: true },
+      { layer: 'SKILL, IN FULL', says: SAYS.skill, arrives: true },
+    ],
+  },
+]
+
+const MOMENTS = SESSION.map(({ moment }) => moment)
+const CONTROL_EVENT: AnalyticsEvent = 'cta-plate-control'
 
 /**
  * A layer's state at one moment. Capitals enter the window there, small letters
@@ -30,20 +106,16 @@ interface Layer {
   name: string
   from: string
   gloss: string
-  /** A line of the layer, from one made-up session. */
-  sample: string
   track: readonly [Mark, Mark, Mark, Mark]
   loads: string
   after: string
 }
 
-// illustrative — the quoted instructions are made up for the plate
 const LAYERS: ReadonlyArray<Layer> = [
   {
     name: 'System prompt',
     from: "the app's maker",
     gloss: 'Who the model is here, and how it must act.',
-    sample: 'You are a careful guide to language models.',
     track: ['F', 'f', 'f', 'f'],
     loads: 'Loads first',
     after: 'still applies after compaction',
@@ -52,7 +124,6 @@ const LAYERS: ReadonlyArray<Layer> = [
     name: 'Project file',
     from: 'your team',
     gloss: 'How this project works. Many agents read AGENTS.md. Claude Code also has CLAUDE.md.',
-    sample: 'Run npm test before every commit.',
     track: ['F', 'f', 'f', 'F'],
     loads: 'Loads at the start',
     after: 'read from disk again after compaction',
@@ -61,7 +132,6 @@ const LAYERS: ReadonlyArray<Layer> = [
     name: 'Memory',
     from: 'the model itself',
     gloss: 'Notes it saved in earlier sessions.',
-    sample: 'Release notes go out on Thursdays.',
     track: ['F', 'f', 'f', 'F'],
     loads: 'Loads at the start',
     after: 'read from disk again after compaction',
@@ -70,7 +140,6 @@ const LAYERS: ReadonlyArray<Layer> = [
     name: 'Skill',
     from: 'you, your team or a plugin',
     gloss: 'Know-how for one kind of task.',
-    sample: 'release-notes: turns merged changes into a changelog.',
     track: ['O', 'o', 'F', 'F'],
     loads: 'Only its description loads at the start. The full text loads when a task fits',
     after: 'comes back after compaction, up to a size limit',
@@ -79,7 +148,6 @@ const LAYERS: ReadonlyArray<Layer> = [
     name: 'Your message',
     from: 'you',
     gloss: 'What you want now.',
-    sample: "Write this week's release notes.",
     track: ['-', 'F', 'f', 'O'],
     loads: 'Loads when you send it',
     after: 'survives compaction only as part of a summary',
@@ -95,22 +163,52 @@ const lineFor = (mark: Mark) =>
     ? 'border-transparent'
     : `border-gold ${isFull(mark) ? '' : 'border-dashed opacity-70'}`
 
+/** A layer that is in the window: the whole of it, or only an outline. */
+const dotFor = (full: boolean) =>
+  `rounded-full border-2 border-gold ${full ? 'bg-gold' : 'bg-sheet'}`
+
+/** What the model has in front of it at one moment. What has just arrived is tinted. */
+function WindowAt({ window }: { window: ReadonlyArray<Passage> }) {
+  return (
+    <ol className="flex flex-col gap-[4px]">
+      {window.map(({ layer, says, outline, arrives }) => (
+        <li
+          key={layer}
+          data-arrives={arrives}
+          className="grid grid-cols-[11px_minmax(0,1fr)] gap-x-[12px] rounded-[2px] px-[10px] py-[6px] data-arrives:bg-gold/10 @2xl:grid-cols-[11px_150px_minmax(0,1fr)]"
+        >
+          <span aria-hidden="true" className={`mt-[5px] h-[11px] w-[11px] ${dotFor(!outline)}`} />
+          <span className="pt-[2px] font-mono text-label font-medium tracking-[.06em] text-gold">
+            {layer}
+          </span>{' '}
+          <span
+            className={`col-start-2 font-body text-note italic @2xl:col-start-3 ${
+              arrives ? 'text-ink-bright' : 'text-ink-body'
+            }`}
+          >
+            “{says}”
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 /** One layer's passage through the session; its caption says the same in words. */
-function Track({ track }: { track: Layer['track'] }) {
+function Track({ track, now }: { track: Layer['track']; now: number }) {
   return (
     <div aria-hidden="true" className="grid h-[24px] grid-cols-4">
       {track.map((mark, i) => (
-        <span key={i} className="relative flex items-center justify-center">
+        <span
+          key={i}
+          className={`relative flex items-center justify-center ${i === now ? 'bg-gold/12' : ''}`}
+        >
           <span
             className={`absolute top-1/2 right-1/2 left-0 border-t-2 ${lineFor(track[i - 1] ?? '-')}`}
           />
           <span className={`absolute top-1/2 right-0 left-1/2 border-t-2 ${lineFor(mark)}`} />
           {enters(mark) && (
-            <span
-              className={`relative h-[13px] w-[13px] rounded-full border-2 border-gold ${
-                isFull(mark) ? 'bg-gold' : 'bg-sheet'
-              }`}
-            />
+            <span className={`relative h-[13px] w-[13px] ${dotFor(isFull(mark))}`} />
           )}
         </span>
       ))}
@@ -118,7 +216,7 @@ function Track({ track }: { track: Layer['track'] }) {
   )
 }
 
-function LoadingChart() {
+function LoadingChart({ now }: { now: number }) {
   const row =
     '@3xl:grid @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] @3xl:gap-x-[36px] @5xl:gap-x-[56px]'
   return (
@@ -129,8 +227,10 @@ function LoadingChart() {
           aria-hidden="true"
           className="grid grid-cols-4 items-end text-center font-mono text-label font-medium tracking-[.02em] text-ink-muted @2xl:tracking-[.08em]"
         >
-          {MOMENTS.map((moment) => (
-            <span key={moment}>{moment}</span>
+          {MOMENTS.map((moment, i) => (
+            <span key={moment} className={i === now ? 'text-gold' : ''}>
+              {moment}
+            </span>
           ))}
         </div>
       </div>
@@ -148,12 +248,9 @@ function LoadingChart() {
               <p className="font-body text-note text-ink-soft">{layer.gloss}</p>
             </div>
             <div className="mt-[10px] @3xl:mt-0">
-              <Track track={layer.track} />
+              <Track track={layer.track} now={now} />
               <p className="mt-[6px] font-body text-note text-ink-soft">
                 {layer.loads}; {layer.after}.
-              </p>
-              <p className="mt-[2px] font-body text-note text-ink-bright italic">
-                “{layer.sample}”
               </p>
             </div>
           </li>
@@ -165,12 +262,12 @@ function LoadingChart() {
         className="flex flex-wrap gap-x-[26px] gap-y-[6px] border-t border-ink-nav/18 pt-[14px] font-mono text-label text-ink-muted"
       >
         <span className="flex items-center gap-[10px]">
-          <span className="h-[11px] w-[11px] rounded-full border-2 border-gold bg-gold" />
+          <span className={`h-[11px] w-[11px] ${dotFor(true)}`} />
           <span className="w-[26px] border-t-2 border-gold" />
           in full
         </span>
         <span className="flex items-center gap-[10px]">
-          <span className="h-[11px] w-[11px] rounded-full border-2 border-gold" />
+          <span className={`h-[11px] w-[11px] ${dotFor(false)}`} />
           <span className="w-[26px] border-t-2 border-dashed border-gold opacity-70" />
           only an outline
         </span>
@@ -202,6 +299,8 @@ const STARTUP = [
 const STARTUP_TOTAL = STARTUP.reduce((sum, { value }) => sum + value, 0)
 
 export function PlateII() {
+  const [now, setNow] = useState(0)
+
   return (
     <PlateSheet label="Plate II — System Prompt">
       <PlateTitleRow
@@ -215,7 +314,28 @@ export function PlateII() {
         them.
       </PlateLede>
 
-      <LoadingChart />
+      <ControlStrip>
+        <ChipGroup
+          label="MOMENT"
+          options={MOMENTS.map((moment) => ({ value: moment, label: moment }))}
+          value={MOMENTS[now]}
+          onChange={(moment) => setNow(MOMENTS.indexOf(moment))}
+          event={CONTROL_EVENT}
+        />
+        <Gist all={SESSION.map(({ gist }) => gist)} picked={now} />
+      </ControlStrip>
+
+      <PlatePanel caption="WHAT THE MODEL READS">
+        <Swap
+          as="div"
+          items={SESSION.map(({ moment, window }) => (
+            <WindowAt key={moment} window={window} />
+          ))}
+          picked={now}
+        />
+      </PlatePanel>
+
+      <LoadingChart now={now} />
 
       <div className="grid gap-[24px] border-t border-gold/30 pt-[24px] @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:gap-[36px]">
         <div>
@@ -274,7 +394,7 @@ export function PlateII() {
             </>
           ),
         }}
-        figures="The token counts in the worked example come from the Claude Code docs, which call them illustrative. The quoted instructions are made up."
+        figures="The token counts in the worked example come from the Claude Code docs, which call them illustrative. The session you step through, and every line quoted from it, is made up."
       />
 
       <PlateFooter left={<Reviewed plate="plate-ii" />} right="SENT AGAIN WITH EVERY REQUEST" />

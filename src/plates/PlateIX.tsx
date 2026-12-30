@@ -8,7 +8,7 @@ import {
   PlateFooter,
 } from '@/components/PlateSheet'
 import type { Leg, Route } from '@/components/plotRoutes'
-import { RouteDiagram } from '@/components/RouteDiagram'
+import { RouteDiagram, stationLook } from '@/components/RouteDiagram'
 import { Reviewed, Sounding } from '@/components/Sounding'
 import type { AnalyticsEvent } from '@/analytics/events'
 
@@ -228,10 +228,6 @@ function Hull({ heading }: { heading: keyof typeof HEADINGS }) {
   )
 }
 
-const PLAIN = 'border-gold/35 bg-card'
-/** Opaque, like every station: the tint is laid over the card color. */
-const LIT = 'border-gold bg-card bg-linear-to-b from-gold/14 to-gold/14 outline outline-gold'
-
 interface StationProps {
   id: Stop
   name: string
@@ -247,7 +243,7 @@ function Station({ id, name, at, className = '', children }: StationProps) {
     <div
       data-station={id}
       aria-current={lit ? 'step' : undefined}
-      className={`rounded-[3px] border px-[6px] py-[7px] text-center @6xl:py-[11px] ${lit ? LIT : PLAIN} ${className}`}
+      className={`rounded-[3px] border px-[6px] py-[7px] text-center @6xl:py-[11px] ${stationLook(lit)} ${className}`}
     >
       <h3 className="font-mono text-label font-medium tracking-[.06em] text-gold">{name}</h3>
       {children}

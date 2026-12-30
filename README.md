@@ -34,12 +34,12 @@ The math is real too: Plate IV·Detail runs an exact softmax with temperature sc
 |---|---|---|
 | — | **Home** | A chart of the whole territory, with three suggested routes to pick from: New to AI, Building agents, Working with Claude Code |
 | I | *The Boundaries of Memory* | The context window — a million tokens and 200K on one scale, filled turn by turn until they compact |
-| II | *Standing Orders* | Layers of instruction — system prompt, project file, memory, skills, your message, and when each loads |
-| III | *Bearings from Afar* | Retrieval — search by meaning, or search as you go, and which fits |
+| II | *Standing Orders* | Layers of instruction — what the model reads at four moments of a session, and when each layer loads |
+| III | *Bearings from Afar* | Retrieval — search by meaning, with a dial for how many documents to fetch, or search as you go, step by step, and which fits |
 | IV | *The Inference Passage* | Prompt → tokenize → embed → attend → predict → sample → output, one lap per token, and what an effort setting adds |
 | IV·D | *The Passage, Sounded* | One prompt through all seven stations, with live temperature / top-p / decode controls |
 | V | *The Self-Directed Survey* | Agents — the model picks each step, the harness around it does the rest, one run step by step |
-| VI | *The Scouting Party* | Subagents — what each reads and returns, what that costs, and who holds the plan |
+| VI | *The Scouting Party* | Subagents — three scouts, or a lead that reads everything itself, what each way costs, and who holds the plan |
 | VII | *The Circuit* | Long-running loops — five sessions, each starting from the notes the last one left |
 | VIII | *The Five Crossings* | Workflow patterns — one job crossing by chain, routing, parallel lanes, a lead with workers, or a review loop, and when each one fits |
 | IX | *The Harbor* | Protocols — one tool call out to a server and back over MCP, before and after its July 2026 release, with A2A beside it |
@@ -63,9 +63,9 @@ Move the **temperature** and **top-p** sliders or flip **sampling/greedy** and w
 
 ### Plate VI — the scouting party
 
-A lead agent sends three subagents down separate trails. Their bars show how much each one read against how little it brought back, and below them are the cost, when not to send scouts, and how a team that shares its plan differs.
+A lead agent sends three subagents down separate trails, and their bars show how much each one read against how little it brought back. Have the lead do the reading itself, and its own window fills instead. Below are the cost, when not to send scouts, and how a team that shares its plan differs.
 
-![Plate VI — a lead agent sends dashed gold orders to three subagents and gets blue findings back, above a cost comparison and two drawings of who holds the plan](docs/screens/plate-vi.png)
+![Plate VI — a switch between three scouts and the lead, then a lead agent that sends dashed gold orders to three subagents and gets blue findings back, above a cost comparison and two drawings of who holds the plan](docs/screens/plate-vi.png)
 
 ### Plate VIII — the five crossings
 

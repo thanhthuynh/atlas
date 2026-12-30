@@ -25,6 +25,33 @@ export function ControlStrip({ style, children }: ControlStripProps) {
   )
 }
 
+interface GistProps {
+  /** What each setting means, in the order of the settings. */
+  all: ReadonlyArray<string>
+  picked: number
+  /** Centered in a strip. Outside one, give it a place of its own. */
+  className?: string
+}
+
+/**
+ * What the reader's pick means, in a sentence beside its control. It holds room for
+ * the longest, so picking never moves the page, and screen readers hear it change.
+ */
+export function Gist({ all, picked, className = '@2xl:text-center' }: GistProps) {
+  return (
+    <div
+      className={`grid font-body text-note text-ink-bright *:col-start-1 *:row-start-1 ${className}`}
+    >
+      {all.map((gist) => (
+        <p key={gist} aria-hidden="true" className="invisible">
+          {gist}
+        </p>
+      ))}
+      <p role="status">{all[picked]}</p>
+    </div>
+  )
+}
+
 interface DialProps {
   label: string
   /** Accessible name for the slider. */
@@ -55,7 +82,7 @@ export function Dial({
   onChange,
 }: DialProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-[12px]">
+    <div className="flex flex-wrap items-center justify-between gap-x-[12px] gap-y-[4px]">
       <span className={CONTROL_LABEL}>{label}</span>
       <input
         type="range"

@@ -6,6 +6,15 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-30] — Revamp phase 5, part 4: every plate answers the reader
+
+- **Added** to Plate II: pick one of four moments in a session and read what the model has in front of it then. The chart of when each layer loads points to the same moment.
+- **Added** to Plate III: a slider that fetches from one to five of the nearest documents, and says what each one is worth. One misses the answer, and the fourth can mislead. On the second route, the reader can go back to any step of the search and see what it had brought in by then. Both routes now answer the same question.
+- **Added** to Plate VI: a switch that has the lead do the reading in place of its three scouts. Its window goes from 2% full to 58%, and the light walks the trails one after another.
+- **Changed** two things the plates each had a copy of are now shared: `Gist`, the sentence beside a control, and `stationLook`, how a station looks when it is lit.
+- **Fixed** a slider's focus ring no longer runs through its label on a phone.
+- **Tests** the three controls are worked by keyboard, by touch and with reduced motion, and the layout and axe checks look at every drawing they lead to.
+
 ## [2026-12-30] — Revamp phase 5, part 3: lines that draw themselves
 
 - **Fixed** the routes on every plate now draw themselves as the plate arrives, the way they were designed to, dotted ones in dots. Until now each one stayed hidden and appeared all at once.

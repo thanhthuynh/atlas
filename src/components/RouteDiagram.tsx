@@ -35,6 +35,12 @@ const KINDS = {
   },
 }
 
+/** How a station looks, and how it looks while the reader's step is there. Opaque both ways: the tint lies over the card color. */
+export const stationLook = (lit: boolean) =>
+  lit
+    ? 'border-gold bg-card bg-linear-to-b from-gold/14 to-gold/14 outline outline-gold'
+    : 'border-gold/35 bg-card'
+
 /** The beats of a lap at which a route lights up. */
 function beatsOf({ kind, beats }: Route, index: number): ReadonlyArray<number> {
   return beats ?? (kind === 'idle' ? [] : [index])

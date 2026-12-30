@@ -8,7 +8,7 @@ import {
   PlatePanel,
 } from '@/components/PlateSheet'
 import type { Leg, Route } from '@/components/plotRoutes'
-import { RouteDiagram } from '@/components/RouteDiagram'
+import { RouteDiagram, stationLook } from '@/components/RouteDiagram'
 import { ScaleBars } from '@/components/ScaleBars'
 import { Reviewed, Sounding } from '@/components/Sounding'
 import type { AnalyticsEvent } from '@/analytics/events'
@@ -101,10 +101,6 @@ function trailTo(step: number): Leg[] {
 
 const TRAILS = STEPS.map((_, step) => trailTo(step))
 
-const PLAIN = 'border-gold/35 bg-card'
-/** Opaque, like every station: the tint is laid over the card color. */
-const LIT = 'border-gold bg-card bg-linear-to-b from-gold/14 to-gold/14 outline outline-gold'
-
 interface StationProps {
   id: Place
   /** Where the run is now. */
@@ -119,9 +115,9 @@ function Station({ id, at, className, children }: StationProps) {
     <div
       data-station={id}
       aria-current={lit ? 'step' : undefined}
-      className={`rounded-[3px] border px-[6px] py-[12px] text-center @xs:px-[8px] @2xl:px-[16px] @5xl:py-[16px] ${
-        lit ? LIT : PLAIN
-      } ${className}`}
+      className={`rounded-[3px] border px-[6px] py-[12px] text-center @xs:px-[8px] @2xl:px-[16px] @5xl:py-[16px] ${stationLook(
+        lit,
+      )} ${className}`}
     >
       <h3 className="font-mono text-label font-medium tracking-[.06em] text-gold">
         {PLACE_NAMES[id]}

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import {
   PlateSheet,
   PlateTitleRow,
@@ -7,11 +7,22 @@ import {
   PlateFooter,
   PlatePanel,
 } from '@/components/PlateSheet'
-import type { Route } from '@/components/plotRoutes'
-import { RouteDiagram } from '@/components/RouteDiagram'
+import { Dial, Gist } from '@/components/controls'
+import type { Leg, Route } from '@/components/plotRoutes'
+import { RouteDiagram, stationLook } from '@/components/RouteDiagram'
 import { ScaleBars } from '@/components/ScaleBars'
 import { Reviewed, Sounding } from '@/components/Sounding'
+import type { AnalyticsEvent } from '@/analytics/events'
 import { commas } from '@/plates/format'
+
+/**
+ * Plate III — Bearings from Afar (Retrieval).
+ *
+ * One question, answered by two routes. The first fetches the nearest documents
+ * from a prepared store, and the reader sets how many: too few miss the answer,
+ * too many bring in a wrong one. The second searches as it goes, and the reader
+ * can go back to any step of it. Either way, a panel counts what reaches the window.
+ */
 
 /** Something a route brought into the window, and what it cost. */
 interface Haul {
@@ -20,26 +31,14 @@ interface Haul {
   tokens: number
 }
 
-// illustrative — design-reference values, not measured
-const RETRIEVED: Haul[] = [
-  { name: 'doc-14', note: '0.91', tokens: 312 },
-  { name: 'doc-07', note: '0.87', tokens: 540 },
-  { name: 'doc-22', note: '0.84', tokens: 352 },
-]
+const tokensOf = (haul: ReadonlyArray<{ tokens: number }>) =>
+  haul.reduce((sum, { tokens }) => sum + tokens, 0)
 
-// illustrative — a made-up project, not measured
-const LOOKS: Haul[] = [
-  { name: 'Search “expire”', note: '9 matches in 4 files', tokens: 140 },
-  { name: 'Open session.ts', note: 'points to SESSION_TTL', tokens: 620 },
-  { name: 'Search “SESSION_TTL”', note: '1 match, in config.ts', tokens: 40 },
-  { name: 'Open config.ts', note: 'SESSION_TTL = 30 * 60', tokens: 380 },
-]
-
-const PIPELINE_STEPS = [
+const pipelineFor = (fetched: number) => [
   'EMBED QUERY',
   'SEARCH STORE',
   'RANK BY DISTANCE',
-  'TAKE TOP-3',
+  `TAKE TOP-${fetched}`,
   'ANSWER FROM SOURCES',
 ]
 
@@ -57,36 +56,90 @@ const LABEL_AT = {
 } as const
 
 interface SurveyedDoc {
-  /** Set for the retrieved top-3 only. */
-  id?: string
   score: string
   /** Degrees clockwise from due east, as seen from the query. */
   bearing: number
   labelAt: keyof typeof LABEL_AT
 }
 
+/** A document near enough to be fetched. */
+interface NearDoc extends SurveyedDoc {
+  id: string
+  title: string
+  tokens: number
+  /** What the model has to go on when this is the last one fetched. */
+  gist: string
+}
+
 // illustrative — design-reference values, not measured
-const BEARINGS: SurveyedDoc[] = [
-  { id: 'doc-14', score: '0.91', bearing: -62, labelAt: 'above' },
-  { id: 'doc-07', score: '0.87', bearing: 2, labelAt: 'right' },
-  { id: 'doc-22', score: '0.84', bearing: 58, labelAt: 'below' },
-  { score: '0.52', bearing: -25, labelAt: 'right' },
-  { score: '0.47', bearing: 22, labelAt: 'right' },
+const NEAR: ReadonlyArray<NearDoc> = [
+  {
+    id: 'doc-14',
+    title: 'When a login expires',
+    score: '0.91',
+    tokens: 312,
+    bearing: -62,
+    labelAt: 'above',
+    gist: 'One, and it misses: it is about logins expiring, but never says when.',
+  },
+  {
+    id: 'doc-07',
+    title: 'Session settings',
+    score: '0.87',
+    tokens: 540,
+    bearing: 2,
+    labelAt: 'right',
+    gist: 'Two, and the second has the answer: after 30 minutes.',
+  },
+  {
+    id: 'doc-22',
+    title: 'Staying signed in',
+    score: '0.84',
+    tokens: 352,
+    bearing: 58,
+    labelAt: 'below',
+    gist: 'Three, with the answer and a detail: any click starts the 30 minutes again.',
+  },
+  {
+    id: 'doc-31',
+    title: 'Password rules',
+    score: '0.52',
+    tokens: 410,
+    bearing: -25,
+    labelAt: 'above',
+    gist: 'Four, and one can mislead: it says passwords expire after 90 days.',
+  },
+  {
+    id: 'doc-09',
+    title: 'Booking a room',
+    score: '0.47',
+    tokens: 286,
+    bearing: 22,
+    labelAt: 'below',
+    gist: 'Five, and the last is about meeting rooms. It costs tokens and adds nothing.',
+  },
+]
+
+// illustrative — design-reference values, not measured
+const FAR: ReadonlyArray<SurveyedDoc> = [
   { score: '0.41', bearing: -9, labelAt: 'right' },
   { score: '0.33', bearing: 11, labelAt: 'above' },
 ]
 
+const distanceOf = ({ score }: SurveyedDoc) => (1 - Number(score)) * DISTANCE_SCALE
+
 // The plate says nearness is similarity, so each document sits exactly
 // (1 − score) from the query, to scale (unit-tested). Only the bearing is free.
-const SURVEYED_DOCS = BEARINGS.map((doc) => {
-  const distance = (1 - Number(doc.score)) * DISTANCE_SCALE
+const survey = <T extends SurveyedDoc>(doc: T) => {
   const angle = (doc.bearing * Math.PI) / 180
   return {
     ...doc,
-    x: QUERY.x + distance * Math.cos(angle),
-    y: QUERY.y + distance * Math.sin(angle),
+    x: QUERY.x + distanceOf(doc) * Math.cos(angle),
+    y: QUERY.y + distanceOf(doc) * Math.sin(angle),
   }
-})
+}
+/** Nearest first, so the first few are the ones fetched. */
+const SURVEYED_DOCS = [...NEAR, ...FAR].map(survey)
 
 /** A point on the survey, as percentages of the panel. */
 const at = ({ x, y }: { x: number; y: number }) => ({
@@ -96,129 +149,200 @@ const at = ({ x, y }: { x: number; y: number }) => ({
 
 /**
  * The vector-space survey. The drawing scales as one piece; the HTML labels are
- * pinned to the same points in percentages, so they keep their size.
+ * pinned to the same points in percentages, so they keep their size. A ring
+ * reaches as far as the last document fetched.
  */
-function VectorSpacePanel() {
+function VectorSpacePanel({
+  fetched,
+  onFetch,
+}: {
+  fetched: number
+  onFetch: (count: number) => void
+}) {
   return (
-    <div className="flex flex-col justify-between rounded-[3px] border border-ink-nav/22 bg-linear-to-b from-panel/50 to-sheet/15">
-      <div className="relative aspect-[8/5]">
-        <svg
-          viewBox={`0 0 ${SURVEY.width} ${SURVEY.height}`}
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full"
-        >
-          {SURVEYED_DOCS.map((doc) => (
-            <line
-              key={doc.score}
-              x1={QUERY.x}
-              y1={QUERY.y}
-              x2={doc.x}
-              y2={doc.y}
-              {...(doc.id
-                ? { stroke: 'var(--color-gold)', strokeWidth: '1.5' }
-                : {
-                    stroke: 'var(--color-ink-dim)',
-                    strokeWidth: '1',
-                    strokeDasharray: '2 6',
-                    opacity: '0.6',
-                  })}
-            />
-          ))}
-          <circle
-            cx={QUERY.x}
-            cy={QUERY.y}
-            r="8"
-            fill="var(--color-sheet)"
-            stroke="var(--color-gold)"
-            strokeWidth="2"
-          />
-          <circle
-            cx={QUERY.x}
-            cy={QUERY.y}
-            r="15"
-            fill="none"
-            stroke="var(--color-gold)"
-            strokeWidth="1"
-            opacity="0.4"
-          />
-          {SURVEYED_DOCS.map((doc) => (
-            <circle
-              key={doc.score}
-              data-score={doc.score}
-              cx={doc.x}
-              cy={doc.y}
-              {...(doc.id
-                ? { r: '7', fill: 'var(--color-gold)' }
-                : {
-                    r: '6',
-                    fill: 'var(--color-sheet)',
-                    stroke: 'var(--color-ink-dim)',
-                    strokeWidth: '1.5',
-                  })}
-            />
-          ))}
-        </svg>
-        <div
-          className="absolute -translate-x-[calc(100%+12px)] -translate-y-1/2 font-mono text-label font-medium text-gold"
-          style={at(QUERY)}
-        >
-          QUERY
-        </div>
-        {SURVEYED_DOCS.map((doc) => (
-          <div
-            key={doc.score}
-            className={`absolute font-mono text-label whitespace-nowrap ${LABEL_AT[doc.labelAt]} ${
-              doc.id ? 'font-medium text-gold' : 'text-ink-faint'
-            }`}
-            style={at(doc)}
+    <div className="flex flex-col rounded-[3px] border border-ink-nav/22 bg-linear-to-b from-panel/50 to-sheet/15">
+      {/* The ring runs on to the edges of this box, however tall the panel beside it makes it. */}
+      <div className="flex flex-1 items-center overflow-hidden">
+        <div className="relative aspect-[8/5] w-full">
+          <svg
+            viewBox={`0 0 ${SURVEY.width} ${SURVEY.height}`}
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full overflow-visible"
           >
-            {doc.id ? `${doc.id} · ${doc.score}` : doc.score}
+            <circle
+              data-reach={fetched}
+              cx={QUERY.x}
+              cy={QUERY.y}
+              r={distanceOf(NEAR[fetched - 1])}
+              className="fill-gold/4 stroke-gold/35 transition-[r] duration-300 motion-reduce:transition-none"
+            />
+            {SURVEYED_DOCS.map((doc, i) => (
+              <line
+                key={doc.score}
+                x1={QUERY.x}
+                y1={QUERY.y}
+                x2={doc.x}
+                y2={doc.y}
+                {...(i < fetched
+                  ? { stroke: 'var(--color-gold)', strokeWidth: '1.5' }
+                  : {
+                      stroke: 'var(--color-ink-dim)',
+                      strokeWidth: '1',
+                      strokeDasharray: '2 6',
+                      opacity: '0.6',
+                    })}
+              />
+            ))}
+            <circle
+              cx={QUERY.x}
+              cy={QUERY.y}
+              r="8"
+              fill="var(--color-sheet)"
+              stroke="var(--color-gold)"
+              strokeWidth="2"
+            />
+            <circle
+              cx={QUERY.x}
+              cy={QUERY.y}
+              r="15"
+              fill="none"
+              stroke="var(--color-gold)"
+              strokeWidth="1"
+              opacity="0.4"
+            />
+            {SURVEYED_DOCS.map((doc, i) => (
+              <circle
+                key={doc.score}
+                data-score={doc.score}
+                cx={doc.x}
+                cy={doc.y}
+                {...(i < fetched
+                  ? { r: '7', fill: 'var(--color-gold)' }
+                  : {
+                      r: '6',
+                      fill: 'var(--color-sheet)',
+                      stroke: 'var(--color-ink-dim)',
+                      strokeWidth: '1.5',
+                    })}
+              />
+            ))}
+          </svg>
+          <div
+            className="absolute -translate-x-[calc(100%+12px)] -translate-y-1/2 font-mono text-label font-medium text-gold"
+            style={at(QUERY)}
+          >
+            QUERY
           </div>
-        ))}
+          {SURVEYED_DOCS.map((doc, i) => (
+            <div
+              key={doc.score}
+              className={`absolute font-mono text-label whitespace-nowrap ${LABEL_AT[doc.labelAt]} ${
+                i < fetched ? 'font-medium text-gold' : 'text-ink-faint'
+              }`}
+              style={at(doc)}
+            >
+              {'id' in doc ? `${doc.id} · ${doc.score}` : doc.score}
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="px-[14px] pb-[10px] font-mono text-label tracking-[.06em] text-ink-faint">
-        VECTOR STORE · 12,400 DOCS
+      <div className="flex flex-col gap-x-[20px] gap-y-[8px] border-t border-ink-nav/22 px-[14px] py-[12px] @2xl:flex-row @2xl:flex-wrap @2xl:items-center @2xl:justify-between">
+        <p className="font-mono text-label tracking-[.06em] text-ink-faint @5xl:order-1">
+          VECTOR STORE · 12,400 DOCS
+        </p>
+        <Dial
+          label="FETCH NEAREST"
+          name="How many of the nearest documents to fetch"
+          value={fetched}
+          display={`${fetched}`}
+          valueText={`${fetched} of the nearest, ${commas(tokensOf(NEAR.slice(0, fetched)))} tokens`}
+          min={1}
+          max={NEAR.length}
+          step={1}
+          onChange={onFetch}
+        />
+        <Gist
+          all={NEAR.map(({ gist }) => gist)}
+          picked={fetched - 1}
+          className="@2xl:order-1 @2xl:basis-full"
+        />
       </div>
     </div>
   )
 }
 
-/** What a route brought into the window, item by item, with the total. */
+const HAUL_ROW =
+  'grid grid-cols-[13px_minmax(0,1fr)_auto] items-baseline gap-x-[12px] border-t border-ink-nav/18 py-[9px]'
+
+/** One thing a route can bring in. It is dim until it is in the window. */
+function HaulItem({ name, note, tokens, inside }: Haul & { inside: boolean }) {
+  return (
+    <>
+      <span>
+        <span
+          className={`block font-display text-[17px] leading-[1.35] font-medium ${
+            inside ? 'text-ink-bright' : 'text-ink-muted'
+          }`}
+        >
+          {name}
+        </span>{' '}
+        <span className="block font-mono text-label text-ink-muted">{note}</span>
+      </span>{' '}
+      <span
+        className={`font-mono text-label font-medium ${inside ? 'text-blue' : 'text-ink-muted'}`}
+      >
+        {tokens > 0 && `${tokens} TOK`}
+      </span>
+    </>
+  )
+}
+
+/** What a route brought into the window, item by item, with the total so far. */
 function HaulPanel({
   caption,
-  haul,
   total,
+  inside,
+  children,
 }: {
   caption: string
-  haul: ReadonlyArray<Haul>
   total: string
+  inside: ReadonlyArray<{ tokens: number }>
+  children: ReactNode
 }) {
-  const sum = haul.reduce((tokens, item) => tokens + item.tokens, 0)
   return (
     <PlatePanel caption={caption} className="flex flex-col">
+      {children}
+      <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-[12px] border-t border-ink-nav/18 pt-[14px]">
+        <span className="font-mono text-label font-medium tracking-[.1em] text-gold">{total}</span>
+        <span className="font-display text-[20px] font-medium text-gold">
+          {commas(tokensOf(inside))} TOK
+        </span>
+      </div>
+    </PlatePanel>
+  )
+}
+
+function FetchedPanel({ fetched }: { fetched: number }) {
+  return (
+    <HaulPanel
+      caption="RETRIEVED → CONTEXT"
+      total={`${fetched} FETCHED`}
+      inside={NEAR.slice(0, fetched)}
+    >
       <ol>
-        {haul.map((item) => (
-          <li
-            key={item.name}
-            className="flex items-baseline justify-between gap-x-[12px] border-t border-ink-nav/18 py-[9px]"
-          >
-            <div>
-              <div className="font-display text-[17px] leading-[1.35] font-medium text-ink-bright">
-                {item.name}
-              </div>
-              <div className="font-mono text-label text-ink-muted">{item.note}</div>
-            </div>
-            <span className="flex-none font-mono text-label font-medium text-blue">
-              {item.tokens} TOK
-            </span>
+        {NEAR.map(({ id, title, score, tokens }, i) => (
+          <li key={id} className={HAUL_ROW}>
+            <span
+              aria-hidden="true"
+              className={`h-[11px] w-[11px] rounded-full ${
+                i < fetched ? 'bg-gold' : 'border-[1.5px] border-ink-dim'
+              }`}
+            />
+            <HaulItem name={title} note={`${id} · ${score}`} tokens={tokens} inside={i < fetched} />
           </li>
         ))}
       </ol>
-      <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-[12px] border-t border-ink-nav/18 pt-[14px]">
-        <span className="font-mono text-label font-medium tracking-[.1em] text-gold">{total}</span>
-        <span className="font-display text-[20px] font-medium text-gold">{commas(sum)} TOK</span>
-      </div>
-    </PlatePanel>
+    </HaulPanel>
   )
 }
 
@@ -229,23 +353,109 @@ const LOOK_ROUTES: ReadonlyArray<Route> = [
   { from: 'open', to: 'answer' },
 ]
 
+interface Look extends Haul {
+  /** The way there from the step before. */
+  leg: Leg
+}
+
+// illustrative — a made-up project, not measured
+const LOOKS: ReadonlyArray<Look> = [
+  {
+    name: 'Search “expire”',
+    note: '9 matches in 4 files',
+    tokens: 140,
+    leg: { from: 'ask', to: 'search' },
+  },
+  {
+    name: 'Open session.ts',
+    note: 'points to SESSION_TTL',
+    tokens: 620,
+    leg: { from: 'search', to: 'open' },
+  },
+  {
+    name: 'Search “SESSION_TTL”',
+    note: '1 match, in config.ts',
+    tokens: 40,
+    leg: { from: 'open', to: 'search' },
+  },
+  {
+    name: 'Open config.ts',
+    note: 'SESSION_TTL = 30 * 60',
+    tokens: 380,
+    leg: { from: 'search', to: 'open' },
+  },
+  {
+    name: 'Answer',
+    note: 'enough to go on, so it stops',
+    tokens: 0,
+    leg: { from: 'open', to: 'answer' },
+  },
+]
+const LOOK_TRAILS = LOOKS.map(({ leg }) => [leg])
+
+const CONTROL_EVENT: AnalyticsEvent = 'cta-plate-control'
+
+/** The second route as radio buttons: pick a step, and the ones after it have not happened yet. */
+function LooksPanel({ step, onPick }: { step: number; onPick: (step: number) => void }) {
+  const name = useId()
+  const inside = LOOKS.slice(0, step + 1)
+  const looks = inside.filter(({ tokens }) => tokens > 0).length
+  return (
+    <HaulPanel
+      caption="LOOKS → CONTEXT"
+      total={`${looks} ${looks === 1 ? 'LOOK' : 'LOOKS'}`}
+      inside={inside}
+    >
+      <div role="radiogroup" aria-label="Step through the search">
+        {LOOKS.map((look, i) => (
+          <label
+            key={look.name}
+            className={`${HAUL_ROW} relative isolate cursor-pointer before:absolute before:-inset-x-[8px] before:inset-y-0 before:-z-10 hover:before:bg-gold/5 has-checked:before:bg-gold/10 has-focus-visible:before:outline-2 has-focus-visible:before:outline-gold`}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={i}
+              checked={i === step}
+              onChange={() => onPick(i)}
+              className="peer sr-only"
+              data-umami-event={CONTROL_EVENT}
+              data-umami-event-mode={`look ${i + 1}`}
+            />
+            <span
+              aria-hidden="true"
+              className="h-[13px] w-[13px] rounded-full border-[1.5px] border-gold peer-checked:bg-gold"
+            />
+            <HaulItem {...look} inside={i <= step} />
+          </label>
+        ))}
+      </div>
+    </HaulPanel>
+  )
+}
+
 /** One stop on the second route. */
 function Stop({
   id,
   label,
+  now,
   place,
   children,
 }: {
   id: string
   label: string
-  /** Where the stop sits once the four stand two by two. */
+  /** Where the search is now. */
+  now: string
+  /** Its cell in the diagram's grid. */
   place: string
   children: ReactNode
 }) {
+  const lit = id === now
   return (
     <div
       data-station={id}
-      className={`rounded-[3px] border border-gold/35 bg-card px-[16px] py-[14px] ${place}`}
+      aria-current={lit ? 'step' : undefined}
+      className={`rounded-[3px] border px-[16px] py-[14px] ${stationLook(lit)} ${place}`}
     >
       <div className="font-mono text-label font-medium tracking-[.12em] text-gold">{label}</div>
       <div className="mt-[4px] font-body text-note text-ink-body">{children}</div>
@@ -253,25 +463,27 @@ function Stop({
   )
 }
 
-/** Search as you go: down the page on a phone, round the four corners when wider. */
-function LooksDiagram() {
+/** Search as you go: round the four corners where there is room, and down the page where there isn't. */
+function LooksDiagram({ step }: { step: number }) {
+  const now = LOOKS[step].leg.to
   return (
     <div className="flex items-center rounded-[3px] border border-ink-nav/22 bg-linear-to-b from-panel/50 to-sheet/15 px-[16px] py-[20px] @2xl:px-[28px]">
       <RouteDiagram
         routes={LOOK_ROUTES}
-        className="grid w-full items-center gap-y-[44px] @2xl:grid-cols-2 @2xl:gap-x-[64px] @2xl:gap-y-[64px]"
+        trail={LOOK_TRAILS[step]}
+        className="grid w-full items-center gap-y-[44px] @2xl:gap-x-[64px] @2xl:gap-y-[64px] @2xl:[grid-template-areas:'ask_search'_'answer_open'] @3xl:gap-y-[44px] @3xl:[grid-template-areas:'ask'_'search'_'open'_'answer'] @5xl:gap-y-[64px] @5xl:[grid-template-areas:'ask_search'_'answer_open']"
       >
-        <Stop id="ask" label="ASK" place="@2xl:col-start-1 @2xl:row-start-1">
+        <Stop id="ask" label="ASK" now={now} place="@2xl:[grid-area:ask]">
           “When does a login expire?”
         </Stop>
-        <Stop id="search" label="SEARCH" place="@2xl:col-start-2 @2xl:row-start-1">
+        <Stop id="search" label="SEARCH" now={now} place="@2xl:[grid-area:search]">
           for a word, a name or a path
         </Stop>
-        <Stop id="open" label="OPEN" place="@2xl:col-start-2 @2xl:row-start-2">
+        <Stop id="open" label="OPEN" now={now} place="@2xl:[grid-area:open]">
           whatever looks right, and read it
           <span className="block text-blue">Not enough yet? Search again.</span>
         </Stop>
-        <Stop id="answer" label="ANSWER" place="@2xl:col-start-1 @2xl:row-start-2">
+        <Stop id="answer" label="ANSWER" now={now} place="@2xl:[grid-area:answer]">
           “After 30 minutes. It is set in config.ts.”
         </Stop>
       </RouteDiagram>
@@ -305,10 +517,14 @@ function RouteHeading({ caption, children }: { caption: string; children: ReactN
 }
 
 const ROUTE_GRID =
-  'grid gap-[20px] @3xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] @5xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] @5xl:gap-[28px]'
+  'grid gap-[20px] @3xl:grid-cols-[minmax(0,1fr)_290px] @5xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] @5xl:gap-[28px]'
 
-/** Plate III — two routes to what the window doesn't hold: a prepared store, or a search on the way. */
 export function PlateIII() {
+  const [fetched, setFetched] = useState(3)
+  // It starts at the end of the search, with everything it found in the window.
+  const [step, setStep] = useState(LOOKS.length - 1)
+  const pipeline = pipelineFor(fetched)
+
   return (
     <PlateSheet label="Plate III — RAG">
       <PlateTitleRow
@@ -324,23 +540,24 @@ export function PlateIII() {
 
       <div className="flex flex-col gap-[18px]">
         <RouteHeading caption="ROUTE ONE · SEARCH BY MEANING">
-          Every document is turned into a point ahead of time. The question becomes a point too, and
-          the nearest documents are fetched: the closer the point, the closer the meaning.
+          Every document is turned into a point ahead of time. A question, such as “When does a
+          login expire?”, becomes a point too, and the nearest documents are fetched: the closer the
+          point, the closer the meaning.
         </RouteHeading>
         <div className={ROUTE_GRID}>
-          <VectorSpacePanel />
-          <HaulPanel caption="RETRIEVED → CONTEXT" haul={RETRIEVED} total="TOP-3 INJECTED" />
+          <VectorSpacePanel fetched={fetched} onFetch={setFetched} />
+          <FetchedPanel fetched={fetched} />
         </div>
         <ol className="flex flex-col gap-x-[14px] gap-y-[8px] font-mono text-label font-medium @2xl:flex-row @2xl:flex-wrap @2xl:items-center">
-          {PIPELINE_STEPS.map((step, i) => (
-            <li key={step} className="flex items-center gap-x-[14px]">
+          {pipeline.map((stage, i) => (
+            <li key={i} className="flex items-center gap-x-[14px]">
               {i > 0 && (
                 <span aria-hidden="true" className="hidden text-gold @2xl:inline">
                   →
                 </span>
               )}
-              <span className={i === PIPELINE_STEPS.length - 1 ? 'text-gold' : 'text-ink-bright'}>
-                <span className="text-gold">{`0${i + 1}`}</span> {step}
+              <span className={i === pipeline.length - 1 ? 'text-gold' : 'text-ink-bright'}>
+                <span className="text-gold">{`0${i + 1}`}</span> {stage}
               </span>
             </li>
           ))}
@@ -350,11 +567,12 @@ export function PlateIII() {
       <div className="flex flex-col gap-[18px] border-t border-gold/30 pt-[24px]">
         <RouteHeading caption="ROUTE TWO · SEARCH AS YOU GO">
           Nothing is prepared. An agent searches, opens what looks right, and lets each thing it
-          reads decide the next look. This is often called agentic search.
+          reads decide the next look. This is often called agentic search. Pick a step to go back to
+          it.
         </RouteHeading>
         <div className={ROUTE_GRID}>
-          <LooksDiagram />
-          <HaulPanel caption="LOOKS → CONTEXT" haul={LOOKS} total="4 LOOKS" />
+          <LooksDiagram step={step} />
+          <LooksPanel step={step} onPick={setStep} />
         </div>
       </div>
 

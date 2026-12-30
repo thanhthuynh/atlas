@@ -6,7 +6,7 @@ import {
   PlateCaption,
   PlateFooter,
 } from '@/components/PlateSheet'
-import { ChipGroup, ControlStrip } from '@/components/controls'
+import { ChipGroup, ControlStrip, Gist } from '@/components/controls'
 import type { Route } from '@/components/plotRoutes'
 import { RouteDiagram } from '@/components/RouteDiagram'
 import { RouteLink } from '@/components/RouteLink'
@@ -349,14 +349,7 @@ function Voyage() {
           onChange={pick}
           event={CONTROL_EVENT}
         />
-        <div className="grid font-body text-note text-ink-bright *:col-start-1 *:row-start-1 @2xl:text-center">
-          {CHOICES.map(({ gist }) => (
-            <p key={gist} aria-hidden="true" className="invisible">
-              {gist}
-            </p>
-          ))}
-          <p role="status">{CHOICES[picked].gist}</p>
-        </div>
+        <Gist all={CHOICES.map(({ gist }) => gist)} picked={picked} />
       </ControlStrip>
 
       <RouteDiagram

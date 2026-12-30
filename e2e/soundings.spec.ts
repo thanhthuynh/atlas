@@ -40,6 +40,58 @@ test('arrow keys work a plate’s controls and leave the page where it is', asyn
   await expect(page).toHaveURL(/#\/plate-iv$/)
 })
 
+test('arrow keys take a session from its start to the moment it compacts', async ({ page }) => {
+  const plate = await openAt(page, 'plate-ii')
+  const height = (await plate.boundingBox())?.height
+  const reads = (layer: string) => plate.getByText(layer, { exact: true }).filter({ visible: true })
+  await plate.getByRole('radio', { name: 'SESSION STARTS' }).focus()
+  await expect(reads('SKILL, IN OUTLINE')).toHaveCount(1)
+  await expect(reads('YOUR MESSAGE')).toHaveCount(0)
+
+  await page.keyboard.press('ArrowRight')
+  await expect(reads('YOUR MESSAGE')).toHaveCount(1)
+  await page.keyboard.press('ArrowRight')
+  await expect(reads('SKILL, IN FULL')).toHaveCount(1)
+  await page.keyboard.press('ArrowRight')
+  await expect(plate.getByRole('radio', { name: 'WINDOW COMPACTS' })).toBeChecked()
+  await expect(reads('YOUR MESSAGE')).toHaveCount(0)
+  await expect(reads('SUMMARY')).toHaveCount(1)
+
+  expect((await plate.boundingBox())?.height).toBe(height)
+  await expect(page).toHaveURL(/#\/plate-ii$/)
+})
+
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`arrow keys fetch more, and step back through a search, with motion set to ${motion}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: motion })
+    const plate = await openAt(page, 'plate-iii')
+    const height = (await plate.boundingBox())?.height
+    await plate.getByRole('slider', { name: /nearest documents/ }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(plate.getByText('4 FETCHED')).toBeVisible()
+    await expect(plate.getByText('1,614 TOK')).toBeVisible()
+    await expect(plate.getByRole('status')).toContainText('one can mislead')
+    // The ring grows to the fourth, or is simply there if the reader has asked for no motion.
+    await expect(plate.locator('[data-reach]')).toHaveCSS(
+      'transition-property',
+      motion === 'reduce' ? 'none' : 'r',
+    )
+
+    // Tab goes on to the search, at the step it had reached.
+    await page.keyboard.press('Tab')
+    await expect(plate.getByRole('radio', { name: /^Answer/ })).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await page.keyboard.press('ArrowUp')
+    await expect(plate.getByText('3 LOOKS')).toBeVisible()
+    await expect(plate.getByText('800 TOK')).toBeVisible()
+    await expect(plate.locator('[aria-current="step"]')).toHaveAttribute('data-station', 'search')
+    await expect(page).toHaveURL(/#\/plate-iii$/)
+    expect((await plate.boundingBox())?.height).toBe(height)
+  })
+}
+
 test('the run log walks the agent round its loop from the keyboard', async ({ page }) => {
   const plate = await openAt(page, 'plate-v')
   const lit = plate.locator('[aria-current="step"]')
@@ -51,6 +103,28 @@ test('the run log walks the agent round its loop from the keyboard', async ({ pa
   await expect(plate.locator('.trail-leg')).toHaveCount(2)
   await expect(page).toHaveURL(/#\/plate-v$/)
 })
+
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`arrow keys send the lead out alone, with motion set to ${motion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion })
+    const plate = await openAt(page, 'plate-vi')
+    const height = (await plate.boundingBox())?.height
+    await expect(plate.getByText('fresh window', { exact: true })).toHaveCount(3)
+
+    await plate.getByRole('radio', { name: 'THREE SCOUTS' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(plate.getByRole('radio', { name: 'THE LEAD' })).toBeChecked()
+    await expect(plate.getByText('same window', { exact: true })).toHaveCount(3)
+    await expect(plate.getByText('58%')).toBeVisible()
+    await expect(plate.getByRole('status')).toContainText('everything it reads stays in its window')
+    await expect(page).toHaveURL(/#\/plate-vi$/)
+    expect((await plate.boundingBox())?.height).toBe(height)
+
+    // A light walks the trails one after another, unless the reader has asked for no motion.
+    const lights = await lightsAt(plate.locator('.lap path'))
+    expect(new Set(lights).size).toBe(motion === 'reduce' ? 0 : 6)
+  })
+}
 
 for (const motion of ['no-preference', 'reduce'] as const) {
   test(`the session dial moves the build on, with motion set to ${motion}`, async ({ page }) => {
@@ -236,6 +310,33 @@ test.describe('on a phone', () => {
 
     await plate.locator('summary').tap()
     await expect(plate.getByText('WORKED EXAMPLE')).toBeVisible()
+  })
+
+  test('a tap picks a moment, and shows what the model reads then', async ({ page }) => {
+    const plate = await openAt(page, 'plate-ii')
+    const summary = plate.getByText('SUMMARY', { exact: true })
+    await expect(summary).toBeHidden()
+    await plate.getByRole('radiogroup').getByText('WINDOW COMPACTS').tap()
+    await expect(summary).toBeVisible()
+    await expect(plate.getByRole('status')).toContainText('Your message is now only a summary')
+  })
+
+  test('a tap goes back to an earlier look, and what it had brought in', async ({ page }) => {
+    const plate = await openAt(page, 'plate-iii')
+    await expect(plate.getByText('1,180 TOK')).toBeVisible()
+    await plate.getByText('Open session.ts').tap()
+    await expect(plate.getByText('2 LOOKS')).toBeVisible()
+    await expect(plate.getByText('760 TOK')).toBeVisible()
+    await expect(plate.locator('[aria-current="step"]')).toHaveAttribute('data-station', 'open')
+  })
+
+  test('a tap has the lead do the reading, and its window fills', async ({ page }) => {
+    const plate = await openAt(page, 'plate-vi')
+    const floods = plate.getByText('116,000 tokens', { exact: true })
+    await expect(floods).toBeHidden()
+    await plate.getByRole('radiogroup').getByText('THE LEAD').tap()
+    await expect(floods).toBeVisible()
+    await expect(plate.getByText(/^SUBAGENT [ABC]$/)).toHaveCount(0)
   })
 
   test('a tap on the run log lights where that step happens', async ({ page }) => {
