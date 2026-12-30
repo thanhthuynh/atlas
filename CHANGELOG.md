@@ -6,6 +6,13 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-30] — Revamp phase 4, part 3: The Chandlery
+
+- **Added** Plate X, *The Chandlery*. One session makes five stops, and at each one a different add-on goes to work: a project file, an MCP server, a subagent, a hook and a skill. A gauge under them shows what each stop puts in the context window. Every add-on has a switch, and turning it off shows the session without it: with no subagent, the search happens in the main window and the total more than triples.
+- **Added** below the gauge: four of the five packed into one plugin, from a project to a marketplace to the next project, and why the project file stays behind. Under that, what a plugin costs while it is on, why to read one before installing it, and the open Agent Plugins format beside the one Claude Code uses.
+- **Added** its sounding: what five MCP servers cost before anyone asks for anything, when a skill beats a subagent, and twelve sources. Skill, Hook, Plugin, Marketplace and Tool search in the Gazetteer now point at the plate.
+- **Tests** each swapping plate has a walk of its own in `e2e/drawings.ts`, so axe checks them side by side. The switches are worked by keyboard, by touch and with reduced motion.
+
 ## [2026-12-29] — Revamp phase 4, part 2: The Harbor
 
 - **Added** Plate IX, *The Harbor*. One tool call leaves an app, goes in at a gateway, reaches one of three copies of an MCP server, and comes home. A switch redraws the trip for the release of November 2025 and for the one of July 2026, which took sessions out, and six steps light each leg of it. Beside the steps: what the call carries, what the server has to remember, and the three papers that moved from one to the other.

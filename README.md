@@ -43,6 +43,7 @@ The math is real too: Plate IV·Detail runs an exact softmax with temperature sc
 | VII | *The Circuit* | Long-running loops — five sessions, each starting from the notes the last one left |
 | VIII | *The Five Crossings* | Workflow patterns — one job crossing by chain, routing, parallel lanes, a lead with workers, or a review loop, and when each one fits |
 | IX | *The Harbor* | Protocols — one tool call out to a server and back over MCP, before and after its July 2026 release, with A2A beside it |
+| X | *The Chandlery* | Add-ons — project file, MCP server, subagent, hook and skill, what each puts in the window and when, and four of them packed as one plugin |
 | App. | *Gazetteer of Terms* | 49 terms in five groups, with search; each links to its plate, or to a source when no plate draws it |
 | 00 | *About the Atlas* | Colophon and how to read these charts |
 
@@ -74,7 +75,7 @@ A lead agent sends three subagents down separate trails. Their bars show how muc
 - **Real math over illustrative inputs.** [`src/plates/nextToken.ts`](src/plates/nextToken.ts) implements the decode pipeline exactly — softmax with temperature clamped to ≥ 0.05, descending sort, `cum < top-p` nucleus rule, greedy ⇒ rank 1 — with unit tests proving the distribution.
 - **A fixed motion grammar.** Each plate enters once — sheet rises, routes dash-draw, stations pop — then gold routes flow and hollow halos pulse quietly. Entrances run on the `motion` library, ambient loops on the Web Animations API, and *all of it* is skipped under `prefers-reduced-motion` with content fully visible.
 - **Self-hosted typography.** Fraunces, Hanken Grotesk, and Spline Sans Mono ship as latin variable woff2 from [`public/fonts/`](public/fonts) — no third-party font requests.
-- **Accessibility as a release gate.** Every section is a uniquely labelled landmark; every control on a plate is a native slider or radio button, which keyboard paging leaves alone. axe runs twice — per plate in jsdom (`vitest-axe`) and across every live section in Chromium at phone and desktop widths, colour contrast included (`@axe-core/playwright`).
+- **Accessibility as a release gate.** Every section is a uniquely labelled landmark; every control on a plate is a native slider, radio button or checkbox, which keyboard paging leaves alone. axe runs twice — per plate in jsdom (`vitest-axe`) and across every live section in Chromium at phone and desktop widths, colour contrast included (`@axe-core/playwright`).
 - **Cookieless analytics with a hard ceiling.** Umami, capped at ≤ 15 named events (currently 7); click events are declarative `data-umami-event` attributes, and the site's own `track()` wrapper no-ops when the script hasn't loaded.
 
 ## Develop

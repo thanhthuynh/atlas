@@ -119,6 +119,34 @@ test('arrow keys take a call into the harbor and home, in either release', async
   await expect(page).toHaveURL(/#\/plate-ix$/)
 })
 
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`the space bar takes an add-on out, with motion set to ${motion}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion })
+    const plate = await openAt(page, 'plate-x')
+    const height = (await plate.boundingBox())?.height
+    const subagent = plate.getByRole('switch', { name: 'Subagent' })
+    const floods = plate.getByText('Without it, the search runs here')
+    await expect(floods).toBeHidden()
+
+    await subagent.focus()
+    await page.keyboard.press('Space')
+    await expect(subagent).not.toBeChecked()
+    await expect(floods).toBeVisible()
+    await expect(plate.getByRole('status')).toHaveText('13,610 TOKENS BY THE END')
+    expect((await plate.boundingBox())?.height).toBe(height)
+
+    // The level rises, or is simply there if the reader has asked for no motion.
+    const level = plate.getByText('13,010', { exact: true }).first()
+    await expect(level).toHaveCSS('transition-duration', motion === 'reduce' ? '0s' : '0.32s')
+
+    // Tab goes on to the next switch, and the arrows page nothing from here.
+    await page.keyboard.press('Tab')
+    await expect(plate.getByRole('switch', { name: 'Hook' })).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await expect(page).toHaveURL(/#\/plate-x$/)
+  })
+}
+
 test('typing in the gazetteer narrows it, and never pages the atlas', async ({ page }) => {
   const plate = await openAt(page, 'gazetteer')
   await plate.getByRole('searchbox').focus()
@@ -185,6 +213,18 @@ test.describe('on a phone', () => {
     await expect(picks).toBeVisible()
     await expect(asks).toBeHidden()
     await expect(plate.locator('[aria-current="step"]')).toHaveAttribute('data-station', 'copy-3')
+  })
+
+  test('a tap anywhere on an add-on switches it off, and says what that costs', async ({
+    page,
+  }) => {
+    const plate = await openAt(page, 'plate-x')
+    const elsewhere = plate.getByText('The search runs somewhere else.')
+    await expect(elsewhere).toBeVisible()
+    await plate.getByText('A helper with a window of its own').tap()
+    await expect(plate.getByRole('switch', { name: 'Subagent' })).not.toBeChecked()
+    await expect(plate.getByText('+9,900 TOKENS')).toBeVisible()
+    await expect(elsewhere).toBeHidden()
   })
 
   test('a tap picks one group of the gazetteer, and a search can leave it', async ({ page }) => {

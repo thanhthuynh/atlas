@@ -133,6 +133,7 @@ const MAP_VOLUMES: ReadonlyArray<MapVolume> = [
 const WORKFLOWS: ReadonlyArray<Station> = [
   { to: 'plate-viii', plate: 'PLATE VIII', title: 'Workflow Patterns' },
   { to: 'plate-ix', plate: 'PLATE IX', title: 'Protocols' },
+  { to: 'plate-x', plate: 'PLATE X', title: 'Skills and Plugins' },
 ]
 
 const STATION_LINK = 'flex items-center gap-[16px] py-[7px]'

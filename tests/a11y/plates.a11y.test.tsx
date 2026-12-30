@@ -15,6 +15,7 @@ import { PlateVI } from '@/plates/PlateVI'
 import { PlateVII } from '@/plates/PlateVII'
 import { PlateVIII } from '@/plates/PlateVIII'
 import { PlateIX } from '@/plates/PlateIX'
+import { PlateX } from '@/plates/PlateX'
 import { GazetteerPlate } from '@/plates/Gazetteer'
 import { ColophonPlate } from '@/plates/Colophon'
 
@@ -30,6 +31,7 @@ const PLATES: ReadonlyArray<[SectionId, ComponentType]> = [
   ['plate-vii', PlateVII],
   ['plate-viii', PlateVIII],
   ['plate-ix', PlateIX],
+  ['plate-x', PlateX],
   ['gazetteer', GazetteerPlate],
   ['about', ColophonPlate],
 ]

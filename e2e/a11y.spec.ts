@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { SECTION_IDS } from '../src/plates/plates.config'
-import { eachDrawing } from './drawings'
+import { SWAPPING_PLATES, eachDrawing } from './drawings'
 
 /**
  * The atlas is one document, so one pass covers every section. axe cannot
@@ -17,6 +17,13 @@ const FLATTENED = `
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
+/** What axe objects to, in the whole page or one part of it. */
+async function objections(page: Page, part?: string) {
+  const axe = new AxeBuilder({ page }).withTags(TAGS)
+  const { violations } = await (part ? axe.include(part) : axe).analyze()
+  return violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.html) }))
+}
+
 for (const [device, width] of [
   ['phone', 390],
   ['desktop', 1440],
@@ -31,25 +38,20 @@ for (const [device, width] of [
       document.querySelectorAll('details').forEach((el) => (el.open = true)),
     )
     await page.addStyleTag({ content: FLATTENED })
-
-    const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze()
-    expect(
-      violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.html) })),
-    ).toEqual([])
+    expect(await objections(page)).toEqual([])
   })
 }
 
-test('every drawing a reader can pick passes axe', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
-  await page.addStyleTag({ content: FLATTENED })
-  await eachDrawing(page, async (scope) => {
-    const { violations } = await new AxeBuilder({ page }).include(scope).withTags(TAGS).analyze()
-    expect(
-      violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.html) })),
-    ).toEqual([])
+for (const id of SWAPPING_PLATES) {
+  test(`every drawing a reader can pick on ${id} passes axe`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await page.addStyleTag({ content: FLATTENED })
+    await eachDrawing(page, id, async () => {
+      expect(await objections(page, `#${id}`)).toEqual([])
+    })
   })
-})
+}
 
 test('the open station menu passes axe', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -57,12 +59,5 @@ test('the open station menu passes axe', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'MENU' }).click()
   await expect(page.getByRole('navigation', { name: 'Station menu' })).toBeVisible()
-
-  const { violations } = await new AxeBuilder({ page })
-    .include('#station-menu')
-    .withTags(TAGS)
-    .analyze()
-  expect(
-    violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.html) })),
-  ).toEqual([])
+  expect(await objections(page, '#station-menu')).toEqual([])
 })

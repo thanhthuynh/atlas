@@ -56,6 +56,7 @@ const EDITION_GROUPS: ReadonlyArray<{ caption: string; rows: ReadonlyArray<Editi
     rows: [
       { to: 'plate-viii', plateRef: 'PL. VIII', title: 'The Five Crossings' },
       { to: 'plate-ix', plateRef: 'PL. IX', title: 'The Harbor' },
+      { to: 'plate-x', plateRef: 'PL. X', title: 'The Chandlery' },
     ],
   },
   {

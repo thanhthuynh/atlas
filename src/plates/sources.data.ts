@@ -29,12 +29,6 @@ const MCP_SPEC = 'MCP specification'
  * terms can share one page.
  */
 export const GLOSSARY_SOURCES = {
-  agentPlugins: {
-    title: 'Agent Plugins',
-    from: 'Agent Plugins docs',
-    url: 'https://agent-plugins.org/',
-    backs: 'The open format, and what a plugin can hold',
-  },
   checkpointing: {
     title: 'Checkpointing',
     from: CLAUDE_CODE_DOCS,
@@ -64,24 +58,6 @@ export const GLOSSARY_SOURCES = {
     from: 'Anthropic, 2026',
     url: 'https://www.anthropic.com/research/demystifying-evals-for-ai-agents',
     backs: 'What an eval is',
-  },
-  hooks: {
-    title: 'Automate actions with hooks',
-    from: CLAUDE_CODE_DOCS,
-    url: 'https://code.claude.com/docs/en/hooks-guide',
-    backs: 'What hooks are, and why they always run',
-  },
-  plugins: {
-    title: 'Plugins overview',
-    from: CLAUDE_CODE_DOCS,
-    url: 'https://code.claude.com/docs/en/plugins/overview',
-    backs: 'What a marketplace is',
-  },
-  toolSearch: {
-    title: 'Tool search tool',
-    from: CLAUDE_PLATFORM_DOCS,
-    url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool',
-    backs: 'Loading a tool only when it is needed',
   },
 } satisfies Record<string, Source>
 
@@ -447,6 +423,83 @@ export const PLATE_RECORDS = {
         from: CLAUDE_CODE_DOCS,
         url: 'https://code.claude.com/docs/en/best-practices',
         backs: 'When a command is the easier way in',
+      },
+    ],
+  },
+  'plate-x': {
+    reviewed: '2026-12-30',
+    sources: [
+      {
+        title: 'Extend Claude Code',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/features-overview',
+        backs: 'What each add-on is for, when it loads, and the sign that you need it',
+      },
+      {
+        title: 'Explore the context window',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/context-window',
+        backs: 'The example session that the gauge’s sizes are close to',
+      },
+      {
+        title: 'Steering Claude Code',
+        from: 'Anthropic, 2026',
+        url: 'https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more',
+        backs: 'When to use a skill, and when a subagent',
+      },
+      {
+        title: 'Create custom subagents',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/sub-agents',
+        backs: 'A subagent’s own window, and why its tokens still count',
+      },
+      {
+        title: 'Automate actions with hooks',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/hooks-guide',
+        backs: 'What hooks are, and why they always run',
+      },
+      {
+        title: 'Tool search tool',
+        from: CLAUDE_PLATFORM_DOCS,
+        url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool',
+        backs: 'The size of five servers, and what looking tools up saves',
+      },
+      {
+        title: 'Plugins overview',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/plugins/overview',
+        backs: 'What a plugin holds and adds to each session, and what a marketplace is',
+      },
+      {
+        title: 'Create a Claude Code plugin',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/plugins/create',
+        backs: 'Where each file goes, and trying a plugin out',
+      },
+      {
+        title: 'Plugin security and trust',
+        from: CLAUDE_CODE_DOCS,
+        url: 'https://code.claude.com/docs/en/plugins/security',
+        backs: 'What a plugin can run on your computer',
+      },
+      {
+        title: 'Agent Skills Overview',
+        from: 'Agent Skills docs',
+        url: 'https://agentskills.io/',
+        backs: 'The open format for a skill, and how one loads',
+      },
+      {
+        title: 'Agent Plugins',
+        from: 'Agent Plugins docs',
+        url: 'https://agent-plugins.org/',
+        backs: 'The open format, and what a plugin can hold',
+      },
+      {
+        title: 'Compatible Clients',
+        from: 'Agent Plugins docs',
+        url: 'https://agent-plugins.org/compatible-clients',
+        backs: 'The apps that read the open format',
       },
     ],
   },

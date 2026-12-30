@@ -254,13 +254,13 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
       },
       {
         term: 'Hook',
-        source: 'hooks',
+        plate: 'plate-x',
         definition:
           'Your own code, run at a fixed point in an agent’s work, such as before a command or after an edit. It runs every time, whatever the model decides.',
       },
       {
         term: 'Marketplace',
-        source: 'plugins',
+        plate: 'plate-x',
         definition: 'A catalog of plugins. Add it once, then install from it by name.',
       },
       {
@@ -271,19 +271,19 @@ export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
       },
       {
         term: 'Plugin',
-        source: 'agentPlugins',
+        plate: 'plate-x',
         definition:
-          'Skills, hooks and MCP servers packed together, so you can install them as one. Agent Plugins is an open format for it.',
+          'Skills, hooks, MCP servers and more, packed together so you can install them as one. Agent Plugins is an open format for it.',
       },
       {
         term: 'Skill',
-        plate: 'plate-ii',
+        plate: 'plate-x',
         definition:
           'A folder of instructions for one kind of task. An agent sees its name and description first, and loads the rest only when it fits.',
       },
       {
         term: 'Tool search',
-        source: 'toolSearch',
+        plate: 'plate-x',
         definition:
           'Loading a tool’s full description only when the agent looks for it, so hundreds of tools don’t crowd the window.',
       },

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { SECTION_IDS } from '../src/plates/plates.config'
-import { eachDrawing } from './drawings'
+import { SWAPPING_PLATES, eachDrawing } from './drawings'
 
 /**
  * Every plate at the widths it is designed for. 320px is the narrowest phone, and
@@ -138,9 +138,11 @@ for (const width of WIDTHS) {
       })
     expect(await faults('main')).toEqual(NO_FAULTS)
 
-    await eachDrawing(page, async (scope) => {
-      expect(await faults(scope)).toEqual(NO_FAULTS)
-    })
+    for (const id of SWAPPING_PLATES) {
+      await eachDrawing(page, id, async () => {
+        expect(await faults(`#${id}`)).toEqual(NO_FAULTS)
+      })
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     await context.close()
   })
