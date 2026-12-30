@@ -12,7 +12,7 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
 |---|---|---|
 | Build | Vite 8 | `npm run dev` → `localhost:5173` |
 | UI | React 19 | Function components only |
-| Types | TypeScript 5.7 **strict** | `exactOptionalPropertyTypes` on; `noUncheckedIndexedAccess` NOT enabled — narrow indexed access by convention; no `any` in app code |
+| Types | TypeScript 7 **strict** | `tsc` is 7. ESLint's plugins still need the version 6 API, so `package.json` installs 6 under the name `typescript` and 7 as `@typescript/native`; once typescript-eslint takes 7 directly, go back to one. `exactOptionalPropertyTypes` on; `noUncheckedIndexedAccess` NOT enabled — narrow indexed access by convention; no `any` in app code |
 | Styles | Tailwind v4 with `@theme` tokens | Atlas tokens in `src/index.css`; canonical theme classes first, arbitrary-value utilities for one-off geometry |
 | Motion | `motion` (entrances) + Web Animations API (ambient loops) | **No GSAP, no Three.js, no anime.js** |
 | Fonts | Self-hosted Fraunces · Hanken Grotesk · Spline Sans Mono | Latin variable woff2 in `public/fonts/`; no third-party font requests |
@@ -29,7 +29,7 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
 | `npm run dev` | Vite dev server | Local feature work |
 | `npm run build` | Typecheck + production build to `dist/` | Before any release-readiness claim |
 | `npm run preview` | Serve built `dist/` | Smoke-check the actual prod artifact |
-| `npm run typecheck` | `tsc --noEmit` (app + node configs) | Before commit |
+| `npm run typecheck` | `tsc --noEmit` (app, tests and e2e, then the node configs) | Before commit |
 | `npm run lint` | ESLint — zero errors, zero warnings | Before commit |
 | `npm run format` | Prettier write across `src/`, `tests/`, `e2e/` | Before commit |
 | `npm test` | Vitest unit + a11y-unit | After any component change |

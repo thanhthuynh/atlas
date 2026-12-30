@@ -9,7 +9,7 @@
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-d8a657">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-5b8fb0">
-  <img alt="TypeScript 5.7 strict" src="https://img.shields.io/badge/TypeScript-5.7%20strict-5b8fb0">
+  <img alt="TypeScript 7 strict" src="https://img.shields.io/badge/TypeScript-7%20strict-5b8fb0">
   <img alt="Tailwind v4" src="https://img.shields.io/badge/Tailwind-v4-5b8fb0">
   <img alt="Tested with Playwright and axe" src="https://img.shields.io/badge/tested-Playwright%20%2B%20axe-d8a657">
 </p>

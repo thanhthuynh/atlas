@@ -6,6 +6,12 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-30] — Revamp phase 5, part 2: the toolchain
+
+- **Changed** the build moves to Vite 8, the unit tests to Vitest 5, the linter to ESLint 10 and the type checker to TypeScript 7. Node 20 stopped getting fixes this spring, so the project now builds on Node 24. Every section renders the same as before at four widths.
+- **Changed** two lint plugins that never moved to ESLint 10 give way to maintained ones: `eslint-plugin-jsx-a11y-x`, with the same 31 accessibility rules, and `@eslint-react`. `npm run lint` now fails on a warning, and `npm run typecheck` covers the browser tests too.
+- **Fixed** nine security advisories, two of them critical, all in development tools. `npm audit` is clean.
+
 ## [2026-12-30] — Revamp phase 5, part 1: the home chart
 
 - **Changed** Home is redrawn as one chart of all three volumes. Each volume is a stretch of coast and each plate a port on it, and a dotted voyage joins them in reading order. Below 960px it becomes three strips of the same coast, side by side on a tablet and one after another on a phone.
