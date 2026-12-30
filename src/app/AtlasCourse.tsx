@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, use, useState, type ReactNode } from 'react'
 import type { Course } from '@/plates/courses'
 
 /**
@@ -14,9 +14,9 @@ const CourseContext = createContext<CourseState>({ course: undefined, setCourse:
 
 export function CourseProvider({ children }: { children: ReactNode }) {
   const [course, setCourse] = useState<Course>()
-  return <CourseContext.Provider value={{ course, setCourse }}>{children}</CourseContext.Provider>
+  return <CourseContext value={{ course, setCourse }}>{children}</CourseContext>
 }
 
 export function useCourse(): CourseState {
-  return useContext(CourseContext)
+  return use(CourseContext)
 }

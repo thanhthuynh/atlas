@@ -321,7 +321,7 @@ function Gauge({ fitting: { apart }, on, level: { before, adds, total }, first }
 }
 
 function Session() {
-  const [off, setOff] = useState<ReadonlySet<FittingId>>(new Set())
+  const [off, setOff] = useState<ReadonlySet<FittingId>>(() => new Set())
   const levels = gauge(off)
 
   const flip = (id: FittingId) =>

@@ -1,61 +1,46 @@
+import { defineConfig, globalIgnores } from 'eslint/config'
 import js from '@eslint/js'
 import tseslint from '@typescript-eslint/eslint-plugin'
-import tsparser from '@typescript-eslint/parser'
-import react from 'eslint-plugin-react'
+import react from '@eslint-react/eslint-plugin'
 import reactHooks from 'eslint-plugin-react-hooks'
-import jsxA11y from 'eslint-plugin-jsx-a11y'
-import reactRefresh from 'eslint-plugin-react-refresh'
+import jsxA11y from 'eslint-plugin-jsx-a11y-x'
 import prettier from 'eslint-config-prettier'
 import globals from 'globals'
 
-export default [
-  { ignores: ['dist', 'node_modules', 'coverage', 'playwright-report', '.vite'] },
+/** Both React plugins check hooks. React's own has the last word, so the other's copies are off. */
+const sharedRules = Object.keys(reactHooks.rules).filter((rule) => rule in react.rules)
+
+export default defineConfig([
+  globalIgnores(['dist', 'node_modules', 'coverage', 'playwright-report', '.vite']),
   js.configs.recommended,
 
   // App + test source: browser env
   {
     files: ['**/*.{ts,tsx}'],
-    ignores: ['*.config.{ts,js,mjs}', '**/*.config.{ts,js,mjs}', 'eslint.config.js'],
-    languageOptions: {
-      parser: tsparser,
-      parserOptions: { ecmaVersion: 2022, sourceType: 'module', ecmaFeatures: { jsx: true } },
-      globals: { ...globals.browser },
-    },
-    plugins: {
-      '@typescript-eslint': tseslint,
-      react,
-      'react-hooks': reactHooks,
-      'jsx-a11y': jsxA11y,
-      'react-refresh': reactRefresh,
-    },
-    settings: { react: { version: 'detect' } },
+    ignores: ['**/*.config.ts'],
+    extends: [
+      tseslint.configs['flat/recommended'],
+      react.configs['recommended-typescript'],
+      react.configs['disable-naming-convention'],
+      reactHooks.configs.flat.recommended,
+      jsxA11y.configs.recommended,
+    ],
+    languageOptions: { globals: globals.browser },
     rules: {
-      ...tseslint.configs.recommended.rules,
-      ...react.configs.recommended.rules,
-      ...reactHooks.configs.recommended.rules,
-      ...jsxA11y.configs.recommended.rules,
-      'react/react-in-jsx-scope': 'off',
-      'react/prop-types': 'off',
+      ...Object.fromEntries(sharedRules.map((rule) => [`@eslint-react/${rule}`, 'off'])),
       'no-console': ['error', { allow: ['warn', 'error'] }],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      // The lists here are fixed drawings: nothing is added to one or moves in it.
+      '@eslint-react/no-array-index-key': 'off',
     },
   },
 
   // Build / test config files: node env
   {
-    files: ['*.config.{ts,js,mjs}', '**/*.config.{ts,js,mjs}', 'eslint.config.js'],
-    languageOptions: {
-      parser: tsparser,
-      parserOptions: { ecmaVersion: 2022, sourceType: 'module' },
-      globals: { ...globals.node },
-    },
-    plugins: {
-      '@typescript-eslint': tseslint,
-    },
-    rules: {
-      ...tseslint.configs.recommended.rules,
-    },
+    files: ['**/*.config.{ts,js,mjs}'],
+    extends: [tseslint.configs['flat/recommended']],
+    languageOptions: { globals: globals.node },
   },
 
   prettier,
-]
+])

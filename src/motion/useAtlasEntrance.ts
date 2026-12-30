@@ -73,7 +73,7 @@ export function useAtlasEntrance(): void {
         'svg path:not(.trail-leg), svg polyline, svg line',
       )
       strokes.forEach((stroke, idx) => {
-        let length = 0
+        let length: number
         try {
           length = stroke.getTotalLength()
         } catch {
