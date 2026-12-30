@@ -52,7 +52,7 @@ describe('ColophonPlate — about the Atlas', () => {
     const rows: ReadonlyArray<[string, string]> = [
       ['◦ STATION', 'A single concept, fixed at a coordinate.'],
       ['— ROUTE', 'The path a process follows, stage to stage.'],
-      ['◇ TERMINUS', "Where a route ends — the model's reply."],
+      ['● TERMINUS', 'Where a route ends, such as the model’s reply.'],
       ['DISTANCE', 'On Plate III, nearness means similarity.'],
       ['SOUNDING', 'Opens for a worked example, the trade-off and sources.'],
     ]

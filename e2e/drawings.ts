@@ -17,6 +17,8 @@ const pickEach: Walk = async (plate, look) => {
 }
 
 const WALKS = {
+  home: pickEach,
+
   'plate-viii': pickEach,
 
   'plate-ix': async (plate, look) => {
@@ -61,3 +63,12 @@ export async function eachDrawing(page: Page, id: SwappingPlate, check: () => Pr
   })
   expect([...heights], `${id} changed height`).toHaveLength(1)
 }
+
+/** When each of these legs lights, for the ones set to move. It reads their styles, not the clock, so a slow machine sees the same thing. */
+export const lightsAt = (legs: Locator) =>
+  legs.evaluateAll((all) =>
+    all
+      .map((leg) => getComputedStyle(leg))
+      .filter((style) => style.animationName !== 'none')
+      .map((style) => style.animationDelay),
+  )

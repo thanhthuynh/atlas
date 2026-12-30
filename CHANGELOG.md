@@ -6,6 +6,14 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-30] — Revamp phase 5, part 1: the home chart
+
+- **Changed** Home is redrawn as one chart of all three volumes. Each volume is a stretch of coast and each plate a port on it, and a dotted voyage joins them in reading order. Below 960px it becomes three strips of the same coast, side by side on a tablet and one after another on a phone.
+- **Added** three suggested routes, five plates each: New to AI, Building agents and Working with Claude Code. Picking one lights its legs and numbers its stops on the chart, marks them on the station rail, and puts a link to the next stop under each plate on it. Between them the routes call at every plate.
+- **Changed** the sharing image and the page's description now cover all three volumes.
+- **Tests** every route keeps off the land and clear of the ports it doesn't call at, every name stays on land at five widths, and a route can be picked by keyboard and followed from its first stop back to the chart, on a desktop and on a phone.
+- **Fixed** four browser tests that counted running animations now read what is set to move, so a slow machine can't fail them.
+
 ## [2026-12-30] — Revamp phase 4, part 5: The Ship's Log
 
 - **Added** Plate XII, *The Ship's Log*, which closes Volume III. It follows one real change to this site, the phone repair in PR #25, through seven stops: brief, plan, build, test, review, approve and release. The stops run down three lanes, by who had a hand in each: a person, an agent, or plain code. Two phones drawn to scale show the branch and the live site at the picked stop, and a page of the log says what the agent knew there, what it could use, what a person decided and why the stop exists.

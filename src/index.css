@@ -49,6 +49,8 @@
   /* The station rail joins the page here; below it, the header menu takes over.
    * In rem so it sorts correctly among Tailwind's own breakpoints. */
   --breakpoint-rail: 68.75rem; /* 1100px */
+  /* A sheet this wide has room for the home chart drawn as one map: `@chart:`. */
+  --container-chart: 60rem; /* 960px */
 
   /* Surfaces */
   --color-page: #0a111c; /* page background */

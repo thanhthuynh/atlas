@@ -1,6 +1,6 @@
 <h1 align="center">The Atlas — an atlas of language models</h1>
 
-<p align="center"><em>From the boundaries of a context window to the autonomous loops of an agent —<br>the whole territory of a modern LLM, charted as one map.</em></p>
+<p align="center"><em>From the boundaries of a context window to agents that ship real work:<br>the whole territory of a modern LLM, charted as one map.</em></p>
 
 <p align="center">
   <a href="https://llm-visualization.pages.dev"><strong>Explore the live site →</strong></a>
@@ -14,7 +14,7 @@
   <img alt="Tested with Playwright and axe" src="https://img.shields.io/badge/tested-Playwright%20%2B%20axe-d8a657">
 </p>
 
-[![The Atlas home chart — a clickable route map of the numbered plates, volume by volume, drawn as a nautical survey](docs/screens/home.png)](https://llm-visualization.pages.dev)
+[![The Atlas home chart — three stretches of coast, one for each volume, with the twelve plates as ports and a suggested route lit in gold](docs/screens/home.png)](https://llm-visualization.pages.dev)
 
 **The Atlas** is a single-page, nautical-chart-themed explainer of LLM internals. It treats a language model as territory to be surveyed: every concept is a numbered chart plate, every process a route, every budget a sounding taken in tokens. One continuously scrolling page that restacks from desktop to phone, with a station rail (a menu on small screens), hash deep-links (`#/plate-iv`), keyboard paging (`←`/`k`, `→`/`j`), and per-plate entrance animations that fully stand down under `prefers-reduced-motion`. Dark only — dark is the design.
 
@@ -32,7 +32,7 @@ The math is real too: Plate IV·Detail runs an exact softmax with temperature sc
 
 | Plate | Title | Subject |
 |---|---|---|
-| — | **Home** | Clickable route map of the whole territory |
+| — | **Home** | A chart of the whole territory, with three suggested routes to pick from: New to AI, Building agents, Working with Claude Code |
 | I | *The Boundaries of Memory* | The context window — a million tokens and 200K on one scale, filled turn by turn until they compact |
 | II | *Standing Orders* | Layers of instruction — system prompt, project file, memory, skills, your message, and when each loads |
 | III | *Bearings from Afar* | Retrieval — search by meaning, or search as you go, and which fits |
@@ -73,6 +73,7 @@ A lead agent sends three subagents down separate trails. Their bars show how muc
 
 - **No routing library.** One scrolling document. The active section is the last one whose top passed the viewport midpoint (a rAF-throttled scroll listener), mirrored to `#/{id}` via `replaceState`; deep links land the right plate under the header on a fresh load.
 - **Charts that restack.** Every plate lays out by its own width with container queries, from a 320px phone to a wide desktop. [`RouteDiagram`](src/components/RouteDiagram.tsx) measures the stations wherever they land and draws the routes between them. A Playwright check fails on text below 12px, colliding labels, or a route that misses its station.
+- **A home chart with rules of its own.** [`homeChart.ts`](src/plates/homeChart.ts) grows each coast from a few points and a fixed seed. Tests fail if a route crosses land or a port it doesn't call at, or if a name hangs over the sea.
 - **Sourced and dated.** Every plate ends in a [`Sounding`](src/components/Sounding.tsx) that reads its sources and review date from one data file, so a review can walk the list and see what has gone stale.
 - **Real math over illustrative inputs.** [`src/plates/nextToken.ts`](src/plates/nextToken.ts) implements the decode pipeline exactly — softmax with temperature clamped to ≥ 0.05, descending sort, `cum < top-p` nucleus rule, greedy ⇒ rank 1 — with unit tests proving the distribution.
 - **A fixed motion grammar.** Each plate enters once — sheet rises, routes dash-draw, stations pop — then gold routes flow and hollow halos pulse quietly. Entrances run on the `motion` library, ambient loops on the Web Animations API, and *all of it* is skipped under `prefers-reduced-motion` with content fully visible.

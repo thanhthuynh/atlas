@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { lightsAt } from './drawings'
 
 /**
  * The plates' controls, the gazetteer's search and the "Read the sounding"
@@ -64,10 +65,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await expect(page).toHaveURL(/#\/plate-vii$/)
 
     // One light goes round, unless the reader has asked for no motion.
-    const running = await plate
-      .locator('.lap path')
-      .evaluateAll((legs) => legs.flatMap((leg) => leg.getAnimations()).length)
-    expect(running).toBe(motion === 'reduce' ? 0 : 6)
+    expect(await lightsAt(plate.locator('.lap path'))).toHaveLength(motion === 'reduce' ? 0 : 6)
     await expect(plate.locator('.lap path').last()).toHaveCSS('opacity', '0')
   })
 }
@@ -89,10 +87,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     expect((await plate.boundingBox())?.height).toBe(height)
 
     // A light runs along all eight legs, unless the reader has asked for no motion.
-    const running = await plate
-      .locator('.lap path')
-      .evaluateAll((legs) => legs.flatMap((leg) => leg.getAnimations()).length)
-    expect(running).toBe(motion === 'reduce' ? 0 : 8)
+    expect(await lightsAt(plate.locator('.lap path'))).toHaveLength(motion === 'reduce' ? 0 : 8)
   })
 }
 
@@ -164,10 +159,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     expect((await plate.boundingBox())?.height).toBe(height)
 
     // A light runs out and home, unless the reader has asked for no motion.
-    const running = await plate
-      .locator('.lap path')
-      .evaluateAll((legs) => legs.flatMap((leg) => leg.getAnimations()).length)
-    expect(running).toBe(motion === 'reduce' ? 0 : 6)
+    expect(await lightsAt(plate.locator('.lap path'))).toHaveLength(motion === 'reduce' ? 0 : 6)
   })
 }
 

@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useState, type ComponentType } from 'react'
 import { useTrackSceneReach } from '@/analytics/useTrackSceneReach'
+import { CourseProvider } from '@/app/AtlasCourse'
 import { AtlasNavProvider, type AtlasNav } from '@/app/AtlasNav'
 import { scrollToScene } from '@/app/scrollToScene'
 import { useAtlasEntrance } from '@/motion/useAtlasEntrance'
@@ -8,6 +9,7 @@ import { useKeyboardNav } from '@/app/useKeyboardNav'
 import { useScrollSpy } from '@/app/useScrollSpy'
 import { AtlasHeader } from '@/components/AtlasHeader'
 import { AtlasSection } from '@/components/AtlasSection'
+import { NextStop } from '@/components/NextStop'
 import { StationRail } from '@/components/StationRail'
 import { VolumeDivider } from '@/components/VolumeDivider'
 import {
@@ -130,34 +132,37 @@ export function Site() {
 
   return (
     <AtlasNavProvider value={nav}>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-      <div className="mx-auto max-w-[1504px] px-[8px] pb-[64px] sm:px-[24px] sm:pb-[140px]">
-        <AtlasHeader />
-        <div className="flex items-start gap-[28px]">
-          <StationRail />
-          <main
-            id="main"
-            tabIndex={-1}
-            aria-label="The Atlas — chart plates"
-            className="flex min-w-0 flex-1 scroll-mt-[60px] flex-col gap-[20px] pt-[12px] outline-none sm:gap-[36px] sm:pt-[28px]"
-          >
-            {SECTIONS.map(({ id, title }) => {
-              const divider = VOLUME_DIVIDERS.find((d) => d.before === id)
-              const Plate = SECTION_COMPONENTS[id]
-              return (
-                <Fragment key={id}>
-                  {divider && <VolumeDivider label={divider.label} />}
-                  <AtlasSection id={id} title={title}>
-                    <Plate />
-                  </AtlasSection>
-                </Fragment>
-              )
-            })}
-          </main>
+      <CourseProvider>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <div className="mx-auto max-w-[1504px] px-[8px] pb-[64px] sm:px-[24px] sm:pb-[140px]">
+          <AtlasHeader />
+          <div className="flex items-start gap-[28px]">
+            <StationRail />
+            <main
+              id="main"
+              tabIndex={-1}
+              aria-label="The Atlas — chart plates"
+              className="flex min-w-0 flex-1 scroll-mt-[60px] flex-col gap-[20px] pt-[12px] outline-none sm:gap-[36px] sm:pt-[28px]"
+            >
+              {SECTIONS.map(({ id, title }) => {
+                const divider = VOLUME_DIVIDERS.find((d) => d.before === id)
+                const Plate = SECTION_COMPONENTS[id]
+                return (
+                  <Fragment key={id}>
+                    {divider && <VolumeDivider label={divider.label} />}
+                    <AtlasSection id={id} title={title}>
+                      <Plate />
+                      <NextStop id={id} />
+                    </AtlasSection>
+                  </Fragment>
+                )
+              })}
+            </main>
+          </div>
         </div>
-      </div>
+      </CourseProvider>
     </AtlasNavProvider>
   )
 }
