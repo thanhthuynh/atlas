@@ -1,119 +1,340 @@
 import type { SectionId } from '@/plates/plates.config'
+import type { GlossarySourceId } from '@/plates/sources.data'
 
 /**
- * The 17 gazetteer entries, in the reference's row-major (alphabetized) order.
- * Terms, plate refs, and definitions are transcribed verbatim from the design
- * reference (the design handoff (kept in maintainer notes),
- * `#gazetteer`). All copy is final; every entry cross-links to its plate.
+ * The gazetteer: every term the charts use, and the ones a reader meets just
+ * past them. Each says where to go next: the plate that draws it, or, until one
+ * does, a page from GLOSSARY_SOURCES. Groups run from the model outwards, and
+ * terms are alphabetical inside them.
  */
-export interface GazetteerEntry {
-  term: string
-  plateRef: string
-  to: SectionId
-  definition: string
+export type GazetteerEntry = { term: string; definition: string } & (
+  | { plate: Extract<SectionId, `plate-${string}`> }
+  | { source: GlossarySourceId }
+)
+
+export interface GazetteerGroup {
+  id: 'model' | 'context' | 'agents' | 'extensions' | 'workflows'
+  label: string
+  gloss: string
+  entries: ReadonlyArray<GazetteerEntry>
 }
 
-export const GAZETTEER_ENTRIES: ReadonlyArray<GazetteerEntry> = [
+export const GAZETTEER: ReadonlyArray<GazetteerGroup> = [
   {
-    term: 'Agent',
-    plateRef: 'PL. V',
-    to: 'plate-v',
-    definition: 'A model given a goal, tools, and a loop to act in.',
+    id: 'model',
+    label: 'MODEL',
+    gloss: 'What goes on inside the model as it writes.',
+    entries: [
+      {
+        term: 'Attention',
+        plate: 'plate-iv',
+        definition: 'Weighing how each token relates to the ones before it.',
+      },
+      {
+        term: 'Effort',
+        plate: 'plate-iv',
+        definition:
+          'A setting for how much work a model puts in. Higher effort usually means more thinking and more tokens.',
+      },
+      {
+        term: 'Embedding',
+        plate: 'plate-iv',
+        definition: 'A list of numbers that places a token, or a passage, by its meaning.',
+      },
+      {
+        term: 'Logits',
+        plate: 'plate-iv-detail',
+        definition:
+          'Raw scores for every token in the vocabulary, before they become probabilities.',
+      },
+      {
+        term: 'Sampling',
+        plate: 'plate-iv-detail',
+        definition: 'Picking the next token at random, weighted by its probability.',
+      },
+      {
+        term: 'Temperature',
+        plate: 'plate-iv-detail',
+        definition:
+          'A dial on how adventurous sampling is. Low sticks to the likeliest tokens, high lets rarer ones in.',
+      },
+      {
+        term: 'Thinking',
+        plate: 'plate-iv',
+        definition:
+          'Tokens a model writes to work a problem out before it answers. Also called reasoning.',
+      },
+      {
+        term: 'Token',
+        plate: 'plate-iv',
+        definition:
+          'A piece of a word, a word or a symbol: the smallest unit a model reads and writes.',
+      },
+      {
+        term: 'Top-p',
+        plate: 'plate-iv-detail',
+        definition:
+          'Sampling from the likeliest tokens only: just enough of them for their probabilities to reach p. Also called nucleus sampling.',
+      },
+    ],
   },
   {
-    term: 'Attention',
-    plateRef: 'PL. IV',
-    to: 'plate-iv',
-    definition: 'Weighing how each token relates to all the others.',
+    id: 'context',
+    label: 'CONTEXT',
+    gloss: 'What the model can see, and how it gets there.',
+    entries: [
+      {
+        term: 'Agentic search',
+        plate: 'plate-iii',
+        definition:
+          'Letting the model look for itself: list, search, open a file, then decide where to look next.',
+      },
+      {
+        term: 'AGENTS.md',
+        plate: 'plate-ii',
+        definition:
+          'A README for agents: a project’s instructions, in an open format that many coding tools read. Claude Code also has CLAUDE.md.',
+      },
+      {
+        term: 'Compaction',
+        plate: 'plate-i',
+        definition:
+          'Summing up a conversation that is about to fill its window, so the work can go on in a shorter one.',
+      },
+      {
+        term: 'Context engineering',
+        source: 'contextEngineering',
+        definition:
+          'Deciding what goes into the window at each step, so the model sees what it needs and little else.',
+      },
+      {
+        term: 'Context rot',
+        plate: 'plate-i',
+        definition: 'Recall getting less reliable as the window fills up.',
+      },
+      {
+        term: 'Context window',
+        plate: 'plate-i',
+        definition: 'The span of tokens a model can hold in view at once.',
+      },
+      {
+        term: 'Just-in-time retrieval',
+        source: 'contextEngineering',
+        definition:
+          'Keeping only pointers, such as file paths and links, and loading what they point to when it is needed.',
+      },
+      {
+        term: 'Memory',
+        plate: 'plate-ii',
+        definition: 'Notes an agent saves outside the window and reads back in a later session.',
+      },
+      {
+        term: 'Prompt',
+        plate: 'plate-iv',
+        definition: 'The text a model is given, and carries on from.',
+      },
+      {
+        term: 'Prompt caching',
+        plate: 'plate-i',
+        definition:
+          'Reusing the work already done on the start of a prompt, so repeated text costs less and loads faster.',
+      },
+      {
+        term: 'Reranking',
+        source: 'contextualRetrieval',
+        definition:
+          'A second pass over search results that scores each one against the question and keeps the best.',
+      },
+      {
+        term: 'Retrieval (RAG)',
+        plate: 'plate-iii',
+        definition:
+          'Finding outside documents and putting them in the window before the model answers. RAG is short for retrieval-augmented generation.',
+      },
+      {
+        term: 'System prompt',
+        plate: 'plate-ii',
+        definition:
+          'The instructions that come before the conversation and set the model’s role and limits.',
+      },
+      {
+        term: 'Vector store',
+        plate: 'plate-iii',
+        definition:
+          'A library of passages indexed by meaning, not by words. Also called a vector database.',
+      },
+    ],
   },
   {
-    term: 'Context Window',
-    plateRef: 'PL. I',
-    to: 'plate-i',
-    definition: 'The span of tokens a model can hold in view at once.',
+    id: 'agents',
+    label: 'AGENTS',
+    gloss: 'Models that act, and what keeps them on course.',
+    entries: [
+      {
+        term: 'Agent',
+        plate: 'plate-v',
+        definition:
+          'A model working in a loop: it picks a step, sees what happened, and picks again until the job is done.',
+      },
+      {
+        term: 'Agent team',
+        plate: 'plate-vi',
+        definition:
+          'Several agents with a shared task list that can message each other, instead of only reporting to a lead.',
+      },
+      {
+        term: 'Checkpoint',
+        source: 'checkpointing',
+        definition:
+          'A saved point to go back to when the work goes wrong. Claude Code makes one at each prompt you send.',
+      },
+      {
+        term: 'Harness',
+        plate: 'plate-v',
+        definition:
+          'The software around the model that runs its tools, asks for permission, checks the work and manages the window.',
+      },
+      {
+        term: 'Human in the loop',
+        plate: 'plate-v',
+        definition: 'Having a person approve certain steps before the agent takes them.',
+      },
+      {
+        term: 'Loop',
+        plate: 'plate-vii',
+        definition: 'Cycles of work, repeated until a stop condition is met.',
+      },
+      {
+        term: 'Loop engineering',
+        plate: 'plate-vii',
+        definition:
+          'Designing what starts a loop, what checks it and what stops it, instead of prompting each step.',
+      },
+      {
+        term: 'Permission mode',
+        plate: 'plate-v',
+        definition:
+          'A setting for what an agent may do without asking: plan only, accept edits, or ask each time.',
+      },
+      {
+        term: 'Session',
+        plate: 'plate-vii',
+        definition: 'One conversation with an agent, with a context window of its own.',
+      },
+      {
+        term: 'Subagent',
+        plate: 'plate-vi',
+        definition:
+          'An agent that another agent sends to do one job, in a window of its own. Only its findings come back.',
+      },
+      {
+        term: 'Tool',
+        plate: 'plate-v',
+        definition:
+          'Something an agent can ask the harness to do, such as open a file, run a command or search the web.',
+      },
+      {
+        term: 'Turn',
+        plate: 'plate-v',
+        definition:
+          'One lap of the agent’s loop: the model picks a step, the harness carries it out, and the result comes back.',
+      },
+    ],
   },
   {
-    term: 'Embedding',
-    plateRef: 'PL. IV',
-    to: 'plate-iv',
-    definition: 'A vector that places a token in meaning-space.',
+    id: 'extensions',
+    label: 'EXTENSIONS',
+    gloss: 'Ways to give an agent more to work with.',
+    entries: [
+      {
+        term: 'A2A',
+        source: 'a2a',
+        definition:
+          'Agent2Agent, an open standard that lets agents from different makers find each other, talk and hand over tasks.',
+      },
+      {
+        term: 'Hook',
+        source: 'hooks',
+        definition:
+          'Your own code, run at a fixed point in an agent’s work, such as before a command or after an edit. It runs every time, whatever the model decides.',
+      },
+      {
+        term: 'Marketplace',
+        source: 'plugins',
+        definition: 'A catalog of plugins. Add it once, then install from it by name.',
+      },
+      {
+        term: 'MCP',
+        source: 'mcp',
+        definition:
+          'Model Context Protocol, an open standard for connecting AI apps to outside tools and data.',
+      },
+      {
+        term: 'Plugin',
+        source: 'agentPlugins',
+        definition:
+          'Skills, hooks and MCP servers packed together, so you can install them as one. Agent Plugins is an open format for it.',
+      },
+      {
+        term: 'Skill',
+        plate: 'plate-ii',
+        definition:
+          'A folder of instructions for one kind of task. An agent sees its name and description first, and loads the rest only when it fits.',
+      },
+      {
+        term: 'Tool search',
+        source: 'toolSearch',
+        definition:
+          'Loading a tool’s full description only when the agent looks for it, so hundreds of tools don’t crowd the window.',
+      },
+    ],
   },
   {
-    term: 'Iteration',
-    plateRef: 'PL. V',
-    to: 'plate-v',
-    definition: 'One turn of the loop — a single reason–act–observe.',
-  },
-  {
-    term: 'Logits',
-    plateRef: 'PL. IV',
-    to: 'plate-iv',
-    definition: 'Raw scores over the vocabulary, before they become odds.',
-  },
-  {
-    term: 'Loop',
-    plateRef: 'PL. VII',
-    to: 'plate-vii',
-    definition: 'Cycles of work, repeated until a stop condition is met.',
-  },
-  {
-    term: 'Prompt',
-    plateRef: 'PL. IV',
-    to: 'plate-iv',
-    definition: "The reader's words, taken in as written.",
-  },
-  {
-    term: 'Retrieval · RAG',
-    plateRef: 'PL. III',
-    to: 'plate-iii',
-    definition: 'Bringing outside documents into the context window.',
-  },
-  {
-    term: 'Sampling',
-    plateRef: 'PL. IV',
-    to: 'plate-iv',
-    definition: 'Drawing one token from the predicted distribution.',
-  },
-  {
-    term: 'Subagent',
-    plateRef: 'PL. VI',
-    to: 'plate-vi',
-    definition: 'A scout the lead dispatches to survey in isolation.',
-  },
-  {
-    term: 'System Prompt',
-    plateRef: 'PL. II',
-    to: 'plate-ii',
-    definition: "Standing orders that fix the model's role and bounds.",
-  },
-  {
-    term: 'Temperature',
-    plateRef: 'PL. IV',
-    to: 'plate-iv',
-    definition: 'A dial on boldness — higher means more surprise.',
-  },
-  {
-    term: 'Token',
-    plateRef: 'PL. IV',
-    to: 'plate-iv',
-    definition: "A subword unit — the model's smallest piece of language.",
-  },
-  {
-    term: 'Tool',
-    plateRef: 'PL. V',
-    to: 'plate-v',
-    definition: 'An instrument the agent may call to act on the world.',
-  },
-  {
-    term: 'Top-p',
-    plateRef: 'PL. IV',
-    to: 'plate-iv',
-    definition: 'Keeping only the likeliest tokens that sum to p.',
-  },
-  {
-    term: 'Vector Store',
-    plateRef: 'PL. III',
-    to: 'plate-iii',
-    definition: 'A library of documents indexed by meaning, not words.',
+    id: 'workflows',
+    label: 'WORKFLOWS',
+    gloss: 'Ways to arrange many model calls, and to test the result.',
+    entries: [
+      {
+        term: 'Dynamic workflow',
+        source: 'dynamicWorkflows',
+        definition:
+          'A script the model writes to run many subagents. The plan lives in the code, not in the model’s window.',
+      },
+      {
+        term: 'Eval',
+        source: 'evals',
+        definition: 'A test for an AI system: give it a task, then grade what it did.',
+      },
+      {
+        term: 'Evaluator-optimizer',
+        source: 'effectiveAgents',
+        definition:
+          'One model writes, another gives feedback, and they go round until it is good enough.',
+      },
+      {
+        term: 'Orchestrator-workers',
+        source: 'effectiveAgents',
+        definition:
+          'A lead model breaks the job into parts as it goes, hands them to workers and puts the results together.',
+      },
+      {
+        term: 'Parallelization',
+        source: 'effectiveAgents',
+        definition:
+          'Doing parts of a job at the same time, or the same job several times over, then combining the results.',
+      },
+      {
+        term: 'Prompt chaining',
+        source: 'effectiveAgents',
+        definition:
+          'Splitting a job into fixed steps, each working on the output of the one before.',
+      },
+      {
+        term: 'Routing',
+        source: 'effectiveAgents',
+        definition:
+          'Sorting each request by kind and sending it to the prompt or model made for it.',
+      },
+    ],
   },
 ]

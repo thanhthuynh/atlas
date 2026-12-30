@@ -23,6 +23,87 @@ export interface PlateRecord {
 const CLAUDE_CODE_DOCS = 'Claude Code docs'
 const CLAUDE_PLATFORM_DOCS = 'Claude Platform docs'
 
+/**
+ * Where the gazetteer sends a reader for a term that no plate draws. Several
+ * terms can share one page.
+ */
+export const GLOSSARY_SOURCES = {
+  a2a: {
+    title: 'What is A2A?',
+    from: 'A2A docs',
+    url: 'https://a2a-protocol.org/latest/topics/what-is-a2a/',
+    backs: 'What the standard is for, and how agents find each other',
+  },
+  agentPlugins: {
+    title: 'Agent Plugins',
+    from: 'Agent Plugins docs',
+    url: 'https://agent-plugins.org/',
+    backs: 'The open format, and what a plugin can hold',
+  },
+  checkpointing: {
+    title: 'Checkpointing',
+    from: CLAUDE_CODE_DOCS,
+    url: 'https://code.claude.com/docs/en/checkpointing',
+    backs: 'When a checkpoint is made, and what going back restores',
+  },
+  contextEngineering: {
+    title: 'Effective context engineering for AI agents',
+    from: 'Anthropic, 2025',
+    url: 'https://www.anthropic.com/research/effective-context-engineering-for-ai-agents',
+    backs: 'Context engineering, and loading things just in time',
+  },
+  contextualRetrieval: {
+    title: 'Introducing Contextual Retrieval',
+    from: 'Anthropic, 2024',
+    url: 'https://www.anthropic.com/research/contextual-retrieval',
+    backs: 'What reranking does, and what it adds',
+  },
+  dynamicWorkflows: {
+    title: 'Orchestrate subagents at scale with dynamic workflows',
+    from: CLAUDE_CODE_DOCS,
+    url: 'https://code.claude.com/docs/en/workflows',
+    backs: 'The script that holds the plan',
+  },
+  effectiveAgents: {
+    title: 'Building effective agents',
+    from: 'Anthropic, 2024',
+    url: 'https://www.anthropic.com/research/building-effective-agents',
+    backs: 'The five workflow patterns and their names',
+  },
+  evals: {
+    title: 'Demystifying evals for AI agents',
+    from: 'Anthropic, 2026',
+    url: 'https://www.anthropic.com/research/demystifying-evals-for-ai-agents',
+    backs: 'What an eval is',
+  },
+  hooks: {
+    title: 'Automate actions with hooks',
+    from: CLAUDE_CODE_DOCS,
+    url: 'https://code.claude.com/docs/en/hooks-guide',
+    backs: 'What hooks are, and why they always run',
+  },
+  mcp: {
+    title: 'What is the Model Context Protocol (MCP)?',
+    from: 'MCP docs',
+    url: 'https://modelcontextprotocol.io/docs/getting-started/intro',
+    backs: 'What MCP connects',
+  },
+  plugins: {
+    title: 'Plugins overview',
+    from: CLAUDE_CODE_DOCS,
+    url: 'https://code.claude.com/docs/en/plugins/overview',
+    backs: 'What a marketplace is',
+  },
+  toolSearch: {
+    title: 'Tool search tool',
+    from: CLAUDE_PLATFORM_DOCS,
+    url: 'https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool',
+    backs: 'Loading a tool only when it is needed',
+  },
+} satisfies Record<string, Source>
+
+export type GlossarySourceId = keyof typeof GLOSSARY_SOURCES
+
 export const PLATE_RECORDS = {
   'plate-i': {
     reviewed: '2026-12-29',
@@ -280,9 +361,10 @@ export const PLATE_RECORDS = {
       },
     ],
   },
+  gazetteer: { reviewed: '2026-12-29', sources: Object.values(GLOSSARY_SOURCES) },
 } satisfies Partial<Record<SectionId, PlateRecord>>
 
-/** A plate with a review on record. */
+/** A plate, or the gazetteer, with a review on record. */
 export type ReviewedId = keyof typeof PLATE_RECORDS
 
 /** "29 Dec 2026" */

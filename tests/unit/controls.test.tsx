@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { ChipGroup, Dial } from '@/components/controls'
+import { ChipGroup, Dial, SearchField } from '@/components/controls'
 
 describe('Dial', () => {
   it('hands back a number, and says its value in words', () => {
@@ -57,5 +57,21 @@ describe('ChipGroup', () => {
     expect(onChange).toHaveBeenCalledWith('high')
     expect(high).toHaveAttribute('data-umami-event', 'cta-plate-control')
     expect(high).toHaveAttribute('data-umami-event-mode', 'high')
+  })
+})
+
+describe('SearchField', () => {
+  it('is a labelled search box that hands back what was typed', () => {
+    const onChange = vi.fn()
+    render(
+      <SearchField label="SEARCH" value="" placeholder="A word" onChange={onChange}>
+        <p>49 TERMS</p>
+      </SearchField>,
+    )
+    // The count beside it must stay out of the name.
+    fireEvent.change(screen.getByRole('searchbox', { name: 'SEARCH' }), {
+      target: { value: 'loop' },
+    })
+    expect(onChange).toHaveBeenCalledWith('loop')
   })
 })

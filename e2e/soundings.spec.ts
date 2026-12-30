@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
 
 /**
- * The plates' controls and "Read the sounding" panels, worked the way a reader
- * would: by keyboard, and by touch.
+ * The plates' controls, the gazetteer's search and the "Read the sounding"
+ * panels, worked the way a reader would: by keyboard, and by touch.
  */
 
 /** Open the page at a plate and wait for it to land, which takes focus there. */
@@ -72,6 +72,30 @@ for (const motion of ['no-preference', 'reduce'] as const) {
   })
 }
 
+test('typing in the gazetteer narrows it, and never pages the atlas', async ({ page }) => {
+  const plate = await openAt(page, 'gazetteer')
+  await plate.getByRole('searchbox').focus()
+  // K and the arrows page the atlas anywhere else.
+  await page.keyboard.type('hooks')
+  await page.keyboard.press('ArrowRight')
+  await expect(plate.getByRole('status')).toHaveText('2 OF 49 TERMS')
+  await expect(plate.getByRole('listitem')).toHaveCount(2)
+  await expect(page).toHaveURL(/#\/gazetteer$/)
+})
+
+test('an empty search holds its place, even on a tall screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1600 })
+  // The sheet's entrance would move the field while it is measured.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const plate = await openAt(page, 'gazetteer')
+  const field = plate.getByRole('searchbox')
+  const top = (await field.boundingBox())?.y
+  await field.fill('zeppelin')
+  await expect(plate.getByRole('button', { name: 'Clear the search' })).toBeVisible()
+  expect((await field.boundingBox())?.y).toBe(top)
+  await expect(page).toHaveURL(/#\/gazetteer$/)
+})
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
@@ -88,5 +112,16 @@ test.describe('on a phone', () => {
     const plate = await openAt(page, 'plate-v')
     await plate.getByText('41 pass, 0 fail.').tap()
     await expect(plate.locator('[aria-current="step"]')).toHaveAttribute('data-station', 'checks')
+  })
+
+  test('a tap picks one group of the gazetteer, and a search can leave it', async ({ page }) => {
+    const plate = await openAt(page, 'gazetteer')
+    await plate.getByRole('radiogroup').getByText('AGENTS').tap()
+    await expect(plate.getByRole('status')).toHaveText('12 OF 49 TERMS')
+
+    await plate.getByRole('searchbox').fill('mcp')
+    await plate.getByRole('button', { name: 'Search all the terms' }).tap()
+    await expect(plate.getByRole('radio', { name: 'ALL' })).toBeChecked()
+    await expect(plate.getByRole('link', { name: /^MCP/ })).toBeVisible()
   })
 })
