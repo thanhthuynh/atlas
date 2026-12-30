@@ -550,13 +550,13 @@ export const PLATE_RECORDS = {
       {
         title: 'Revamp phase 1: phone layout, truthful drawings, real sampling',
         from: 'pull request 25 on this site',
-        url: 'https://github.com/thanhthuynh/llm-visualization/pull/25',
+        url: 'https://github.com/thanhthuynh/atlas/pull/25',
         backs: 'The repair, its test, its times, and what it left undone',
       },
       {
         title: 'feat: revamp phase 2 — responsive foundation',
         from: 'pull request 26 on this site',
-        url: 'https://github.com/thanhthuynh/llm-visualization/pull/26',
+        url: 'https://github.com/thanhthuynh/atlas/pull/26',
         backs: 'The rebuild that came 41 minutes later',
       },
       {

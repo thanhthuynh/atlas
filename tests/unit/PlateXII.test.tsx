@@ -117,7 +117,7 @@ describe('PlateXII — The Ship’s Log', () => {
     pick('APPROVE')
     expect(within(page()).getByRole('link', { name: 'Pull request 25' })).toHaveAttribute(
       'href',
-      'https://github.com/thanhthuynh/llm-visualization/pull/25',
+      'https://github.com/thanhthuynh/atlas/pull/25',
     )
   })
 
