@@ -6,6 +6,37 @@ PR numbers are canonical.
 
 ---
 
+## [2026-12-30] — Revamp phase 5, part 4: every plate answers the reader
+
+- **Added** to Plate II: pick one of four moments in a session and read what the model has in front of it then. The chart of when each layer loads points to the same moment.
+- **Added** to Plate III: a slider that fetches from one to five of the nearest documents, and says what each one is worth. One misses the answer, and the fourth can mislead. On the second route, the reader can go back to any step of the search and see what it had brought in by then. Both routes now answer the same question.
+- **Added** to Plate VI: a switch that has the lead do the reading in place of its three scouts. Its window goes from 2% full to 58%, and the light walks the trails one after another.
+- **Changed** two things the plates each had a copy of are now shared: `Gist`, the sentence beside a control, and `stationLook`, how a station looks when it is lit.
+- **Fixed** a slider's focus ring no longer runs through its label on a phone.
+- **Tests** the three controls are worked by keyboard, by touch and with reduced motion, and the layout and axe checks look at every drawing they lead to.
+
+## [2026-12-30] — Revamp phase 5, part 3: lines that draw themselves
+
+- **Fixed** the routes on every plate now draw themselves as the plate arrives, the way they were designed to, dotted ones in dots. Until now each one stayed hidden and appeared all at once.
+- **Fixed** the loops that keep routes flowing now rest while their plate is off the screen. Until now a page read to the end kept every one of them running.
+- **Changed** Motion moves from 12 to 15, and to its small version, `motion/mini`. Every first visit downloads 18 KB less.
+- **Changed** an entrance now leaves no inline styles behind, so a line or circle that changes later isn't held to its old look.
+- **Tests** every line of a plate is held at two moments as it draws itself, the loops stop and start with their plate, and with reduced motion nothing on the page moves.
+
+## [2026-12-30] — Revamp phase 5, part 2: the toolchain
+
+- **Changed** the build moves to Vite 8, the unit tests to Vitest 5, the linter to ESLint 10 and the type checker to TypeScript 7. Node 20 stopped getting fixes this spring, so the project now builds on Node 24. Every section renders the same as before at four widths.
+- **Changed** two lint plugins that never moved to ESLint 10 give way to maintained ones: `eslint-plugin-jsx-a11y-x`, with the same 31 accessibility rules, and `@eslint-react`. `npm run lint` now fails on a warning, and `npm run typecheck` covers the browser tests too.
+- **Fixed** nine security advisories, two of them critical, all in development tools. `npm audit` is clean.
+
+## [2026-12-30] — Revamp phase 5, part 1: the home chart
+
+- **Changed** Home is redrawn as one chart of all three volumes. Each volume is a stretch of coast and each plate a port on it, and a dotted voyage joins them in reading order. Below 960px it becomes three strips of the same coast, side by side on a tablet and one after another on a phone.
+- **Added** three suggested routes, five plates each: New to AI, Building agents and Working with Claude Code. Picking one lights its legs and numbers its stops on the chart, marks them on the station rail, and puts a link to the next stop under each plate on it. Between them the routes call at every plate.
+- **Changed** the sharing image and the page's description now cover all three volumes.
+- **Tests** every route keeps off the land and clear of the ports it doesn't call at, every name stays on land at five widths, and a route can be picked by keyboard and followed from its first stop back to the chart, on a desktop and on a phone.
+- **Fixed** four browser tests that counted running animations now read what is set to move, so a slow machine can't fail them.
+
 ## [2026-12-30] — Revamp phase 4, part 5: The Ship's Log
 
 - **Added** Plate XII, *The Ship's Log*, which closes Volume III. It follows one real change to this site, the phone repair in PR #25, through seven stops: brief, plan, build, test, review, approve and release. The stops run down three lanes, by who had a hand in each: a person, an agent, or plain code. Two phones drawn to scale show the branch and the live site at the picked stop, and a page of the log says what the agent knew there, what it could use, what a person decided and why the stop exists.

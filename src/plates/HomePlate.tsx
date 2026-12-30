@@ -1,279 +1,281 @@
-import { Fragment } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
+import { useCourse } from '@/app/AtlasCourse'
+import { ChipGroup } from '@/components/controls'
 import { PlateSheet } from '@/components/PlateSheet'
 import { RouteLink } from '@/components/RouteLink'
-import { EXTENT, type SectionId } from '@/plates/plates.config'
+import { Swap } from '@/components/Swap'
+import { COURSES } from '@/plates/courses'
+import {
+  CHART,
+  COAST_POLYGONS,
+  PORTS,
+  STRIP_POLYGON,
+  VOYAGE,
+  legPath,
+  type Port,
+} from '@/plates/homeChart'
+import { EXTENT, plateNumeral } from '@/plates/plates.config'
 
 /**
- * Home hero — "An atlas of language models" over the clickable route map. The
- * map's coordinates (station %-positions, SVG polyline points) are constants
- * transcribed from the design reference (the design handoff (kept in
- * maintainer notes), `#home`). On a phone the map unrolls into one coastal
- * route down the page.
+ * Home: a chart of the whole atlas. Each volume is a stretch of coast and each
+ * plate a port on it, joined in reading order by a dotted voyage. A reader can
+ * pick a suggested route, which lights its legs and numbers its stops.
+ *
+ * The chart scales as one piece, with its names pinned in percentages so they
+ * keep their size. Below the `chart` width it becomes three strips of coast,
+ * side by side on a tablet and one after another on a phone.
  */
 
-/** Where a station's label hangs off its marker, clear of the route lines. */
-const LABEL_AT = {
-  'right-above': '@2xl:bottom-[8px] @2xl:left-[34px]',
-  'right-below': '@2xl:top-[8px] @2xl:left-[34px]',
-  right: '@2xl:top-1/2 @2xl:left-[34px] @2xl:-translate-y-1/2',
-  left: '@2xl:top-1/2 @2xl:right-[34px] @2xl:-translate-y-1/2 @2xl:text-right',
-  below: '@2xl:top-[32px] @2xl:left-1/2 @2xl:-translate-x-1/2 @2xl:text-center',
+/** Where a port's name sits: inland, so no route ever runs through it. */
+const INLAND = {
+  west: '@chart:top-1/2 @chart:right-[34px] @chart:-translate-y-1/2 @chart:text-right',
+  east: '@chart:top-1/2 @chart:left-[34px] @chart:-translate-y-1/2',
+  north: '@chart:bottom-[33px] @chart:left-1/2 @chart:-translate-x-1/2 @chart:text-center',
 } as const
 
 interface Station {
-  to: SectionId
-  plate: string
+  to: Port
   title: string
-  /** The Pipeline and Agents titles render gold in the reference. */
-  goldTitle?: boolean
+  inland: keyof typeof INLAND
 }
 
-interface MapStation extends Station {
-  /** ring = plate station · gateway = rotated square (Plate IV) · bullseye = three rings (Plate V) */
-  marker: 'ring' | 'gateway' | 'bullseye'
-  left: string
-  top: string
-  labelAt: keyof typeof LABEL_AT
-}
-
-interface MapVolume {
+interface Volume {
   name: string
-  volume: string
-  /** Caption position on the wide map. */
-  captionAt: string
-  stations: ReadonlyArray<MapStation>
+  numeral: string
+  /** Where the name stands on the wide chart. */
+  nameAt: string
+  stations: ReadonlyArray<Station>
 }
 
-const MAP_VOLUMES: ReadonlyArray<MapVolume> = [
+const VOLUMES: ReadonlyArray<Volume> = [
   {
-    name: 'FOUNDATIONS',
-    volume: 'VOLUME\u00A0I',
-    captionAt: '@2xl:left-[22px]',
+    name: 'Foundations',
+    numeral: 'I',
+    nameAt: '@chart:left-[22px]',
     stations: [
-      {
-        to: 'plate-i',
-        plate: 'PLATE I',
-        title: 'Context Window',
-        marker: 'ring',
-        left: '10.110%',
-        top: '23.333%',
-        labelAt: 'right-above',
-      },
-      {
-        to: 'plate-ii',
-        plate: 'PLATE II',
-        title: 'System Prompt',
-        marker: 'ring',
-        left: '10.110%',
-        top: '83.333%',
-        labelAt: 'right-below',
-      },
-      {
-        to: 'plate-iii',
-        plate: 'PLATE III',
-        title: 'Retrieval · RAG',
-        marker: 'ring',
-        left: '27.574%',
-        top: '53.333%',
-        labelAt: 'left',
-      },
-      {
-        to: 'plate-iv',
-        plate: 'PLATE IV',
-        title: 'The Pipeline',
-        goldTitle: true,
-        marker: 'gateway',
-        left: '45.496%',
-        top: '53.333%',
-        labelAt: 'below',
-      },
+      { to: 'plate-i', title: 'Context Window', inland: 'west' },
+      { to: 'plate-ii', title: 'System Prompt', inland: 'west' },
+      { to: 'plate-iii', title: 'Retrieval · RAG', inland: 'west' },
+      { to: 'plate-iv', title: 'The Pipeline', inland: 'west' },
     ],
   },
   {
-    name: 'AGENTS',
-    volume: 'VOLUME\u00A0II',
-    captionAt: '@2xl:left-[58%]',
+    name: 'Agents',
+    numeral: 'II',
+    nameAt: '@chart:left-[50.4%] @chart:-translate-x-1/2 @chart:text-center',
     stations: [
-      {
-        to: 'plate-v',
-        plate: 'PLATE V',
-        title: 'Agents',
-        goldTitle: true,
-        marker: 'bullseye',
-        left: '68.474%',
-        top: '27.500%',
-        labelAt: 'right-above',
-      },
-      {
-        to: 'plate-vi',
-        plate: 'PLATE VI',
-        title: 'Subagents',
-        marker: 'ring',
-        left: '90.993%',
-        top: '47.500%',
-        labelAt: 'below',
-      },
-      {
-        to: 'plate-vii',
-        plate: 'PLATE VII',
-        title: 'Loops',
-        marker: 'ring',
-        left: '76.746%',
-        top: '83.333%',
-        labelAt: 'right',
-      },
+      { to: 'plate-v', title: 'Agents', inland: 'east' },
+      { to: 'plate-vi', title: 'Subagents', inland: 'north' },
+      { to: 'plate-vii', title: 'Loops', inland: 'west' },
+    ],
+  },
+  {
+    name: 'Workflows',
+    numeral: 'III',
+    nameAt: '@chart:right-[22px] @chart:text-right',
+    stations: [
+      { to: 'plate-viii', title: 'Workflow Patterns', inland: 'east' },
+      { to: 'plate-ix', title: 'Protocols', inland: 'east' },
+      { to: 'plate-x', title: 'Skills and Plugins', inland: 'east' },
+      { to: 'plate-xi', title: 'Orchestration', inland: 'east' },
+      { to: 'plate-xii', title: 'Shipping a Change', inland: 'east' },
     ],
   },
 ]
+
+/** How far offshore each waterline runs, and how strong it is. */
+const WATERLINES = [
+  [46, 0.1],
+  [34, 0.16],
+  [23, 0.24],
+  [14, 0.34],
+  [6, 0.5],
+] as const
 
 /**
- * Volume III sits on a band under the map: its stations are laid out by CSS, so
- * plates can join as they are drawn.
+ * Land, sea, and the waterlines between: the coast echoed offshore in fainter
+ * and fainter lines, the way engravers marked water. Each is the coast drawn
+ * twice, the second time in the color of the sea and a little thinner.
  */
-const WORKFLOWS: ReadonlyArray<Station> = [
-  { to: 'plate-viii', plate: 'PLATE VIII', title: 'Workflow Patterns' },
-  { to: 'plate-ix', plate: 'PLATE IX', title: 'Protocols' },
-  { to: 'plate-x', plate: 'PLATE X', title: 'Skills and Plugins' },
-  { to: 'plate-xi', plate: 'PLATE XI', title: 'Orchestration' },
-  { to: 'plate-xii', plate: 'PLATE XII', title: 'Shipping a Change' },
-]
-
-const STATION_LINK = 'flex items-center gap-[16px] py-[7px]'
-
-/** Station marker glyph in a 26px box, so every kind centers on its coordinate. */
-function StationMarker({ kind }: { kind: MapStation['marker'] }) {
-  const bullseye = kind === 'bullseye'
+function Coast({ lands }: { lands: ReadonlyArray<string> }) {
+  const id = useId()
+  const coast = `#${id}`
   return (
-    <span
+    <>
+      <defs>
+        <g id={id} strokeLinejoin="round">
+          {lands.map((land) => (
+            <polygon key={land} points={land} />
+          ))}
+        </g>
+      </defs>
+      {WATERLINES.map(([offshore, strength]) => (
+        <g key={offshore} fill="none">
+          <use
+            href={coast}
+            strokeWidth={2 * offshore + 1.8}
+            className="stroke-blue"
+            opacity={strength}
+          />
+          <use href={coast} strokeWidth={2 * offshore} className="stroke-page" />
+        </g>
+      ))}
+      <use href={coast} strokeWidth="1.2" className="fill-card stroke-ink-dim" />
+    </>
+  )
+}
+
+/** A compass star with `points` rays, centered on 0,0. */
+function star(points: number, outer: number, inner: number, turn = 0): string {
+  return Array.from({ length: points * 2 }, (_, i) => {
+    const reach = i % 2 === 0 ? outer : inner
+    const angle = turn + (i * Math.PI) / points - Math.PI / 2
+    return `${(Math.cos(angle) * reach).toFixed(1)},${(Math.sin(angle) * reach).toFixed(1)}`
+  }).join(' ')
+}
+
+/** Rhumb lines run from the compass rose to every edge of the chart. */
+const BEARINGS = Array.from({ length: 16 }, (_, i) => {
+  const angle = (i * Math.PI) / 16
+  const [x, y] = [Math.cos(angle) * CHART.width, Math.sin(angle) * CHART.width]
+  return `${-x.toFixed(1)},${-y.toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)}`
+})
+
+const ROSE = 'translate(452 462)'
+
+/** The wide chart: sea, rhumb lines, land, the voyage, and the picked route over it. */
+function Chart({ stops }: { stops: ReadonlyArray<Port> }) {
+  return (
+    <svg
       aria-hidden="true"
-      className="flex h-[26px] w-[26px] flex-none items-center justify-center"
+      viewBox={`0 0 ${CHART.width} ${CHART.height}`}
+      className="absolute inset-0 -z-10 hidden h-full w-full bg-page @chart:block"
     >
-      {kind === 'gateway' ? (
-        <span className="h-[16px] w-[16px] rotate-45 border-2 border-gold bg-sheet" />
+      <g transform={ROSE} className="stroke-ink-nav" strokeOpacity="0.12">
+        {BEARINGS.map((line) => (
+          <polygon key={line} points={line} />
+        ))}
+      </g>
+      <Coast lands={COAST_POLYGONS} />
+      <g transform={ROSE}>
+        <circle r="30" className="fill-page stroke-ink-dim" />
+        <polygon points={star(4, 24, 6, Math.PI / 4)} className="fill-ink-dim" opacity="0.7" />
+        <polygon points={star(4, 38, 7)} className="fill-ink-nav" />
+        <polygon points="0,-38 5,-5 0,0 -5,-5" className="fill-gold" />
+      </g>
+      <path
+        d={VOYAGE}
+        fill="none"
+        strokeWidth="1.6"
+        strokeDasharray="2 7"
+        className="stroke-gold"
+        opacity={stops.length > 0 ? 0.4 : 0.9}
+      />
+      {stops.slice(1).map((stop, i) => (
+        <path
+          key={`${i}-${stops[i]}-${stop}`}
+          d={legPath(stops[i], stop)}
+          pathLength={1}
+          fill="none"
+          strokeWidth="2.6"
+          className="trail-leg stroke-gold"
+          style={{ '--leg': i } as CSSProperties}
+        />
+      ))}
+    </svg>
+  )
+}
+
+/** One volume's coast in the narrow layouts. Each starts further along it, so no two look the same. */
+function CoastStrip({ index }: { index: number }) {
+  return (
+    <svg aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full bg-page @chart:hidden">
+      <g transform={`translate(0 ${-250 * index})`}>
+        <Coast lands={[STRIP_POLYGON]} />
+      </g>
+    </svg>
+  )
+}
+
+/** A ring in a 26px box, so it centers on its coordinate. On the picked route it carries the stop's number. */
+function PortMarker({ stop, passed }: { stop: number; passed: boolean }) {
+  return (
+    <span className="flex h-[26px] w-[26px] flex-none items-center justify-center">
+      {stop > 0 ? (
+        <span className="flex h-[24px] w-[24px] items-center justify-center rounded-full bg-gold font-mono text-label font-medium text-sheet">
+          {stop}
+        </span>
       ) : (
         <span
-          className={`flex items-center justify-center rounded-full border ${
-            bullseye ? 'h-[26px] w-[26px] border-gold/40' : 'h-[24px] w-[24px] border-gold/32'
-          }`}
-        >
-          <span
-            className={`flex items-center justify-center rounded-full border-2 border-gold bg-sheet ${
-              bullseye ? 'h-[14px] w-[14px]' : 'h-[12px] w-[12px]'
-            }`}
-          >
-            {bullseye && <span className="h-[5px] w-[5px] rounded-full bg-gold" />}
-          </span>
-        </span>
+          className={`h-[14px] w-[14px] rounded-full border-2 bg-sheet ${passed ? 'border-ink-dim' : 'border-gold'}`}
+        />
       )}
     </span>
   )
 }
 
-function StationLabel({ station, className = '' }: { station: Station; className?: string }) {
+const percent = (part: number, whole: number) => `${((part / whole) * 100).toFixed(3)}%`
+
+function StationLink({
+  station: { to, title, inland },
+  stops,
+}: {
+  station: Station
+  stops: ReadonlyArray<Port>
+}) {
+  const stop = stops.indexOf(to) + 1
+  const passed = stops.length > 0 && stop === 0
+  const [x, y] = PORTS[to]
   return (
-    <span className={className}>
-      <span className="block font-mono text-label font-medium tracking-[.12em] text-gold">
-        {station.plate}
-      </span>{' '}
-      <span
-        className={`block font-display text-[20px] leading-[1.3] font-medium @2xl:text-[18px] @3xl:text-[20px] ${
-          station.goldTitle ? 'text-gold' : 'text-ink-bright'
-        }`}
-      >
-        {station.title}
+    <RouteLink
+      to={to}
+      className="flex items-center gap-[16px] py-[7px] whitespace-nowrap @2xl:gap-[12px] @chart:absolute @chart:h-[26px] @chart:w-[26px] @chart:-translate-1/2 @chart:py-0"
+      // Ignored while the stations are a list.
+      style={{ left: percent(x, CHART.width), top: percent(y, CHART.height) }}
+    >
+      <PortMarker stop={stop} passed={passed} />{' '}
+      <span className={`@chart:absolute @chart:w-max ${INLAND[inland]}`}>
+        <span
+          className={`block font-mono text-label font-medium tracking-[.12em] ${passed ? 'text-ink-muted' : 'text-gold'}`}
+        >
+          PLATE {plateNumeral(to)}
+        </span>{' '}
+        <span
+          className={`block font-display text-[20px] leading-[1.3] font-medium @2xl:text-[18px] @3xl:text-[20px] ${passed ? 'text-ink-muted' : 'text-ink-bright'}`}
+        >
+          {title}
+        </span>
       </span>
+    </RouteLink>
+  )
+}
+
+/** What a mark on the chart stands for. */
+function LegendEntry({ mark, children }: { mark: string; children: ReactNode }) {
+  return (
+    <span className="flex items-center gap-[8px]">
+      <span aria-hidden="true" className={`border-gold ${mark}`} />
+      {children}
     </span>
   )
 }
 
-interface VolumeCaptionProps {
-  name: string
-  volume: string
-  className: string
-}
+/** The reader's first choice: the whole atlas in order. */
+const WHOLE_ATLAS = {
+  id: 'all',
+  label: 'ALL PLATES',
+  note: 'Every plate builds on the ones before it, so you can read straight down. Or pick a route: five plates that belong together.',
+  stops: ['plate-i'],
+} as const
 
-function VolumeCaption({ name, volume, className }: VolumeCaptionProps) {
-  return (
-    <div
-      className={`flex gap-[14px] pb-[6px] pl-[42px] font-mono text-label font-medium ${className}`}
-    >
-      <span className="tracking-[.14em] text-gold">{name}</span>
-      <span className="tracking-[.1em] text-ink-muted">{volume}</span>
-    </div>
-  )
-}
-
-/** The SVG route network: 1088×600 canvas, dashed gold passages + meridian. */
-function RouteNetwork() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 1088 600"
-      className="absolute inset-0 -z-10 hidden h-full w-full @2xl:block"
-    >
-      <line
-        x1="600"
-        y1="44"
-        x2="600"
-        y2="560"
-        stroke="#5d738f"
-        strokeWidth="1"
-        strokeDasharray="1 9"
-        opacity="0.45"
-      />
-      <polyline
-        points="110,140 495,320"
-        fill="none"
-        stroke="#d8a657"
-        strokeWidth="1.4"
-        strokeDasharray="2 8"
-        opacity="0.55"
-      />
-      <polyline
-        points="110,500 495,320"
-        fill="none"
-        stroke="#d8a657"
-        strokeWidth="1.4"
-        strokeDasharray="2 8"
-        opacity="0.55"
-      />
-      <polyline
-        points="300,320 495,320"
-        fill="none"
-        stroke="#d8a657"
-        strokeWidth="1.4"
-        strokeDasharray="2 8"
-        opacity="0.55"
-      />
-      <polyline
-        points="495,320 745,165"
-        fill="none"
-        stroke="#d8a657"
-        strokeWidth="1.8"
-        strokeDasharray="1 6"
-        opacity="0.95"
-      />
-      <polyline
-        points="745,165 990,285"
-        fill="none"
-        stroke="#d8a657"
-        strokeWidth="1.4"
-        strokeDasharray="2 8"
-        opacity="0.55"
-      />
-      <polyline
-        points="745,165 835,500"
-        fill="none"
-        stroke="#d8a657"
-        strokeWidth="1.4"
-        strokeDasharray="2 8"
-        opacity="0.55"
-      />
-    </svg>
-  )
-}
+const CHOICES = [WHOLE_ATLAS, ...COURSES]
 
 export function HomePlate() {
+  const { course, setCourse } = useCourse()
+  const picked = course ? COURSES.indexOf(course) + 1 : 0
+  const [start] = CHOICES[picked].stops
+  const stops = course?.stops ?? []
+
   return (
     <PlateSheet label="Home" variant="hero">
       <div>
@@ -291,70 +293,69 @@ export function HomePlate() {
           </div>
         </div>
         <p className="mt-[14px] max-w-[700px] font-body text-base leading-[1.6] text-ink-body @5xl:text-[17px]">
-          From the boundaries of a context window to the autonomous loops of an agent — the whole
-          territory of a modern LLM, charted as one map.
+          From the boundaries of a context window to agents that ship real work: the whole territory
+          of a modern LLM, charted as one map.
         </p>
       </div>
 
-      <div className="relative isolate rounded-[3px] border border-ink-nav/22 bg-linear-to-b from-panel/50 to-sheet/15 px-[18px] py-[20px] @2xl:p-0">
-        <div
-          aria-hidden="true"
-          className="absolute top-[70px] bottom-[52px] left-[30px] -z-10 border-l border-dashed border-gold/55 @2xl:hidden"
-        />
-        <div className="@2xl:relative @2xl:aspect-[1088/600]">
-          <RouteNetwork />
-          <div
-            aria-hidden="true"
-            className="absolute top-[14px] right-[16px] hidden font-mono text-label text-ink-faint @2xl:block"
-          >
-            N↑
-          </div>
-          {MAP_VOLUMES.map(({ name, volume, captionAt, stations }, index) => (
-            <Fragment key={name}>
-              <VolumeCaption
-                name={name}
-                volume={volume}
-                className={`@2xl:absolute @2xl:top-[12px] @2xl:p-0 ${captionAt} ${index > 0 ? 'pt-[18px]' : ''}`}
-              />
-              {stations.map((station) => (
-                <RouteLink
-                  key={station.to}
-                  to={station.to}
-                  className={`${STATION_LINK} @2xl:absolute @2xl:h-[26px] @2xl:w-[26px] @2xl:-translate-1/2 @2xl:py-0`}
-                  // %-positions are transcribed constants from the reference;
-                  // ignored while the stations are a list on a phone.
-                  style={{ left: station.left, top: station.top }}
-                >
-                  <StationMarker kind={station.marker} />
-                  <StationLabel
-                    station={station}
-                    className={`@2xl:absolute @2xl:w-max ${LABEL_AT[station.labelAt]}`}
-                  />
-                </RouteLink>
-              ))}
-            </Fragment>
-          ))}
-        </div>
-        <div className="@2xl:grid @2xl:grid-cols-[repeat(2,max-content)] @2xl:gap-x-[52px] @2xl:border-t @2xl:border-ink-nav/22 @2xl:px-[22px] @2xl:py-[12px] @5xl:grid-cols-[repeat(3,max-content)]">
-          <VolumeCaption
-            name="WORKFLOWS"
-            volume={'VOLUME\u00A0III'}
-            className="pt-[18px] @2xl:col-span-full @2xl:p-0"
+      <div className="overflow-hidden rounded-[3px] border border-ink-nav/22">
+        <div className="flex flex-col gap-[14px] border-b border-ink-nav/22 px-[18px] py-[16px] @2xl:px-[22px]">
+          <ChipGroup
+            label="SUGGESTED ROUTES"
+            options={CHOICES.map(({ id, label }) => ({ value: id, label }))}
+            value={course?.id ?? WHOLE_ATLAS.id}
+            onChange={(id) => setCourse(COURSES.find((option) => option.id === id))}
+            event="cta-plate-control"
           />
-          {WORKFLOWS.map((station) => (
-            <RouteLink key={station.to} to={station.to} className={STATION_LINK}>
-              <StationMarker kind="ring" />
-              <StationLabel station={station} />
+          <div className="flex flex-col gap-[12px] @2xl:flex-row @2xl:items-center @2xl:justify-between @2xl:gap-[32px]">
+            <p className="max-w-[68ch] font-body text-note text-ink-body">
+              <Swap items={CHOICES.map(({ note }) => note)} picked={picked} />
+            </p>
+            <RouteLink
+              to={start}
+              className="flex h-[40px] flex-none items-center justify-center rounded-[2px] border border-gold font-body text-note font-semibold text-gold @2xl:w-[170px]"
+            >
+              Start at Plate {plateNumeral(start)}
             </RouteLink>
+          </div>
+        </div>
+
+        <div className="relative isolate bg-card @2xl:grid @2xl:grid-cols-[repeat(3,auto)] @chart:block @chart:aspect-[1088/540]">
+          <Chart stops={stops} />
+          {VOLUMES.map(({ name, numeral, nameAt, stations }, index) => (
+            <div
+              key={name}
+              className="relative isolate border-ink-nav/22 px-[18px] pt-[18px] pb-[14px] not-first:border-t @2xl:pr-[8px] @2xl:pl-[14px] @3xl:pl-[18px] @2xl:not-first:border-t-0 @2xl:not-first:border-l @chart:contents"
+            >
+              <CoastStrip index={index} />
+              <div
+                className={`pb-[8px] pl-[42px] @2xl:pl-[38px] @chart:absolute @chart:top-[16px] @chart:p-0 ${nameAt}`}
+              >
+                <div className="font-display text-[24px] leading-[1.2] text-ink-soft italic">
+                  {name}
+                </div>
+                <div className="font-mono text-label font-medium tracking-[.14em] text-ink-muted">
+                  VOLUME&nbsp;{numeral}
+                </div>
+              </div>
+              <div className="relative @chart:contents">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-y-[28px] left-[12px] -z-10 border-l-2 border-dotted border-gold/80 @chart:hidden"
+                />
+                {stations.map((station) => (
+                  <StationLink key={station.to} station={station} stops={stops} />
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </div>
 
       <div className="flex flex-wrap gap-x-[20px] gap-y-[4px] font-mono text-label tracking-[.06em] text-ink-faint @3xl:justify-between">
-        <span>◦ PLATE STATION</span>
-        <span>◇ GATEWAY</span>
-        <span>— — ROUTE</span>
-        <span>▸ FOUNDATIONS LEAD TO AGENTS</span>
+        <LegendEntry mark="h-[10px] w-[10px] rounded-full border-2">PLATE</LegendEntry>
+        <LegendEntry mark="w-[26px] border-t-2 border-dotted">THE ATLAS IN ORDER</LegendEntry>
+        <LegendEntry mark="h-[14px] w-[14px] rounded-full bg-gold">STOP ON YOUR ROUTE</LegendEntry>
         <span>SOUNDINGS IN TOKENS</span>
       </div>
     </PlateSheet>

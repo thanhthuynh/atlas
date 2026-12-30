@@ -1,6 +1,6 @@
 <h1 align="center">The Atlas — an atlas of language models</h1>
 
-<p align="center"><em>From the boundaries of a context window to the autonomous loops of an agent —<br>the whole territory of a modern LLM, charted as one map.</em></p>
+<p align="center"><em>From the boundaries of a context window to agents that ship real work:<br>the whole territory of a modern LLM, charted as one map.</em></p>
 
 <p align="center">
   <a href="https://llm-visualization.pages.dev"><strong>Explore the live site →</strong></a>
@@ -9,12 +9,12 @@
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-d8a657">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-5b8fb0">
-  <img alt="TypeScript 5.7 strict" src="https://img.shields.io/badge/TypeScript-5.7%20strict-5b8fb0">
+  <img alt="TypeScript 7 strict" src="https://img.shields.io/badge/TypeScript-7%20strict-5b8fb0">
   <img alt="Tailwind v4" src="https://img.shields.io/badge/Tailwind-v4-5b8fb0">
   <img alt="Tested with Playwright and axe" src="https://img.shields.io/badge/tested-Playwright%20%2B%20axe-d8a657">
 </p>
 
-[![The Atlas home chart — a clickable route map of the numbered plates, volume by volume, drawn as a nautical survey](docs/screens/home.png)](https://llm-visualization.pages.dev)
+[![The Atlas home chart — three stretches of coast, one for each volume, with the twelve plates as ports and a suggested route lit in gold](docs/screens/home.png)](https://llm-visualization.pages.dev)
 
 **The Atlas** is a single-page, nautical-chart-themed explainer of LLM internals. It treats a language model as territory to be surveyed: every concept is a numbered chart plate, every process a route, every budget a sounding taken in tokens. One continuously scrolling page that restacks from desktop to phone, with a station rail (a menu on small screens), hash deep-links (`#/plate-iv`), keyboard paging (`←`/`k`, `→`/`j`), and per-plate entrance animations that fully stand down under `prefers-reduced-motion`. Dark only — dark is the design.
 
@@ -32,14 +32,14 @@ The math is real too: Plate IV·Detail runs an exact softmax with temperature sc
 
 | Plate | Title | Subject |
 |---|---|---|
-| — | **Home** | Clickable route map of the whole territory |
+| — | **Home** | A chart of the whole territory, with three suggested routes to pick from: New to AI, Building agents, Working with Claude Code |
 | I | *The Boundaries of Memory* | The context window — a million tokens and 200K on one scale, filled turn by turn until they compact |
-| II | *Standing Orders* | Layers of instruction — system prompt, project file, memory, skills, your message, and when each loads |
-| III | *Bearings from Afar* | Retrieval — search by meaning, or search as you go, and which fits |
+| II | *Standing Orders* | Layers of instruction — what the model reads at four moments of a session, and when each layer loads |
+| III | *Bearings from Afar* | Retrieval — search by meaning, with a dial for how many documents to fetch, or search as you go, step by step, and which fits |
 | IV | *The Inference Passage* | Prompt → tokenize → embed → attend → predict → sample → output, one lap per token, and what an effort setting adds |
 | IV·D | *The Passage, Sounded* | One prompt through all seven stations, with live temperature / top-p / decode controls |
 | V | *The Self-Directed Survey* | Agents — the model picks each step, the harness around it does the rest, one run step by step |
-| VI | *The Scouting Party* | Subagents — what each reads and returns, what that costs, and who holds the plan |
+| VI | *The Scouting Party* | Subagents — three scouts, or a lead that reads everything itself, what each way costs, and who holds the plan |
 | VII | *The Circuit* | Long-running loops — five sessions, each starting from the notes the last one left |
 | VIII | *The Five Crossings* | Workflow patterns — one job crossing by chain, routing, parallel lanes, a lead with workers, or a review loop, and when each one fits |
 | IX | *The Harbor* | Protocols — one tool call out to a server and back over MCP, before and after its July 2026 release, with A2A beside it |
@@ -63,9 +63,15 @@ Move the **temperature** and **top-p** sliders or flip **sampling/greedy** and w
 
 ### Plate VI — the scouting party
 
-A lead agent sends three subagents down separate trails. Their bars show how much each one read against how little it brought back, and below them are the cost, when not to send scouts, and how a team that shares its plan differs.
+A lead agent sends three subagents down separate trails, and their bars show how much each one read against how little it brought back. Have the lead do the reading itself, and its own window fills instead. Below are the cost, when not to send scouts, and how a team that shares its plan differs.
 
-![Plate VI — a lead agent sends dashed gold orders to three subagents and gets blue findings back, above a cost comparison and two drawings of who holds the plan](docs/screens/plate-vi.png)
+![Plate VI — a switch between three scouts and the lead, then a lead agent that sends dashed gold orders to three subagents and gets blue findings back, above a cost comparison and two drawings of who holds the plan](docs/screens/plate-vi.png)
+
+### Plate VIII — the five crossings
+
+One job, putting a harbor guide into French, makes the crossing five ways: a chain, a routed call, parallel lanes, a lead with workers, and a review loop. Pick one and its calls light up in order, with what happens, what to watch for and how Claude Code does it underneath.
+
+![Plate VIII — five workflow patterns to pick from, with the picked one, prompt chaining, drawn as a crossing from an English shore to a French one](docs/screens/plate-viii.png)
 
 ---
 
@@ -73,9 +79,10 @@ A lead agent sends three subagents down separate trails. Their bars show how muc
 
 - **No routing library.** One scrolling document. The active section is the last one whose top passed the viewport midpoint (a rAF-throttled scroll listener), mirrored to `#/{id}` via `replaceState`; deep links land the right plate under the header on a fresh load.
 - **Charts that restack.** Every plate lays out by its own width with container queries, from a 320px phone to a wide desktop. [`RouteDiagram`](src/components/RouteDiagram.tsx) measures the stations wherever they land and draws the routes between them. A Playwright check fails on text below 12px, colliding labels, or a route that misses its station.
+- **A home chart with rules of its own.** [`homeChart.ts`](src/plates/homeChart.ts) grows each coast from a few points and a fixed seed. Tests fail if a route crosses land or a port it doesn't call at, or if a name hangs over the sea.
 - **Sourced and dated.** Every plate ends in a [`Sounding`](src/components/Sounding.tsx) that reads its sources and review date from one data file, so a review can walk the list and see what has gone stale.
 - **Real math over illustrative inputs.** [`src/plates/nextToken.ts`](src/plates/nextToken.ts) implements the decode pipeline exactly — softmax with temperature clamped to ≥ 0.05, descending sort, `cum < top-p` nucleus rule, greedy ⇒ rank 1 — with unit tests proving the distribution.
-- **A fixed motion grammar.** Each plate enters once — sheet rises, routes dash-draw, stations pop — then gold routes flow and hollow halos pulse quietly. Entrances run on the `motion` library, ambient loops on the Web Animations API, and *all of it* is skipped under `prefers-reduced-motion` with content fully visible.
+- **A fixed motion grammar.** Each plate enters once — sheet rises, routes dash-draw, stations pop — then gold routes flow and hollow halos pulse quietly, for as long as the plate is on screen. Entrances run on the `motion` library, ambient loops on the Web Animations API, and *all of it* is skipped under `prefers-reduced-motion` with content fully visible.
 - **Self-hosted typography.** Fraunces, Hanken Grotesk, and Spline Sans Mono ship as latin variable woff2 from [`public/fonts/`](public/fonts) — no third-party font requests.
 - **Accessibility as a release gate.** Every section is a uniquely labelled landmark; every control on a plate is a native slider, radio button or checkbox, which keyboard paging leaves alone. axe runs twice — per plate in jsdom (`vitest-axe`) and across every live section in Chromium at phone and desktop widths, colour contrast included (`@axe-core/playwright`).
 - **Cookieless analytics with a hard ceiling.** Umami, capped at ≤ 15 named events (currently 7); click events are declarative `data-umami-event` attributes, and the site's own `track()` wrapper no-ops when the script hasn't loaded.
@@ -83,7 +90,7 @@ A lead agent sends three subagents down separate trails. Their bars show how muc
 ## Develop
 
 ```bash
-nvm use            # Node 20
+nvm use            # Node 24
 npm install
 npm run dev        # localhost:5173
 ```

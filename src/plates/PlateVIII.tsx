@@ -57,11 +57,10 @@ function straightAcross(columns: Columns): ReadonlyArray<Route> {
     .slice(1)
     .flatMap((stage, beat) =>
       stages[beat].flatMap((from) =>
-        stage.map(
-          (to): Route =>
-            from.state === 'idle' || to.state === 'idle'
-              ? { from: from.id, to: to.id, kind: 'idle' }
-              : { from: from.id, to: to.id, beats: [beat] },
+        stage.map((to): Route =>
+          from.state === 'idle' || to.state === 'idle'
+            ? { from: from.id, to: to.id, kind: 'idle' }
+            : { from: from.id, to: to.id, beats: [beat] },
         ),
       ),
     )

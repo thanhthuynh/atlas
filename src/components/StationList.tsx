@@ -1,12 +1,13 @@
 import { Fragment } from 'react'
+import { useCourse } from '@/app/AtlasCourse'
 import { useAtlasNav } from '@/app/AtlasNav'
 import { RouteLink } from '@/components/RouteLink'
-import { RAIL_GROUP_CAPTIONS, SECTIONS } from '@/plates/plates.config'
+import { RAIL_GROUP_CAPTIONS, SECTIONS, type SectionId } from '@/plates/plates.config'
 
 /**
  * Every station in scroll order, grouped under its volume caption; the active
- * one gets a filled gold marker and gold label. Shared by the station rail and
- * the header menu.
+ * one gets a filled gold marker and gold label, and stops on the route a reader
+ * has picked get a gold ring. Shared by the station rail and the header menu.
  */
 interface StationListProps {
   /** Row padding: the rail packs tight, the menu needs touch-sized targets. */
@@ -16,6 +17,7 @@ interface StationListProps {
 
 export function StationList({ rowClassName, onNavigate }: StationListProps) {
   const { active } = useAtlasNav()
+  const stops: ReadonlyArray<SectionId> = useCourse().course?.stops ?? []
 
   return (
     <>
@@ -44,8 +46,8 @@ export function StationList({ rowClassName, onNavigate }: StationListProps) {
               <span
                 aria-hidden="true"
                 className={`h-[7px] w-[7px] shrink-0 rounded-full border-[1.5px] ${
-                  on ? 'border-gold bg-gold' : 'border-ink-dim bg-transparent'
-                }`}
+                  on || stops.includes(section.id) ? 'border-gold' : 'border-ink-dim'
+                } ${on ? 'bg-gold' : ''}`}
               />
               <span
                 className={`font-mono text-label font-medium tracking-[.08em] whitespace-nowrap ${

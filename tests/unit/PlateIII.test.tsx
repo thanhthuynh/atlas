@@ -1,6 +1,41 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { PlateIII } from '@/plates/PlateIII'
+
+const survey = () => document.querySelector('svg') as SVGSVGElement
+const numbers = (el: Element | null, ...names: string[]) =>
+  names.map((name) => Number(el?.getAttribute(name) ?? NaN))
+
+/** How far a document is drawn from the query. */
+function distance(doc: Element) {
+  const [queryX, queryY] = numbers(survey().querySelector('circle[r="8"]'), 'cx', 'cy')
+  const [x, y] = numbers(doc, 'cx', 'cy')
+  return Math.hypot(x - queryX, y - queryY)
+}
+const isGold = (el: Element) =>
+  el.getAttribute('fill') === 'var(--color-gold)' ||
+  el.getAttribute('stroke') === 'var(--color-gold)'
+
+/** A panel's items that are in the window, and the total under them. */
+function panel(heading: string, rows: string) {
+  const box = screen.getByRole('heading', { name: heading }).parentElement as HTMLElement
+  const items = Array.from(box.querySelectorAll<HTMLElement>(rows)).map((row) => ({
+    name: row.querySelector('.font-display')?.textContent ?? '',
+    tokens: parseInt(row.lastElementChild?.textContent || '0', 10),
+    inside: row.querySelector('.font-display')?.classList.contains('text-ink-bright'),
+  }))
+  const [label, total] = Array.from(box.lastElementChild?.children ?? []).map(
+    (el) => el.textContent ?? '',
+  )
+  return { items, inside: items.filter(({ inside }) => inside), label, total }
+}
+const fetched = () => panel('RETRIEVED → CONTEXT', 'li')
+const looks = () => panel('LOOKS → CONTEXT', 'label')
+const adds = (items: ReadonlyArray<{ tokens: number }>) =>
+  `${items.reduce((sum, { tokens }) => sum + tokens, 0).toLocaleString('en-US')} TOK`
+
+const fetchNearest = (count: number) =>
+  fireEvent.change(screen.getByRole('slider'), { target: { value: `${count}` } })
 
 describe('PlateIII', () => {
   it('renders the title row verbatim', () => {
@@ -17,60 +52,86 @@ describe('PlateIII', () => {
     ).toBeInTheDocument()
   })
 
-  it('draws the vector-space survey with 7 bearing lines and 9 nodes', () => {
-    const { container } = render(<PlateIII />)
-    const svg = container.querySelector('svg')
-    expect(svg).not.toBeNull()
-    expect(svg?.getAttribute('viewBox')).toBe('0 0 640 400')
-    // 3 solid near-doc bearings + 4 dashed far-doc bearings.
-    expect(svg?.querySelectorAll('line')).toHaveLength(7)
-    // Query dot + halo ring + 3 near docs + 4 far docs.
-    expect(svg?.querySelectorAll('circle')).toHaveLength(9)
+  it('surveys seven documents, and draws a bearing to each', () => {
+    render(<PlateIII />)
+    expect(survey().getAttribute('viewBox')).toBe('0 0 640 400')
+    expect(survey().querySelectorAll('line')).toHaveLength(7)
+    // The query, its halo and the ring, then the seven documents.
+    expect(survey().querySelectorAll('circle:not([data-score])')).toHaveLength(3)
+    expect(survey().querySelectorAll('circle[data-score]')).toHaveLength(7)
   })
 
   it('draws every document at a distance true to its similarity', () => {
-    const { container } = render(<PlateIII />)
-    const center = (el: Element | null) => [
-      Number(el?.getAttribute('cx')),
-      Number(el?.getAttribute('cy')),
-    ]
-    const [queryX = NaN, queryY = NaN] = center(container.querySelector('circle:not([data-score])'))
-    const docs = Array.from(container.querySelectorAll('circle[data-score]'))
-    expect(docs).toHaveLength(7)
+    render(<PlateIII />)
     // One scale for all seven: survey units per point of similarity lost.
-    const scales = docs.map((el) => {
-      const [x = NaN, y = NaN] = center(el)
-      return Math.hypot(x - queryX, y - queryY) / (1 - Number(el.getAttribute('data-score')))
-    })
-    scales.forEach((scale) => expect(scale).toBeCloseTo(scales[0] ?? NaN, 6))
+    const scales = Array.from(survey().querySelectorAll('circle[data-score]')).map(
+      (doc) => distance(doc) / (1 - Number(doc.getAttribute('data-score'))),
+    )
+    expect(scales).toHaveLength(7)
+    for (const scale of scales) expect(scale).toBeCloseTo(scales[0], 6)
   })
 
-  it('labels the query, near docs, and far docs verbatim', () => {
+  it('labels the query and every document near it', () => {
     render(<PlateIII />)
-    expect(screen.getByText('QUERY')).toBeInTheDocument()
-    expect(screen.getByText('doc-14 · 0.91')).toBeInTheDocument()
-    expect(screen.getByText('doc-22 · 0.84')).toBeInTheDocument()
-    expect(screen.getByText('doc-07 · 0.87')).toBeInTheDocument()
-    for (const score of ['0.52', '0.47', '0.41', '0.33']) {
-      expect(screen.getByText(score)).toBeInTheDocument()
+    const chart = within(survey().parentElement as HTMLElement)
+    for (const label of [
+      'QUERY',
+      'doc-14 · 0.91',
+      'doc-07 · 0.87',
+      'doc-22 · 0.84',
+      'doc-31 · 0.52',
+      'doc-09 · 0.47',
+      '0.41',
+      '0.33',
+    ]) {
+      expect(chart.getByText(label)).toBeInTheDocument()
     }
     expect(screen.getByText('VECTOR STORE · 12,400 DOCS')).toBeInTheDocument()
   })
 
-  it('lists the retrieved documents with token sizes and the injected total', () => {
+  it('opens with the three nearest fetched', () => {
     render(<PlateIII />)
-    expect(screen.getByText('RETRIEVED → CONTEXT')).toBeInTheDocument()
-    for (const id of ['doc-14', 'doc-07', 'doc-22']) {
-      expect(screen.getByText(id)).toBeInTheDocument()
-    }
-    for (const score of ['0.91', '0.87', '0.84']) {
-      expect(screen.getByText(score)).toBeInTheDocument()
-    }
-    for (const tokens of ['312 TOK', '540 TOK', '352 TOK']) {
-      expect(screen.getByText(tokens)).toBeInTheDocument()
-    }
-    expect(screen.getByText('TOP-3 INJECTED')).toBeInTheDocument()
-    expect(screen.getByText('1,204 TOK')).toBeInTheDocument()
+    const { items, inside, label, total } = fetched()
+    expect(items.map(({ name }) => name)).toEqual([
+      'When a login expires',
+      'Session settings',
+      'Staying signed in',
+      'Password rules',
+      'Booking a room',
+    ])
+    expect(inside.map(({ tokens }) => tokens)).toEqual([312, 540, 352])
+    expect(label).toBe('3 FETCHED')
+    expect(total).toBe('1,204 TOK')
+  })
+
+  it.each([
+    [1, /never says when/],
+    [2, /the second has the answer: after 30 minutes/],
+    [3, /with the answer and a detail/],
+    [4, /one can mislead/],
+    [5, /costs tokens and adds nothing/],
+  ])('fetches the %d nearest, and says what that is worth', (count, verdict) => {
+    render(<PlateIII />)
+    fetchNearest(count)
+    const { items, inside, label, total } = fetched()
+    expect(inside).toEqual(items.slice(0, count))
+    expect(label).toBe(`${count} FETCHED`)
+    expect(total).toBe(adds(inside))
+    expect(screen.getByRole('slider')).toHaveAttribute(
+      'aria-valuetext',
+      `${count} of the nearest, ${total.replace('TOK', 'tokens')}`,
+    )
+    expect(screen.getByText(`TAKE TOP-${count}`)).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(verdict)
+
+    // The ring stops at the last one fetched, and holds no document that wasn't.
+    const [reach] = numbers(survey().querySelector('[data-reach]'), 'r')
+    const docs = Array.from(survey().querySelectorAll('circle[data-score]'))
+    const reached = docs.filter((doc) => distance(doc) <= reach + 0.001)
+    expect(reached).toHaveLength(count)
+    expect(docs.filter(isGold)).toEqual(reached)
+    expect(Math.max(...reached.map(distance))).toBeCloseTo(reach, 6)
+    expect(Array.from(survey().querySelectorAll('line')).filter(isGold)).toHaveLength(count)
   })
 
   it('renders the five steps of the first route', () => {
@@ -107,14 +168,47 @@ describe('PlateIII', () => {
     expect(screen.getByText('Not enough yet? Search again.')).toBeInTheDocument()
   })
 
-  it('adds up what the looks brought into the window', () => {
+  it('opens at the end of the second route, with every look in the window', () => {
     render(<PlateIII />)
-    const panel = screen.getByRole('heading', { name: 'LOOKS → CONTEXT' }).parentElement
-    const looks = Array.from(panel?.querySelectorAll('li') ?? [])
-    expect(looks).toHaveLength(4)
-    const tokens = looks.map((look) => parseInt(look.querySelector('span')?.textContent ?? '', 10))
-    expect(tokens.reduce((sum, count) => sum + count, 0)).toBe(1180)
-    expect(screen.getByText('1,180 TOK')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /^Answer/ })).toBeChecked()
+    const { items, inside, label, total } = looks()
+    expect(inside).toEqual(items)
+    expect(label).toBe('4 LOOKS')
+    expect(total).toBe('1,180 TOK')
+  })
+
+  it('goes back to any step of the search, and forward again', () => {
+    render(<PlateIII />)
+    const steps = within(
+      screen.getByRole('radiogroup', { name: 'Step through the search' }),
+    ).getAllByRole('radio')
+    const walked = steps.map((step, i) => {
+      fireEvent.click(step)
+      expect(step).toBeChecked()
+      const { items, inside, label, total } = looks()
+      expect(inside).toEqual(items.slice(0, i + 1))
+      expect(total).toBe(adds(inside))
+
+      const lit = document.querySelectorAll<HTMLElement>('[aria-current="step"]')
+      expect(lit).toHaveLength(1)
+      // One leg lights, and it has a route to run along.
+      const legs = document.querySelectorAll('.trail-leg')
+      expect(legs).toHaveLength(1)
+      expect(legs[0]).toHaveAttribute('d')
+      return `${lit[0].dataset.station}, ${label}`
+    })
+    expect(walked).toEqual([
+      'search, 1 LOOK',
+      'open, 2 LOOKS',
+      'search, 3 LOOKS',
+      'open, 4 LOOKS',
+      'answer, 4 LOOKS',
+    ])
+  })
+
+  it('asks both routes the same question', () => {
+    render(<PlateIII />)
+    expect(screen.getAllByText(/“When does a login expire\?”/)).toHaveLength(2)
   })
 
   it('says when each route fits, what it needs and what to watch for', () => {

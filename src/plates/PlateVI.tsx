@@ -1,3 +1,4 @@
+import { Fragment, useState } from 'react'
 import {
   PlateSheet,
   PlateTitleRow,
@@ -5,10 +6,13 @@ import {
   PlateCaption,
   PlateFooter,
 } from '@/components/PlateSheet'
+import { ChipGroup, ControlStrip, Gist } from '@/components/controls'
 import type { Route } from '@/components/plotRoutes'
 import { RouteDiagram } from '@/components/RouteDiagram'
 import { ScaleBars } from '@/components/ScaleBars'
 import { Reviewed, Sounding } from '@/components/Sounding'
+import { Swap } from '@/components/Swap'
+import type { AnalyticsEvent } from '@/analytics/events'
 import { commas } from '@/plates/format'
 
 /**
@@ -16,8 +20,10 @@ import { commas } from '@/plates/format'
  *
  * A lead agent sends dashed gold orders out to three scouts, and solid blue
  * findings come home. Each scout's bars show how much it read against how
- * little it returned. Below: the cost, when to send scouts and when not to, and
- * how a team that shares its plan differs from a lead that keeps it.
+ * little it returned. The reader can also have the lead do the reading itself:
+ * its window fills, and the light walks the trails one at a time. Below: the
+ * cost, when to send scouts and when not to, and how a team that shares its plan
+ * differs from a lead that keeps it.
  */
 
 const CARD = 'rounded-[3px] border border-gold/35 bg-card px-[18px] py-[16px]'
@@ -52,61 +58,125 @@ const total = (what: 'read' | 'returned') => SCOUTS.reduce((sum, scout) => sum +
 /** One scale for every bar, so a scout's finding is as thin as it should be. */
 const MOST_READ = Math.max(...SCOUTS.map(({ read }) => read))
 
-const DISPATCHES: ReadonlyArray<Route> = SCOUTS.flatMap(({ key }): Route[] => [
-  { from: 'lead', to: key },
-  { from: key, to: 'lead', kind: 'return' },
-])
+// illustrative — a round number for the lead's window
+const LEAD_WINDOW = 200_000
 
-function LeadCard() {
+/** The same three trails both times. What changes is when each one is walked. */
+const trails = (beatOf: (trail: number) => number): ReadonlyArray<Route> =>
+  SCOUTS.flatMap(({ key }, i): Route[] => [
+    { from: 'lead', to: key, beats: [beatOf(i)] },
+    { from: key, to: 'lead', kind: 'return', beats: [beatOf(i) + 1] },
+  ])
+
+/** Who does the reading: scouts, side by side, or the lead, one trail after another. */
+const READERS = [
+  {
+    label: 'THREE SCOUTS',
+    gist: 'Each scout reads in a window of its own, and all three work at once. Only their findings come back.',
+    routes: trails(() => 0),
+    out: 'orders',
+    home: 'findings',
+    work: 'The lead splits the question into trails that don’t depend on each other, sends a scout down each one, and puts their findings together:',
+    takesIn: total('returned'),
+  },
+  {
+    label: 'THE LEAD',
+    gist: 'The lead takes the trails one after another, and everything it reads stays in its window.',
+    routes: trails((trail) => 2 * trail),
+    out: 'goes out',
+    home: 'all it read',
+    work: 'The lead goes down each trail itself, and comes to the same answer:',
+    takesIn: total('read'),
+  },
+] as const
+
+const SCOUTED = 0
+const CONTROL_EVENT: AnalyticsEvent = 'cta-plate-control'
+
+function LeadCard({ picked }: { picked: number }) {
+  const { takesIn } = READERS[picked]
   return (
     <div data-station="lead" className={`${CARD} @3xl:row-span-3`}>
       <div className={`mb-[8px] ${CARD_LABEL}`}>LEAD AGENT</div>
       <h3 className="mb-[6px] font-display text-[20px] leading-[1.35] font-medium text-ink-bright">
         “Is it safe to upgrade our payments library?”
       </h3>
-      <p className="font-body text-note text-ink-body">
-        The lead splits the question into trails that don’t depend on each other, sends a scout down
-        each one, and puts their findings together:
-      </p>
+      <Swap
+        items={READERS.map(({ work }) => work)}
+        picked={picked}
+        className="font-body text-note text-ink-body"
+      />
       <p className="mt-[6px] font-body text-note text-ink-bright">
         “Yes, once we change one refund call.”
       </p>
-      <p className="mt-[12px] border-t border-ink-nav/18 pt-[10px] font-body text-note text-ink-soft">
-        Its window takes in{' '}
-        <span className="whitespace-nowrap text-ink-bright">
-          {commas(total('returned'))} tokens
-        </span>
-        , not {commas(total('read'))}.
-      </p>
+      <dl className="mt-[12px] border-t border-ink-nav/18 pt-[12px]">
+        <TokenBar
+          label="WINDOW"
+          tokens={takesIn}
+          full={LEAD_WINDOW}
+          display={`${Math.round((takesIn / LEAD_WINDOW) * 100)}%`}
+          hue="bg-blue"
+        />
+      </dl>
+      <Swap
+        items={READERS.map((reader, i) => (
+          <Fragment key={reader.label}>
+            Its {LEAD_WINDOW / 1000}K window takes in{' '}
+            <span className="whitespace-nowrap text-ink-bright">
+              {commas(reader.takesIn)} tokens
+            </span>
+            , not {commas(READERS[1 - i].takesIn)}.
+          </Fragment>
+        ))}
+        picked={picked}
+        className="mt-[6px] font-body text-note text-ink-soft"
+      />
     </div>
   )
 }
 
-/** Tokens in or out of a scout's window, on the scale all the scouts share. */
-function TokenBar({ label, tokens, hue }: { label: string; tokens: number; hue: string }) {
+interface TokenBarProps {
+  label: string
+  tokens: number
+  hue: string
+  /** What a full bar stands for. Every trail shares one scale. */
+  full?: number
+  display?: string
+}
+
+function TokenBar({
+  label,
+  tokens,
+  hue,
+  full = MOST_READ,
+  display = commas(tokens),
+}: TokenBarProps) {
   return (
     <div className="grid grid-cols-[62px_minmax(0,1fr)_52px] items-center gap-x-[10px] font-mono text-label">
       <dt className="text-ink-muted">{label}</dt>
       <dd className="contents">
         <span aria-hidden="true" className="h-[7px] bg-gold/8">
           <span
-            className={`block h-full ${hue}`}
-            style={{ width: `${(tokens / MOST_READ) * 100}%` }}
+            className={`block h-full transition-[width] duration-500 motion-reduce:transition-none ${hue}`}
+            style={{ width: `${(tokens / full) * 100}%` }}
           />
         </span>
-        <span className="text-right font-medium text-ink-bright">{commas(tokens)}</span>
+        <span className="text-right font-medium text-ink-bright">{display}</span>
       </dd>
     </div>
   )
 }
 
-function ScoutCard({ scout }: { scout: (typeof SCOUTS)[number] }) {
+/** One trail, and whoever walks it. */
+function TrailCard({ scout, scouted }: { scout: (typeof SCOUTS)[number]; scouted: boolean }) {
   const { key, job, finding, read, returned } = scout
   return (
     <div data-station={key} className={`${CARD} mx-[26px] @3xl:col-start-3 @3xl:mx-0`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-[12px]">
-        <span className={CARD_LABEL}>SUBAGENT {key}</span>
-        <span className="font-mono text-label text-ink-muted">fresh window</span>
+      <div className="flex flex-col gap-x-[12px] @xs:flex-row @xs:items-baseline @xs:justify-between">
+        <span className={CARD_LABEL}>{scouted ? `SUBAGENT ${key}` : 'THE LEAD'}</span>
+        <span className="font-mono text-label text-ink-muted">
+          {scouted ? 'fresh window' : 'same window'}
+        </span>
       </div>
       <h3 className="mt-[4px] font-display text-[18px] leading-[1.35] font-medium text-ink-bright">
         {job}
@@ -114,7 +184,11 @@ function ScoutCard({ scout }: { scout: (typeof SCOUTS)[number] }) {
       <p className="font-body text-note text-ink-body">{finding}</p>
       <dl className="mt-[8px] flex flex-col gap-[2px]">
         <TokenBar label="READ" tokens={read} hue="bg-gold/60" />
-        <TokenBar label="RETURNED" tokens={returned} hue="bg-blue" />
+        <TokenBar
+          label={scouted ? 'RETURNED' : 'KEPT'}
+          tokens={scouted ? returned : read}
+          hue="bg-blue"
+        />
       </dl>
     </div>
   )
@@ -243,6 +317,15 @@ const PARTY_SIZES = [
 ] as const
 
 export function PlateVI() {
+  const [picked, setPicked] = useState(SCOUTED)
+  const [laps, setLaps] = useState(0)
+  const { label, routes, out, home } = READERS[picked]
+
+  const pick = (next: string) => {
+    setPicked(READERS.findIndex((reader) => reader.label === next))
+    setLaps((n) => n + 1)
+  }
+
   return (
     <PlateSheet label="Plate VI — Subagents">
       <PlateTitleRow no="PLATE VI" title="The Scouting Party" subject="SUBJECT · SUBAGENTS" />
@@ -252,19 +335,31 @@ export function PlateVI() {
         the rest.
       </PlateLede>
 
+      <ControlStrip>
+        <ChipGroup
+          label="WHO READS"
+          options={READERS.map((reader) => ({ value: reader.label, label: reader.label }))}
+          value={label}
+          onChange={pick}
+          event={CONTROL_EVENT}
+        />
+        <Gist all={READERS.map(({ gist }) => gist)} picked={picked} />
+      </ControlStrip>
+
       <RouteDiagram
-        routes={DISPATCHES}
+        routes={routes}
+        lap={laps}
         className="flex flex-col gap-[16px] @3xl:grid @3xl:grid-cols-[minmax(0,1fr)_minmax(0,.6fr)_minmax(0,1.3fr)] @3xl:items-center @3xl:gap-x-0 @5xl:grid-cols-[minmax(0,1fr)_minmax(0,.6fr)_minmax(0,1.2fr)]"
       >
-        <LeadCard />
+        <LeadCard picked={picked} />
         {/* Stacked, these two sit by the margins their routes run in; side by
             side, just outside the fan where the outer routes arrive. */}
         <div className="flex justify-between px-[26px] font-mono text-label font-medium tracking-[.06em] @3xl:row-span-3 @3xl:flex-col @3xl:items-end @3xl:self-stretch @3xl:px-[16px] @3xl:py-[18px]">
-          <span className="text-gold">orders ▸</span>
-          <span className="text-blue">◂ findings</span>
+          <span className="text-gold">{out} ▸</span>
+          <span className="text-blue">◂ {home}</span>
         </div>
         {SCOUTS.map((scout) => (
-          <ScoutCard key={scout.key} scout={scout} />
+          <TrailCard key={scout.key} scout={scout} scouted={picked === SCOUTED} />
         ))}
       </RouteDiagram>
 

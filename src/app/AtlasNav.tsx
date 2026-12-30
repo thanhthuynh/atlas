@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, use, type ReactNode } from 'react'
 import type { SectionId } from '@/plates/plates.config'
 
 /**
@@ -19,11 +19,11 @@ interface AtlasNavProviderProps {
 }
 
 export function AtlasNavProvider({ value, children }: AtlasNavProviderProps) {
-  return <AtlasNavContext.Provider value={value}>{children}</AtlasNavContext.Provider>
+  return <AtlasNavContext value={value}>{children}</AtlasNavContext>
 }
 
 export function useAtlasNav(): AtlasNav {
-  const ctx = useContext(AtlasNavContext)
+  const ctx = use(AtlasNavContext)
   if (!ctx) throw new Error('useAtlasNav must be used within AtlasNavProvider')
   return ctx
 }

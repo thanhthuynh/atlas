@@ -8,8 +8,7 @@ import type { GlossarySourceId } from '@/plates/sources.data'
  * terms are alphabetical inside them.
  */
 export type GazetteerEntry = { term: string; definition: string } & (
-  | { plate: Extract<SectionId, `plate-${string}`> }
-  | { source: GlossarySourceId }
+  { plate: Extract<SectionId, `plate-${string}`> } | { source: GlossarySourceId }
 )
 
 export interface GazetteerGroup {

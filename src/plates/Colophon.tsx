@@ -13,7 +13,7 @@ import type { SectionId } from '@/plates/plates.config'
 const CHART_LEGEND: ReadonlyArray<{ symbol: string; gloss: string }> = [
   { symbol: '◦ STATION', gloss: 'A single concept, fixed at a coordinate.' },
   { symbol: '— ROUTE', gloss: 'The path a process follows, stage to stage.' },
-  { symbol: '◇ TERMINUS', gloss: "Where a route ends — the model's reply." },
+  { symbol: '● TERMINUS', gloss: 'Where a route ends, such as the model’s reply.' },
   { symbol: 'DISTANCE', gloss: 'On Plate III, nearness means similarity.' },
   { symbol: 'SOUNDING', gloss: 'Opens for a worked example, the trade-off and sources.' },
 ]
@@ -75,7 +75,7 @@ function EditionIndexRow({ row }: { row: EditionRow }) {
     >
       <span className="w-[62px] flex-none font-mono text-label font-medium text-gold">
         {row.plateRef}
-      </span>
+      </span>{' '}
       <span className="font-display text-base text-ink-bright">{row.title}</span>
     </RouteLink>
   )
