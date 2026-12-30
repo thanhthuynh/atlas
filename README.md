@@ -84,7 +84,7 @@ A lead agent sends three subagents down separate trails. Their bars show how muc
 ## Develop
 
 ```bash
-nvm use            # Node 20
+nvm use            # Node 24
 npm install
 npm run dev        # localhost:5173
 ```

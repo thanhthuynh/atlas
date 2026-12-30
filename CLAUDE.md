@@ -10,7 +10,7 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Build | Vite 7 | `npm run dev` → `localhost:5173` |
+| Build | Vite 8 | `npm run dev` → `localhost:5173` |
 | UI | React 19 | Function components only |
 | Types | TypeScript 5.7 **strict** | `exactOptionalPropertyTypes` on; `noUncheckedIndexedAccess` NOT enabled — narrow indexed access by convention; no `any` in app code |
 | Styles | Tailwind v4 with `@theme` tokens | Atlas tokens in `src/index.css`; canonical theme classes first, arbitrary-value utilities for one-off geometry |
@@ -20,7 +20,7 @@ Agent-facing entry doc. Public pitch + run/test/build commands live in [README.m
 | Unit + a11y-unit | Vitest + jsdom + `vitest-axe` | `npm test`, `npm run a11y` |
 | E2E + a11y-e2e | Playwright + `@axe-core/playwright` | `npm run e2e`, `npm run a11y:e2e` |
 | Hosting | Cloudflare Pages | Auto-deploys from `main`; PR previews |
-| Node | 20 | See `.nvmrc` |
+| Node | 24 | See `.nvmrc`; Cloudflare Pages builds with the same version |
 
 ## Commands
 

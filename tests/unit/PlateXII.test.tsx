@@ -29,7 +29,7 @@ function phone(name: 'THE BRANCH' | 'THE LIVE SITE') {
     width:
       inside.style.opacity === '0'
         ? 0
-        : 787 * Number(/scale\((.+?)\)/.exec(inside.style.transform)?.[1]),
+        : Math.round(787 * Number(/scale\((.+?)\)/.exec(inside.style.transform)?.[1])),
     says: shown(side?.querySelector('p > span')).textContent,
   }
 }

@@ -75,7 +75,7 @@ function EditionIndexRow({ row }: { row: EditionRow }) {
     >
       <span className="w-[62px] flex-none font-mono text-label font-medium text-gold">
         {row.plateRef}
-      </span>
+      </span>{' '}
       <span className="font-display text-base text-ink-bright">{row.title}</span>
     </RouteLink>
   )

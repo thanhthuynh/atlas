@@ -230,7 +230,7 @@ function RunLog({ step, onPick }: RunLogProps) {
                   />
                   <span className="pt-[2px] font-mono text-label font-medium tracking-[.06em] text-gold">
                     {PLACE_NAMES[at]}
-                  </span>
+                  </span>{' '}
                   <span
                     className={`col-start-2 font-body text-note @2xl:col-start-3 ${
                       at === 'model' ? 'text-ink-bright' : 'text-ink-body'
