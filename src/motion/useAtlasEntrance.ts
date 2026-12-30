@@ -14,13 +14,23 @@ const DASH_FLOW_SPEED = 14
 const EASE_IN_OUT_SINE: [number, number, number, number] = [0.37, 0, 0.63, 1]
 const EASE_OUT_BACK: [number, number, number, number] = [0.34, 1.56, 0.64, 1]
 
+const sum = (parts: ReadonlyArray<number>) => parts.reduce((total, part) => total + part, 0)
+
+/** A stroke's dashes and gaps in px, or none if it is solid. An odd count runs twice, as browsers draw it. */
+function dashesOf(stroke: SVGGeometryElement): number[] {
+  const dashes = (getComputedStyle(stroke).strokeDasharray.match(/[\d.]+/g) ?? []).map(Number)
+  return dashes.length % 2 === 0 ? dashes : [...dashes, ...dashes]
+}
+
 /**
  * The Atlas entrance grammar (first reveal per section, never re-run):
  * - sheet: opacity 0→1 + rise 14px, 620ms ease-out
- * - SVG strokes: dash-draw to full length, 760ms, 40ms stagger, 200ms base
+ * - SVG strokes: dash-draw to full length, 760ms, 40ms stagger, 200ms base.
+ *   A dotted one draws itself in dots
  * - SVG circles: r 0→r + fade, 520ms ease-out-back, 26ms stagger
  * Ambient loops after entrance: gold dashed routes flow (~14px/s), hollow
- * halo circles pulse (r ×1.16, opacity .42→.12, 2.4s mirror).
+ * halo circles pulse (r ×1.16, opacity .42→.12, 2.4s mirror). They wait while
+ * their section is off the screen.
  * Skipped entirely under prefers-reduced-motion — content stays visible.
  */
 export function useAtlasEntrance(): void {
@@ -32,8 +42,10 @@ export function useAtlasEntrance(): void {
     // Everything runs on the browser's own animations: the ambient loops directly,
     // the entrances through motion/mini, a small layer over the same thing. The full
     // animate() is nine times the size, and nothing here needs it.
-    const loops: Animation[] = []
-    const animated = new Set<string>()
+
+    /** The ambient loops of each section that has made its entrance. */
+    const loops = new Map<Element, Animation[]>()
+    const onScreen = new Set<Element>()
 
     const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(
       (el): el is HTMLElement => el !== null,
@@ -47,15 +59,18 @@ export function useAtlasEntrance(): void {
       }
     }
 
-    function startAmbientFlow(stroke: SVGGeometryElement): void {
-      const dash = stroke.getAttribute('stroke-dasharray')
-      if (!dash || getComputedStyle(stroke).stroke !== GOLD_STROKE_COMPUTED) return
-      const nums = (dash.match(/[\d.]+/g) ?? []).map(Number)
-      let period = nums.reduce((a, b) => a + b, 0)
-      if (nums.length === 1) period = (nums[0] ?? 0) * 2
-      if (period <= 0) return
+    /** A loop nobody can see still drains a phone, so it only runs while its section is on screen. */
+    function addLoop(section: Element, loop: Animation): void {
+      loops.get(section)?.push(loop)
+      if (!onScreen.has(section)) loop.pause()
+    }
+
+    function startAmbientFlow(section: Element, stroke: SVGGeometryElement): void {
+      const period = sum(dashesOf(stroke))
+      if (period <= 0 || getComputedStyle(stroke).stroke !== GOLD_STROKE_COMPUTED) return
       const distance = period * 3
-      loops.push(
+      addLoop(
+        section,
         stroke.animate([{ strokeDashoffset: '0' }, { strokeDashoffset: `${-distance}` }], {
           duration: (distance / DASH_FLOW_SPEED) * 1000,
           easing: 'linear',
@@ -74,8 +89,10 @@ export function useAtlasEntrance(): void {
         { duration: 0.62, ease: 'easeOut' },
       )
 
+      // Not the arrowheads, which have no stroke, nor the lines that CSS draws (a lit
+      // trail, a lap), which are measured in their own length.
       const strokes = sheet.querySelectorAll<SVGGeometryElement>(
-        'svg path:not(.trail-leg), svg polyline, svg line',
+        'svg path:not(marker path, [pathLength]), svg polyline, svg line',
       )
       strokes.forEach((stroke, idx) => {
         let length: number
@@ -85,17 +102,24 @@ export function useAtlasEntrance(): void {
           return // detached/non-rendered geometry — leave it static
         }
         if (!length) return
-        stroke.style.strokeDasharray = `${length} ${length}`
+        // Enough dashes to cover the line, then a gap as long as the line. Sliding that
+        // along draws it, dots and all. A solid line is one long dash.
+        const own = dashesOf(stroke)
+        const dashes = sum(own) > 0 ? own : [length, 0]
+        const repeats = Math.ceil(length / sum(dashes))
+        const pattern = Array.from({ length: repeats }, () => dashes).flat()
+        pattern[pattern.length - 1] += length
+        stroke.style.strokeDasharray = pattern.join(' ')
         const draw = animate(
           stroke,
-          { strokeDashoffset: [length, 0] },
+          { strokeDashoffset: [repeats * sum(dashes), 0] },
           { duration: 0.76, delay: 0.2 + idx * 0.04, ease: EASE_IN_OUT_SINE },
         )
         // Inline styles would beat whatever React draws next, so none are left behind.
         void draw.then(() => {
           stroke.style.removeProperty('stroke-dasharray')
           stroke.style.removeProperty('stroke-dashoffset')
-          startAmbientFlow(stroke)
+          startAmbientFlow(section, stroke)
         })
       })
 
@@ -117,7 +141,8 @@ export function useAtlasEntrance(): void {
         if (circle.getAttribute('fill') !== 'none') continue
         const radius = Number.parseFloat(circle.getAttribute('r') ?? '0')
         if (!radius) continue
-        loops.push(
+        addLoop(
+          section,
           circle.animate(
             [
               { r: `${radius}px`, opacity: 0.42 },
@@ -137,22 +162,29 @@ export function useAtlasEntrance(): void {
 
     const io = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting && !animated.has(entry.target.id)) {
-            animated.add(entry.target.id)
-            runEntrance(entry.target as HTMLElement)
+        for (const { target: section, isIntersecting } of entries) {
+          if (isIntersecting) {
+            onScreen.add(section)
+            loops.get(section)?.forEach((loop) => loop.play())
+            if (!loops.has(section)) {
+              loops.set(section, [])
+              runEntrance(section as HTMLElement)
+            }
+          } else {
+            onScreen.delete(section)
+            loops.get(section)?.forEach((loop) => loop.pause())
           }
         }
       },
-      // A share of the screen, not of the section: a tall plate on a phone could
-      // never show 15% of itself at once.
-      { rootMargin: '0px 0px -15% 0px' },
+      // The header covers the top 60px. The rest is a share of the screen, not of the
+      // section: a tall plate on a phone could never show 15% of itself at once.
+      { rootMargin: '-60px 0px -15% 0px' },
     )
     sections.forEach((section) => io.observe(section))
 
     return () => {
       io.disconnect()
-      loops.forEach((loop) => loop.cancel())
+      loops.forEach((ofSection) => ofSection.forEach((loop) => loop.cancel()))
     }
   }, [])
 }

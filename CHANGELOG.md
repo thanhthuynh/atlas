@@ -8,10 +8,11 @@ PR numbers are canonical.
 
 ## [2026-12-30] — Revamp phase 5, part 3: lines that draw themselves
 
-- **Fixed** the routes on every plate now draw themselves as the plate arrives, the way they were designed to. Until now each one stayed hidden and appeared all at once.
+- **Fixed** the routes on every plate now draw themselves as the plate arrives, the way they were designed to, dotted ones in dots. Until now each one stayed hidden and appeared all at once.
+- **Fixed** the loops that keep routes flowing now rest while their plate is off the screen. Until now a page read to the end kept every one of them running.
 - **Changed** Motion moves from 12 to 15, and to its small version, `motion/mini`. Every first visit downloads 18 KB less.
 - **Changed** an entrance now leaves no inline styles behind, so a line or circle that changes later isn't held to its old look.
-- **Tests** a line is checked halfway through drawing itself, and with reduced motion nothing on the page moves.
+- **Tests** every line of a plate is held at two moments as it draws itself, the loops stop and start with their plate, and with reduced motion nothing on the page moves.
 
 ## [2026-12-30] — Revamp phase 5, part 2: the toolchain
 

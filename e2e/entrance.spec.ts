@@ -3,19 +3,37 @@ import { SECTION_IDS } from '../src/plates/plates.config'
 
 /** The entrance: a section fades in once, its lines draw themselves, and then only the ambient loops run. */
 
-test('a line draws itself from one end to the other', async ({ page }) => {
-  await page.goto('/#/plate-v')
-  // Held halfway through, so it doesn't matter how fast the machine is.
-  const halfway = await page.waitForFunction(() => {
-    const line = document.querySelector<SVGGeometryElement>('#plate-v svg path:not(.trail-leg)')
-    const timing = line?.getAnimations()[0]?.effect?.getComputedTiming()
-    if (!line || !timing || timing.iterations !== 1) return null
-    const [draw] = line.getAnimations()
-    draw.pause()
-    draw.currentTime = Number(timing.delay) + Number(timing.duration) / 2
-    return { undrawn: parseFloat(getComputedStyle(line).strokeDashoffset) / line.getTotalLength() }
+test('lines draw themselves from one end to the other, dotted ones in their own dots', async ({
+  page,
+}) => {
+  await page.goto('/')
+  // Caught as they start, then held at two moments, so it doesn't matter how fast the machine is.
+  const lines = await page.evaluate(async () => {
+    const routes = [...document.querySelectorAll<SVGGeometryElement>('#plate-v svg [marker-end]')]
+    document.getElementById('plate-v')?.scrollIntoView({ behavior: 'instant' })
+    while (!routes[0].getAnimations().length) await new Promise(requestAnimationFrame)
+    return routes.map((route) => {
+      const [draw] = route.getAnimations()
+      const { delay, duration } = draw.effect!.getComputedTiming()
+      const offsetAt = (progress: number) => {
+        draw.currentTime = Number(delay) + Number(duration) * progress
+        return parseFloat(getComputedStyle(route).strokeDashoffset)
+      }
+      return {
+        length: route.getTotalLength(),
+        dots: getComputedStyle(route).strokeDasharray.startsWith('2px, 7px, 2px, 7px'),
+        start: offsetAt(0),
+        halfway: offsetAt(0.5),
+      }
+    })
   })
-  expect((await halfway.jsonValue())?.undrawn).toBeCloseTo(0.5, 1)
+  expect(lines.length).toBeGreaterThan(0)
+  for (const { length, dots, start, halfway } of lines) {
+    // Past the end of a line there is only gap, so an offset of its length hides it.
+    expect(start).toBeGreaterThan(length - 0.01)
+    expect(halfway).toBeCloseTo(start / 2, 1)
+    expect(dots).toBe(true)
+  }
 })
 
 test('an entrance leaves no styles behind for React to trip on', async ({ page }) => {
@@ -36,6 +54,32 @@ test('an entrance leaves no styles behind for React to trip on', async ({ page }
     .locator('#plate-iii svg [stroke-dasharray]')
     .evaluateAll((routes) => routes.flatMap((route) => route.getAnimations()).length)
   expect(flowing).toBeGreaterThan(0)
+})
+
+test('the ambient loops wait while their section is off the screen', async ({ page }) => {
+  await page.goto('/')
+  const goTo = (id: string) =>
+    page.locator(`#${id}`).evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+  const loops = (state: AnimationPlayState) =>
+    page
+      .locator('#plate-vii')
+      .evaluate(
+        (plate, state) =>
+          plate
+            .getAnimations({ subtree: true })
+            .filter((a) => a.effect?.getTiming().iterations === Infinity && a.playState === state)
+            .length,
+        state,
+      )
+
+  await goTo('plate-vii')
+  await expect.poll(() => loops('running')).toBeGreaterThan(0)
+  await goTo('gazetteer')
+  await expect.poll(() => loops('paused')).toBeGreaterThan(0)
+  await expect.poll(() => loops('running')).toBe(0)
+  await goTo('plate-vii')
+  await expect.poll(() => loops('running')).toBeGreaterThan(0)
+  await expect.poll(() => loops('paused')).toBe(0)
 })
 
 test('with reduced motion, everything is in place and nothing moves', async ({ page }) => {
